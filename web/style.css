@@ -299,13 +299,25 @@ g.faded { opacity: .15; }
 .map-preset { margin: 0; }
 
 /* relationship graph */
-.relations-wrap { max-width: 1100px; }
+.relations-wrap { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px; align-items: start; }
+@media (max-width: 900px) { .relations-wrap { grid-template-columns: 1fr; } }
+.rel-panel { position: sticky; top: 10px; background: var(--node-bg); border: 1px solid var(--border-color);
+  border-radius: 8px; padding: 14px 16px; max-height: 80vh; overflow-y: auto; }
+.rel-panel h3 { margin: 0 0 10px; font-size: 1.05em; }
+.rel-panel p { margin: 4px 0 0; line-height: 1.45; }
+.rel-entry { margin: 0 0 12px; }
+.rel-who { font-size: .8em; color: var(--muted); font-weight: 600; }
+.rel-section { margin: 12px 0 6px; font-size: .75em; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 svg.relations { width: 100%; height: auto; color: var(--muted); }
 svg.relations .rel-line { stroke: currentColor; stroke-width: 2; cursor: help; }
 svg.relations .rel-line.mutual { stroke: var(--text-color, #ddd); opacity: .7; }
 svg.relations .rel-line.one-way { stroke-dasharray: 6 4; color: #f39c12; stroke: #f39c12; }
-svg.relations .rel-line:hover { stroke-width: 4; opacity: 1; }
+svg.relations .rel-line:hover, svg.relations .rel-line.hover { stroke-width: 4; opacity: 1; }
+svg.relations .rel-line.selected { stroke-width: 5; opacity: 1; stroke: var(--accent); color: var(--accent); }
+svg.relations .rel-hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
 svg.relations .rel-line.faded { opacity: .08; }
+svg.relations .rel-line.faded + .rel-hit { pointer-events: none; }
 svg.relations .rel-node { cursor: pointer; }
 svg.relations .rel-label { fill: var(--text-color, #ddd); font-size: 12px; }
 

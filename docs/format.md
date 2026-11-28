@@ -118,6 +118,35 @@ the affected file (an action file, `items.toml`, `info.toml`, `segments.toml` or
 keeping comments in front of keys and after values. People, rooms and categories are edited in the
 files.
 
+## Drafts and writers (`drafts/`, `writers/`)
+
+Two folders in the game folder are not part of the game; the game loader never reads them:
+
+- `drafts/<topic>/` holds what the writers propose on the writing page of `serve`
+  (`http://localhost:7878/writing`): `draft.toml` (`title`, `writer`, `status = "idea" | "applied" |
+  "rejected"`, optional `remove = ["actions/old.toml"]`), `files/` with the proposed game files at
+  their game paths, `base/` with the game files as the writer last saw them, and
+  `chat.md` with the conversation. Drafts that are not applied are the list of ideas; `check` prints
+  how many are open. Add `drafts/` to `.gitignore` if the game is in git and the drafts should stay
+  private.
+- `writers/<id>.md` adds a writer, or replaces a built-in one with the same id (`plot`, `voice`,
+  `puzzles`, `npcs`, `handouts`, `balance`, `lore`). The file starts with a header, then the
+  instructions:
+
+```markdown
+---
+name: Písně
+title: Songs and rhymes
+kind: writer          # or critic: reviews only, gives no files
+description: Songs the characters sing, in the game's language.
+---
+
+You write songs for …
+```
+
+`needs: world` offers the writer only when a `world/README.md` (the world canon) is in the game
+folder or a folder above it.
+
 ## People
 
 ```toml

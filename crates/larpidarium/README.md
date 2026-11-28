@@ -88,3 +88,36 @@ within two seconds.
   browser.
 
 The page from `build` stays read-only: nothing on game day can change the game by accident.
+
+### Writing page
+
+`http://localhost:7878/writing` (✍ in the Editing panel) is for writing with AI writers. Pick a
+writer (plot, voice, puzzles and hints, NPCs and organizers, handouts and props) or a critic
+(balance and agency; lore when the world canon is there and `claude` is used, see below), say what to do, **copy the prompt** into
+any AI chat (claude.ai or another) and **paste the answer** back. The answer becomes a draft in
+`drafts/<topic>/`. The page shows:
+
+- the open ideas (drafts not applied yet) and the applied and rejected ones;
+- for a draft: the diff of every file against the game, errors and warnings with the draft applied,
+  and the conversation; continue it with the same or another writer;
+- **Apply** copies the draft into the game. It is refused when the game would have errors or when
+  a game file changed since the draft was written; new warnings need a second click.
+
+Writers are defined in `crates/larpidarium/writers/`; a game can add or replace them in its own
+`writers/` folder (see `docs/format.md`).
+
+**Asking directly.** At startup `serve` looks for a way to ask Claude itself and prints which one
+it found; the page then shows **Ask** with a choice of model (Sonnet 5.5 by default, or Opus 5.5):
+
+1. the `claude` command (Claude Code) on `PATH`, with your Claude Code login (`ANTHROPIC_API_KEY`
+   is not passed to it). It gets the prompt on standard input and no tools, except the lore
+   critic, which may read `world/`. It runs outside your project folder with only your user
+   settings, and is stopped after 10 minutes;
+2. otherwise `ANTHROPIC_API_KEY`: the Claude API with your own key (billed to that key);
+3. otherwise copy and paste only.
+
+`LARPIDARIUM_AI=claude|api|none` picks one explicitly. An answer that cannot be saved (a bad file
+path, files from a critic) comes back into the paste box so you can fix it by hand. A draft is
+stale when a game file changed after the writer saw it; asking again (or pasting a new answer)
+with the current game clears that.
+

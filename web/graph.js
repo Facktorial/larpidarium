@@ -53,12 +53,13 @@
       knowledgeHint: '● ví od začátku · 🔍 zjistí sám · 💬 dozví se od jiných (nejpozději v tu chvíli) · ? jen při některé volbě. Najeď na buňku pro všechny cesty.',
       knowStart: 'ví od začátku', knowFinds: 'zjistí', knowTold: 'dozví se', knowOption: 'při volbě', knowStep: 'krok', knowCount: 'Kolik ví',
       tabRelations: 'Vztahy', noRelations: 'Nikdo nemá vztahy ([[person.relation]]).', oneWay: 'jen jedním směrem',
-      relationsHint: 'Plná čára: oba se znají. Přerušovaná šipka: vztah jen jedním směrem. Najeď na čáru pro texty, klikni na postavu.',
+      relationsHint: 'Plná čára: oba se znají. Přerušovaná šipka: vztah jen jedním směrem. Klikni na čáru nebo na postavu.',
+      relationsPick: 'Klikni na čáru a uvidíš, co si o sobě myslí. Klikni na postavu a uvidíš všechny její vztahy.', relationsNoBack: 'nemá vztah k',
       factionTag: 'frakce', factions: 'Frakce', tabFactions: 'Frakce', members: 'Členové',
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      newSegment: '+ Segment', saveLayout: 'Uložit rozložení do hry', edit: 'Upravit', remove: 'Smazat',
+      newSegment: '+ Segment', saveLayout: 'Uložit rozložení do hry', writing: '✍ Psaní a nápady', edit: 'Upravit', remove: 'Smazat',
       save: 'Uložit', cancel: 'Zrušit', id: 'Id (název souboru)', title: 'Název', name: 'Název',
       owner: 'Kdo', add: '+ přidat…', option: 'Možnost', addOption: '+ Možnost', label: 'Popisek',
       color: 'Barva', category: 'Kategorie', kind: 'Druh', none: '—', saved: 'Uloženo',
@@ -109,12 +110,13 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       knowledgeHint: '● knows from the start · 🔍 finds it out · 💬 is told (by then at the latest) · ? only after some choice. Hover a cell for every way.',
       knowStart: 'knows from the start', knowFinds: 'finds out', knowTold: 'is told', knowOption: 'after choice', knowStep: 'step', knowCount: 'Known by',
       tabRelations: 'Relationships', noRelations: 'Nobody has relationships ([[person.relation]]).', oneWay: 'one way only',
-      relationsHint: 'Solid line: both have a view of each other. Dashed arrow: one way only. Hover a line for the texts, click a person.',
+      relationsHint: 'Solid line: both have a view of each other. Dashed arrow: one way only. Click a line or a person.',
+      relationsPick: 'Click a line to see what they think of each other. Click a person to see all their relationships.', relationsNoBack: 'has no relation to',
       factionTag: 'faction', factions: 'Factions', tabFactions: 'Factions', members: 'Members',
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      newSegment: '+ Segment', saveLayout: 'Save layout into the game', edit: 'Edit', remove: 'Delete',
+      newSegment: '+ Segment', saveLayout: 'Save layout into the game', writing: '✍ Writing and ideas', edit: 'Edit', remove: 'Delete',
       save: 'Save', cancel: 'Cancel', id: 'Id (file name)', title: 'Title', name: 'Name',
       owner: 'Who', add: '+ add…', option: 'Option', addOption: '+ Option', label: 'Label',
       color: 'Color', category: 'Category', kind: 'Kind', none: '—', saved: 'Saved',
@@ -1626,6 +1628,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
 
   if (EDIT) {
     $('edit-tools').classList.remove('hidden');
+    $('btn-writing').addEventListener('click', () => { location.href = '/writing'; });
     $('btn-new-action').addEventListener('click', () => nodeForm('action', null));
     $('btn-new-decision').addEventListener('click', () => nodeForm('decision', null));
     $('btn-new-thing').addEventListener('click', () => thingForm(null));
@@ -1791,8 +1794,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
 
   /**
    * Relationship graph: people on a circle (grouped by faction), a solid line where both have a
-   * view of each other, a dashed arrow where only one does. Hover a line for the texts, click a
-   * person to show only their relationships.
+   * view of each other, a dashed arrow where only one does. Clicking a line shows both texts in the
+   * panel on the right; clicking a person shows only their lines and all their relationships.
    */
   function relationsView() {
     const rel = people.filter((o) => o.relations.length || people.some((p) => p.relations.some(([w]) => w === o.id)));
@@ -1844,8 +1847,41 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       line.append(title);
       line.dataset.ends = `${from} ${to}`;
       lines.push(line);
-      svg.append(line);
+      // A wide invisible twin makes the thin line easy to click.
+      const hit = svgEl('line', { x1: line.getAttribute('x1'), y1: line.getAttribute('y1'),
+        x2: line.getAttribute('x2'), y2: line.getAttribute('y2'), class: 'rel-hit' });
+      hit.append(title.cloneNode(true));
+      hit.addEventListener('click', () => select(line, list, mutual));
+      hit.addEventListener('mouseenter', () => line.classList.add('hover'));
+      hit.addEventListener('mouseleave', () => line.classList.remove('hover'));
+      svg.append(line, hit);
     }
+    // The panel right of the graph shows the chosen relationship or person.
+    const panel = el('aside', 'rel-panel');
+    const relText = (r) => {
+      const box = el('div', 'rel-entry');
+      box.append(el('div', 'rel-who', `${ownerName(r.from)} → ${ownerName(r.to)}`), el('p', null, r.text));
+      return box;
+    };
+    const idle = () => panel.replaceChildren(el('p', 'hint', t.relationsPick));
+    const select = (line, list, mutual) => {
+      focus = null;
+      for (const l of lines) l.classList.toggle('selected', l === line);
+      for (const l of lines) l.classList.remove('faded');
+      const { from, to } = list[0];
+      panel.replaceChildren(el('h3', null, `${ownerName(from)} ${mutual ? '↔' : '→'} ${ownerName(to)}`));
+      for (const r of list) panel.append(relText(r));
+      if (!mutual) panel.append(el('p', 'hint', `${t.oneWay}: ${ownerName(to)} ${t.relationsNoBack} ${ownerName(from)}.`));
+    };
+    const showPerson = (o) => {
+      panel.replaceChildren(el('h3', null, o.name));
+      const all = [...pairs.values()].flat();
+      const out = all.filter((r) => r.from === o.id);
+      const into = all.filter((r) => r.to === o.id);
+      if (out.length) panel.append(el('div', 'rel-section', t.balRelOut), ...out.map(relText));
+      if (into.length) panel.append(el('div', 'rel-section', t.balRelIn), ...into.map(relText));
+    };
+    idle();
     let focus = null;
     for (const o of order) {
       const p = pos.get(o.id);
@@ -1863,12 +1899,19 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       g.append(label, title);
       g.addEventListener('click', () => {
         focus = focus === o.id ? null : o.id;
-        for (const l of lines) l.classList.toggle('faded', !!focus && !l.dataset.ends.split(' ').includes(focus));
+        for (const l of lines) {
+          l.classList.remove('selected');
+          l.classList.toggle('faded', !!focus && !l.dataset.ends.split(' ').includes(focus));
+        }
+        if (focus) showPerson(o);
+        else idle();
       });
       svg.append(g);
     }
     const wrap = el('div', 'relations-wrap');
-    wrap.append(svg, el('p', 'hint', t.relationsHint));
+    const left = el('div', 'rel-graph');
+    left.append(svg, el('p', 'hint', t.relationsHint));
+    wrap.append(left, panel);
     return wrap;
   }
 

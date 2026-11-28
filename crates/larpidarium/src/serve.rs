@@ -11,7 +11,6 @@ use std::fs;
 use std::hash::{Hash, Hasher};
 use std::io::Read;
 use std::path::Path;
-#[cfg(test)]
 use std::path::PathBuf;
 
 use larp_model::{Checked, Game, Severity, SourceFile};
@@ -21,7 +20,31 @@ use serde::de::DeserializeOwned;
 
 use crate::build::{ASSETS, open_in_browser, read_template};
 use crate::check::read_game_dir;
-use crate::edit;
+use crate::{ai, drafts, edit, writers};
+
+/// Pages that only `serve` has, because they write files: the writing page.
+const SERVE_ASSETS: &[(&str, &str)] = &[
+    ("writing.html", include_str!("../../../web/writing.html")),
+    ("assets/writing.js", include_str!("../../../web/writing.js")),
+];
+
+/// The AI backend found when `serve` started; [`ai::Backend::None`] when it was never set (tests).
+static BACKEND: std::sync::OnceLock<ai::Backend> = std::sync::OnceLock::new();
+
+fn backend() -> ai::Backend {
+    BACKEND.get().cloned().unwrap_or(ai::Backend::None)
+}
+
+/// Held while a request changes files, so two requests never write over each other. Asking a
+/// writer holds it only while the answer is saved, not while the AI writes.
+static WRITE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn write_lock() -> std::sync::MutexGuard<'static, ()> {
+    // A panic while holding the lock leaves nothing half-done that the next writer must avoid.
+    WRITE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
 
 /// Largest accepted request body.
 const MAX_BODY: u64 = 1 << 20;
@@ -39,51 +62,74 @@ pub(crate) fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
         "  edits in the browser are written into the TOML files in {}",
         dir.display()
     );
+    let backend = ai::detect();
+    let _ = BACKEND.set(backend.clone());
+    match &backend {
+        ai::Backend::Claude(p) => println!(
+            "  writers ({url}writing) ask Claude through {}",
+            p.display()
+        ),
+        ai::Backend::Api(_) => {
+            println!("  writers ({url}writing) ask the Claude API (ANTHROPIC_API_KEY)");
+        }
+        ai::Backend::None => println!(
+            "  writers ({url}writing): copy and paste; install Claude Code or set ANTHROPIC_API_KEY to ask directly"
+        ),
+    }
     if open {
         open_in_browser(url.as_ref())?;
     }
-    for mut request in server.incoming_requests() {
-        let mut body = String::new();
-        let read = request.as_reader().take(MAX_BODY).read_to_string(&mut body);
-        let header = |name: &'static str| {
-            request
-                .headers()
-                .iter()
-                .find(|h| h.field.equiv(name))
-                .map(|h| h.value.as_str().to_owned())
-        };
-        let foreign = |name: &'static str| header(name).is_some_and(|v| !is_local_url(&v));
-        let cross_site = header("Sec-Fetch-Site").is_some_and(|v| v == "cross-site")
-            || foreign("Origin")
-            || foreign("Referer");
-        let req = Request {
-            cross_site,
-            method: request.method().as_str().to_owned(),
-            url: request.url().to_owned(),
-            host: header("Host"),
-            token: header("X-Larpidarium").is_some(),
-            body,
-        };
-        let response = if read.is_err() {
-            Response::text(400, "cannot read the request body")
-        } else {
-            handle(dir, &req)
-        };
-        if req.method == "POST" {
-            println!("  {} {} → {}", req.method, req.url, response.status);
-        }
-        let content_type = tiny_http::Header::from_bytes("Content-Type", response.content_type);
-        let no_cache = tiny_http::Header::from_bytes("Cache-Control", "no-store");
-        let mut reply =
-            tiny_http::Response::from_data(response.body).with_status_code(response.status);
-        for h in [content_type, no_cache].into_iter().flatten() {
-            reply.add_header(h);
-        }
-        if let Err(e) = request.respond(reply) {
-            eprintln!("  cannot send a response: {e}");
+    // One thread per request: asking an AI writer takes minutes, and the page keeps polling
+    // `/api/version` meanwhile.
+    for request in server.incoming_requests() {
+        let dir = dir.to_path_buf();
+        if let Err(e) = std::thread::Builder::new().spawn(move || answer(&dir, request)) {
+            eprintln!("  cannot start a thread for a request: {e}");
         }
     }
     Ok(())
+}
+
+/// Reads one request, answers it and logs writes.
+fn answer(dir: &Path, mut request: tiny_http::Request) {
+    let mut body = String::new();
+    let read = request.as_reader().take(MAX_BODY).read_to_string(&mut body);
+    let header = |name: &'static str| {
+        request
+            .headers()
+            .iter()
+            .find(|h| h.field.equiv(name))
+            .map(|h| h.value.as_str().to_owned())
+    };
+    let foreign = |name: &'static str| header(name).is_some_and(|v| !is_local_url(&v));
+    let cross_site = header("Sec-Fetch-Site").is_some_and(|v| v == "cross-site")
+        || foreign("Origin")
+        || foreign("Referer");
+    let req = Request {
+        cross_site,
+        method: request.method().as_str().to_owned(),
+        url: request.url().to_owned(),
+        host: header("Host"),
+        token: header("X-Larpidarium").is_some(),
+        body,
+    };
+    let response = if read.is_err() {
+        Response::text(400, "cannot read the request body")
+    } else {
+        handle(dir, &req)
+    };
+    if req.method == "POST" {
+        println!("  {} {} → {}", req.method, req.url, response.status);
+    }
+    let content_type = tiny_http::Header::from_bytes("Content-Type", response.content_type);
+    let no_cache = tiny_http::Header::from_bytes("Cache-Control", "no-store");
+    let mut reply = tiny_http::Response::from_data(response.body).with_status_code(response.status);
+    for h in [content_type, no_cache].into_iter().flatten() {
+        reply.add_header(h);
+    }
+    if let Err(e) = request.respond(reply) {
+        eprintln!("  cannot send a response: {e}");
+    }
 }
 
 /// One HTTP request, reduced to what the handler needs.
@@ -146,8 +192,12 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         return Response::text(403, "requests from other sites are not allowed");
     }
     let path = req.url.split(['?', '#']).next().unwrap_or("/");
+    // Every write but asking a writer (which locks only to save) happens under the write lock.
+    let _guard =
+        (req.method == "POST" && !matches!(path, "/api/ask" | "/api/prompt")).then(write_lock);
     match (req.method.as_str(), path) {
         ("GET", "/") => asset("index.html"),
+        ("GET", "/writing") => asset("writing.html"),
         ("GET", "/graph-data.js") => graph_data(dir),
         ("GET", "/api/version") => version(dir),
         ("GET", p) if p.starts_with("/assets/") => asset(&p[1..]),
@@ -156,6 +206,11 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("GET", p) if p.starts_with("/profiles/") => profile_page(dir, p),
         ("GET", "/packing.html") => packing_page(dir, larp_render::Page::Packing),
         ("GET", "/handouts.html") => packing_page(dir, larp_render::Page::Handouts),
+        ("GET", "/api/drafts") => draft_list(dir),
+        ("GET", "/api/writers") => writer_list(dir),
+        ("GET", p) if p.starts_with("/api/drafts/") => {
+            draft_report(dir, &p["/api/drafts/".len()..])
+        }
         ("POST", _) if !req.token => Response::text(403, "missing X-Larpidarium header"),
         ("POST", "/api/node") => write_node(dir, &req.body),
         ("POST", "/api/node/delete") => delete_node(dir, &req.body),
@@ -164,6 +219,12 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/layout") => write_layout(dir, &req.body),
         ("POST", "/api/map") => write_map(dir, &req.body),
         ("POST", "/api/map-preset") => write_preset(dir, &req.body),
+        ("POST", "/api/prompt") => writer_prompt(dir, &req.body),
+        ("POST", "/api/ask") => ask_writer(dir, &req.body, &backend()),
+        ("POST", "/api/drafts") => draft_new(dir, &req.body),
+        ("POST", p) if p.starts_with("/api/drafts/") => {
+            draft_action(dir, &p["/api/drafts/".len()..], &req.body)
+        }
         _ => Response::text(404, "not found"),
     }
 }
@@ -178,7 +239,7 @@ fn is_local_url(url: &str) -> bool {
 }
 
 fn asset(path: &str) -> Response {
-    let Some((_, text)) = ASSETS.iter().find(|(p, _)| *p == path) else {
+    let Some((_, text)) = ASSETS.iter().chain(SERVE_ASSETS).find(|(p, _)| *p == path) else {
         return Response::text(404, "not found");
     };
     let content_type = match path.rsplit('.').next() {
@@ -546,6 +607,277 @@ fn write_preset(dir: &Path, raw: &str) -> Response {
     update(dir, &dir.join(file), |_| edit::preset(&p))
 }
 
+/// The world canon folder (`world/` with a `README.md`) in the game folder or a folder above it.
+fn world_dir(dir: &Path) -> Option<PathBuf> {
+    let dir = fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    dir.ancestors()
+        .map(|d| d.join("world"))
+        .find(|w| w.join("README.md").is_file())
+}
+
+/// The writers for this game. Those that read the world canon only when there is one and the
+/// `claude` command can read it: the API and copy and paste cannot.
+fn offered(dir: &Path, backend: &ai::Backend) -> Vec<writers::Writer> {
+    let readable = world_dir(dir).is_some() && matches!(backend, ai::Backend::Claude(_));
+    writers::all(dir, readable)
+}
+
+fn writer_list(dir: &Path) -> Response {
+    let game = read_game_dir(dir)
+        .ok()
+        .map(|files| larp_model::load(&files));
+    let meta = game.as_ref().and_then(|c| shown(c)).map(|g| &g.meta);
+    let title = meta.map(|m| m.title.clone()).unwrap_or_default();
+    let language = match meta.map(|m| m.language) {
+        Some(larp_model::model::Language::Cs) => "cs",
+        _ => "en",
+    };
+    Response::json(
+        200,
+        &serde_json::json!({
+            "ok": true,
+            "title": title,
+            "language": language,
+            "writers": offered(dir, &backend()),
+            "ai": ai::info(&backend()),
+        }),
+    )
+}
+
+/// What the author asks a writer, from the writing page.
+#[derive(Debug, Deserialize)]
+struct AskBody {
+    writer: String,
+    #[serde(default)]
+    topic: Option<String>,
+    /// Title of a new draft (when `topic` is empty).
+    #[serde(default)]
+    title: String,
+    request: String,
+    #[serde(default)]
+    model: Option<String>,
+}
+
+/// A prompt ready to send.
+struct Prepared {
+    writer: writers::Writer,
+    topic: Option<String>,
+    prefix: String,
+    suffix: String,
+}
+
+/// Builds the prompt for `b`: the writer, the game, and the draft and its chat when continuing.
+fn prepare(
+    dir: &Path,
+    b: &AskBody,
+    backend: &ai::Backend,
+) -> std::result::Result<Prepared, Response> {
+    if b.request.trim().is_empty() {
+        return Err(Response::refused("write what the writer should do"));
+    }
+    let all = offered(dir, backend);
+    let Some(writer) = all.into_iter().find(|w| w.id == b.writer) else {
+        return Err(Response::refused(format!("unknown writer `{}`", b.writer)));
+    };
+    let game = read_game_dir(dir).map_err(|e| Response::text(500, format!("{e:?}")))?;
+    let topic = b.topic.clone().filter(|t| !t.is_empty());
+    // Refuse now what saving the answer would refuse, before an AI spends minutes on it.
+    if let Some(t) = topic.as_deref() {
+        match drafts::meta(dir, t) {
+            Ok(m) if m.status != drafts::Status::Idea => {
+                return Err(Response::refused(format!(
+                    "draft `{t}` is not an open idea"
+                )));
+            }
+            Err(e) => return Err(Response::refused(e)),
+            Ok(_) => {}
+        }
+    }
+    let (draft, chat) = match topic.as_deref() {
+        None => (Vec::new(), String::new()),
+        Some(t) => drafts::files(dir, t)
+            .and_then(|files| Ok((files, drafts::chat(dir, t)?)))
+            .map_err(Response::refused)?,
+    };
+    let (prefix, suffix) = writers::prompt_parts(&writers::PromptInput {
+        writer: &writer,
+        game: &game,
+        draft: &draft,
+        chat: &chat,
+        request: &b.request,
+    });
+    Ok(Prepared {
+        writer,
+        topic,
+        prefix,
+        suffix,
+    })
+}
+
+/// The prompt for one turn, for the author to copy into any chatbot.
+fn writer_prompt(dir: &Path, raw: &str) -> Response {
+    let prepared = body::<AskBody>(raw).and_then(|b| prepare(dir, &b, &backend()));
+    match prepared {
+        Ok(p) => Response::json(
+            200,
+            &serde_json::json!({ "ok": true, "prompt": format!("{}\n{}", p.prefix, p.suffix) }),
+        ),
+        Err(response) => response,
+    }
+}
+
+/// Asks the writer through `backend` (the one found at startup) and saves the answer as a draft.
+fn ask_writer(dir: &Path, raw: &str, backend: &ai::Backend) -> Response {
+    let b: AskBody = match body(raw) {
+        Ok(b) => b,
+        Err(response) => return response,
+    };
+    if b.topic.as_deref().is_none_or(str::is_empty) && b.title.trim().is_empty() {
+        return Response::refused("a new draft needs a title");
+    }
+    let p = match prepare(dir, &b, backend) {
+        Ok(p) => p,
+        Err(response) => return response,
+    };
+    let world = world_dir(dir);
+    let question = ai::Ask {
+        prefix: &p.prefix,
+        suffix: &p.suffix,
+        model: b.model.as_deref().unwrap_or(ai::MODELS[0].0),
+        world: world.as_deref().filter(|_| p.writer.needs_world),
+    };
+    let answer = match ai::ask(backend, &question) {
+        Ok(a) => a,
+        Err(e) => return Response::refused(e),
+    };
+    let saved = {
+        let _guard = write_lock();
+        keep_reply(
+            dir,
+            p.topic.as_deref(),
+            &b.title,
+            &p.writer,
+            &b.request,
+            &answer,
+        )
+    };
+    match saved {
+        Ok(topic) => Response::json(200, &serde_json::json!({ "ok": true, "result": topic })),
+        // The answer is not lost: the page puts it into the paste box to fix by hand.
+        Err(e) => Response::json(
+            400,
+            &serde_json::json!({ "ok": false, "error": e.to_string(), "answer": answer }),
+        ),
+    }
+}
+
+/// Parses an answer and saves it. Critics only review: an answer of theirs with files is refused.
+fn keep_reply(
+    dir: &Path,
+    topic: Option<&str>,
+    title: &str,
+    writer: &writers::Writer,
+    question: &str,
+    answer: &str,
+) -> drafts::DraftResult<String> {
+    let reply = drafts::parse_reply(answer)?;
+    if writer.kind == writers::Kind::Critic && !reply.files.is_empty() {
+        return Err(drafts::DraftError(format!(
+            "{} only reviews; its answer must not contain files",
+            writer.name
+        )));
+    }
+    drafts::save_reply(dir, topic, title, &writer.id, question, &reply)
+}
+
+/// Turns a draft result into a JSON response.
+fn draft_response<T: serde::Serialize>(result: drafts::DraftResult<T>) -> Response {
+    match result.map(|v| serde_json::to_value(v)) {
+        Ok(Ok(value)) => Response::json(200, &serde_json::json!({ "ok": true, "result": value })),
+        Ok(Err(e)) => Response::text(500, e.to_string()),
+        Err(e) => Response::refused(e),
+    }
+}
+
+fn draft_list(dir: &Path) -> Response {
+    draft_response(drafts::list(dir))
+}
+
+fn draft_report(dir: &Path, topic: &str) -> Response {
+    draft_response(drafts::report(dir, topic))
+}
+
+/// A writer's answer pasted for a new or an existing draft.
+#[derive(Debug, Deserialize)]
+struct ReplyBody {
+    #[serde(default)]
+    title: String,
+    /// The writer the prompt was made for; empty or unknown means `pasted`.
+    #[serde(default)]
+    writer: String,
+    /// The author's message that the reply answers, saved to the chat first.
+    #[serde(default)]
+    question: String,
+    reply: String,
+}
+
+fn save_reply(dir: &Path, topic: Option<&str>, raw: &str) -> Response {
+    let b: ReplyBody = match body(raw) {
+        Ok(b) => b,
+        Err(response) => return response,
+    };
+    let writer = offered(dir, &backend())
+        .into_iter()
+        .find(|w| w.id == b.writer.trim())
+        .unwrap_or_else(writers::pasted);
+    draft_response(keep_reply(
+        dir,
+        topic,
+        &b.title,
+        &writer,
+        &b.question,
+        &b.reply,
+    ))
+}
+
+fn draft_new(dir: &Path, raw: &str) -> Response {
+    save_reply(dir, None, raw)
+}
+
+#[derive(Debug, Deserialize)]
+struct ApplyBody {
+    #[serde(default)]
+    accept_warnings: bool,
+}
+
+#[derive(Debug, Deserialize)]
+struct StatusBody {
+    status: drafts::Status,
+}
+
+/// `POST /api/drafts/<topic>/reply|apply|status`.
+fn draft_action(dir: &Path, rest: &str, raw: &str) -> Response {
+    let Some((topic, action)) = rest.split_once('/') else {
+        return Response::text(404, "not found");
+    };
+    match action {
+        "reply" => save_reply(dir, Some(topic), raw),
+        "apply" => match body::<ApplyBody>(raw) {
+            Ok(b) => draft_response(drafts::apply(dir, topic, b.accept_warnings)),
+            Err(response) => response,
+        },
+        // Only the author's own choice; `applied` is set by `apply`.
+        "status" => match body::<StatusBody>(raw) {
+            Ok(StatusBody {
+                status: status @ (drafts::Status::Idea | drafts::Status::Rejected),
+            }) => draft_response(drafts::set_status(dir, topic, status)),
+            Ok(_) => Response::refused("a draft becomes applied only by applying it"),
+            Err(response) => response,
+        },
+        _ => Response::text(404, "not found"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -796,5 +1128,876 @@ mod tests {
         assert!(dir.join("map-presets/sal.toml").is_file());
         assert_eq!(post(&dir, "/api/map", bad).status, 400);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    // ---------- writers' drafts ----------
+
+    fn json(r: &Response) -> serde_json::Value {
+        serde_json::from_slice(&r.body).unwrap_or_else(|e| panic!("{e}: {}", text(r)))
+    }
+
+    /// A pasted reply that adds the action `pray`, as the body of a draft request.
+    fn pray_reply(title: &str, question: &str, writer: &str) -> String {
+        let reply = "Přidal jsem modlitbu.\n\n```toml file=actions/pray.toml\n[action]\n\
+                     segment = \"night\"\ntitle = \"Modlitba za úsvit\"\nowners = [\"brother-anselm\"]\n\
+                     text = \"Bratr se modlí v kůru.\"\n```\n";
+        serde_json::json!({ "title": title, "writer": writer, "question": question, "reply": reply })
+            .to_string()
+    }
+
+    #[test]
+    fn serves_the_writing_page() {
+        let dir = game_dir("writing-page");
+        let r = get(&dir, "/writing");
+        assert_eq!(r.status, 200);
+        assert!(
+            r.content_type.starts_with("text/html"),
+            "{}",
+            r.content_type
+        );
+        assert_eq!(get(&dir, "/assets/writing.js").status, 200);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn lists_no_drafts_for_a_game_without_any() {
+        let dir = game_dir("drafts-empty");
+        let r = get(&dir, "/api/drafts");
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert_eq!(json(&r), serde_json::json!({ "ok": true, "result": [] }));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn creates_a_draft_from_a_pasted_reply_and_reports_it() {
+        let dir = game_dir("drafts-new");
+        let r = post(
+            &dir,
+            "/api/drafts",
+            &pray_reply("Ranní modlitba", "Přidej modlitbu.", ""),
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert_eq!(
+            json(&r),
+            serde_json::json!({ "ok": true, "result": "ranni-modlitba" })
+        );
+        assert!(
+            !dir.join("actions/pray.toml").exists(),
+            "the game is untouched"
+        );
+
+        let list = json(&get(&dir, "/api/drafts"));
+        assert_eq!(list["result"][0]["topic"], "ranni-modlitba");
+        assert_eq!(list["result"][0]["title"], "Ranní modlitba");
+        assert_eq!(list["result"][0]["status"], "idea");
+        // An empty writer is saved as a pasted answer.
+        assert_eq!(list["result"][0]["writer"], "pasted");
+
+        let report = get(&dir, "/api/drafts/ranni-modlitba");
+        assert_eq!(report.status, 200, "{}", text(&report));
+        let report = json(&report)["result"].clone();
+        assert_eq!(report["changes"][0]["path"], "actions/pray.toml");
+        assert_eq!(report["changes"][0]["kind"], "new");
+        assert_eq!(report["changes"][0]["stale"], false);
+        assert_eq!(report["outcome"]["errors"], 0);
+        let chat = report["chat"].as_str().unwrap();
+        assert!(
+            chat.starts_with("<!-- turn: author -->\nPřidej modlitbu."),
+            "{chat}"
+        );
+        assert!(
+            chat.contains("<!-- turn: pasted -->\nPřidal jsem modlitbu."),
+            "{chat}"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_replies_that_cannot_be_drafts() {
+        let dir = game_dir("drafts-bad");
+        let escape = serde_json::json!({ "title": "x", "reply": "```toml file=../x.toml\n```" });
+        let r = post(&dir, "/api/drafts", &escape.to_string());
+        assert_eq!(r.status, 400);
+        assert_eq!(json(&r)["ok"], false);
+        let no_title = serde_json::json!({ "reply": "jen text" });
+        assert_eq!(post(&dir, "/api/drafts", &no_title.to_string()).status, 400);
+        assert_eq!(post(&dir, "/api/drafts", r#"{"title":"x"}"#).status, 400);
+        assert_eq!(post(&dir, "/api/drafts", "not json").status, 400);
+        assert!(!dir.join("drafts").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_unknown_or_badly_named_drafts() {
+        let dir = game_dir("drafts-unknown");
+        assert_eq!(get(&dir, "/api/drafts/nothing-here").status, 400);
+        assert_eq!(get(&dir, "/api/drafts/..%2Fgame").status, 400);
+        assert_eq!(get(&dir, "/api/drafts/../game.toml").status, 400);
+        let reply = pray_reply("", "", "plot");
+        assert_eq!(
+            post(&dir, "/api/drafts/nothing-here/reply", &reply).status,
+            400
+        );
+        assert_eq!(
+            post(&dir, "/api/drafts/nothing-here/apply", "{}").status,
+            400
+        );
+        assert_eq!(post(&dir, "/api/drafts/../x/reply", &reply).status, 404);
+        assert_eq!(post(&dir, "/api/drafts/nothing-here", "{}").status, 404);
+        assert_eq!(
+            post(&dir, "/api/drafts/nothing-here/delete", "{}").status,
+            404
+        );
+        assert!(!dir.join("drafts").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn revises_a_draft_with_a_reply() {
+        let dir = game_dir("drafts-reply");
+        post(&dir, "/api/drafts", &pray_reply("Modlitba", "", "plot"));
+        let r = post(
+            &dir,
+            "/api/drafts/modlitba/reply",
+            &pray_reply("", "Ještě jednou?", "voice"),
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert_eq!(json(&r)["result"], "modlitba");
+        let list = json(&get(&dir, "/api/drafts"));
+        assert_eq!(list["result"].as_array().unwrap().len(), 1);
+        let chat = json(&get(&dir, "/api/drafts/modlitba"))["result"]["chat"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        assert!(
+            chat.contains("<!-- turn: author -->\nJeště jednou?\n\n<!-- turn: voice -->"),
+            "{chat}"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn applies_a_draft_into_the_game() {
+        let dir = game_dir("drafts-apply");
+        post(&dir, "/api/drafts", &pray_reply("Modlitba", "", "plot"));
+        let r = post(&dir, "/api/drafts/modlitba/apply", "{}");
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert_eq!(json(&r)["result"]["errors"], 0);
+        let file = fs::read_to_string(dir.join("actions/pray.toml")).unwrap();
+        assert!(file.contains("Modlitba za úsvit"), "{file}");
+        assert_eq!(
+            json(&get(&dir, "/api/drafts"))["result"][0]["status"],
+            "applied"
+        );
+        // Applying again is refused.
+        assert_eq!(post(&dir, "/api/drafts/modlitba/apply", "{}").status, 400);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn applies_new_warnings_only_when_accepted() {
+        let dir = game_dir("drafts-warn");
+        let body = serde_json::json!({
+            "title": "Poznámky",
+            "reply": "Poznámky.\n```toml file=notes.toml\na = 1\n```\n",
+        });
+        post(&dir, "/api/drafts", &body.to_string());
+        let r = post(
+            &dir,
+            "/api/drafts/poznamky/apply",
+            r#"{"accept_warnings":false}"#,
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        assert!(json(&r)["error"].as_str().unwrap().contains("warning"));
+        assert!(!dir.join("notes.toml").exists());
+        let r = post(
+            &dir,
+            "/api/drafts/poznamky/apply",
+            r#"{"accept_warnings":true}"#,
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert!(dir.join("notes.toml").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn changes_the_status_of_a_draft() {
+        let dir = game_dir("drafts-status");
+        post(&dir, "/api/drafts", &pray_reply("Modlitba", "", "plot"));
+        let r = post(
+            &dir,
+            "/api/drafts/modlitba/status",
+            r#"{"status":"rejected"}"#,
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert_eq!(
+            json(&get(&dir, "/api/drafts"))["result"][0]["status"],
+            "rejected"
+        );
+        // A rejected draft takes no replies and cannot be applied.
+        assert_eq!(
+            post(
+                &dir,
+                "/api/drafts/modlitba/reply",
+                &pray_reply("", "", "plot")
+            )
+            .status,
+            400
+        );
+        assert_eq!(post(&dir, "/api/drafts/modlitba/apply", "{}").status, 400);
+        assert_eq!(
+            post(&dir, "/api/drafts/modlitba/status", r#"{"status":"idea"}"#).status,
+            200
+        );
+        assert_eq!(
+            json(&get(&dir, "/api/drafts"))["result"][0]["status"],
+            "idea"
+        );
+        assert_eq!(
+            post(&dir, "/api/drafts/modlitba/status", r#"{"status":"done"}"#).status,
+            400
+        );
+        assert_eq!(post(&dir, "/api/drafts/modlitba/status", "{}").status, 400);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_draft_posts_without_the_header() {
+        let dir = game_dir("drafts-token");
+        let without = |url: &str, body: &str| {
+            handle(
+                &dir,
+                &Request {
+                    method: "POST".into(),
+                    url: url.into(),
+                    host: Some("localhost:7878".into()),
+                    body: body.into(),
+                    ..Request::default()
+                },
+            )
+        };
+        assert_eq!(
+            without("/api/drafts", &pray_reply("Modlitba", "", "plot")).status,
+            403
+        );
+        assert!(!dir.join("drafts").exists());
+        post(&dir, "/api/drafts", &pray_reply("Modlitba", "", "plot"));
+        let reply = pray_reply("", "", "plot");
+        assert_eq!(without("/api/drafts/modlitba/reply", &reply).status, 403);
+        assert_eq!(
+            without("/api/drafts/modlitba/apply", r#"{"accept_warnings":true}"#).status,
+            403
+        );
+        assert_eq!(
+            without("/api/drafts/modlitba/status", r#"{"status":"rejected"}"#).status,
+            403
+        );
+        assert!(!dir.join("actions/pray.toml").exists());
+        assert_eq!(
+            json(&get(&dir, "/api/drafts"))["result"][0]["status"],
+            "idea"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    // ---------- writers and asking them ----------
+
+    #[test]
+    fn lists_writers_language_and_ai_for_a_game_without_world() {
+        let dir = game_dir("writers-list");
+        assert_eq!(world_dir(&dir), None, "a world/ above the temp folder");
+        let r = get(&dir, "/api/writers");
+        assert_eq!(r.status, 200, "{}", text(&r));
+        let v = json(&r);
+        assert_eq!(v["ok"], true);
+        assert_eq!(v["title"], "Ztracené opatství");
+        assert_eq!(v["language"], "cs");
+        let ids: Vec<&str> = v["writers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| w["id"].as_str().unwrap())
+            .collect();
+        assert!(ids.contains(&"plot") && ids.contains(&"balance"), "{ids:?}");
+        assert!(!ids.contains(&"lore"), "{ids:?}");
+        let balance = v["writers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|w| w["id"] == "balance")
+            .unwrap();
+        assert_eq!(balance["kind"], "critic");
+        assert_eq!(balance["name"], "Vyváženost");
+        assert!(
+            ["claude", "api", "none"].contains(&v["ai"]["backend"].as_str().unwrap()),
+            "{v}"
+        );
+        assert_eq!(v["ai"]["models"][0][0], ai::MODELS[0].0);
+        assert_eq!(
+            v["ai"]["models"].as_array().unwrap().len(),
+            ai::MODELS.len()
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn lists_english_and_no_title_when_the_game_cannot_be_read() {
+        let dir = game_dir("writers-broken");
+        fs::write(dir.join("game.toml"), "[game\n").unwrap();
+        let v = json(&get(&dir, "/api/writers"));
+        assert_eq!(v["title"], "");
+        assert_eq!(v["language"], "en");
+        assert_ne!(v["writers"].as_array().unwrap().len(), 0);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn finds_the_world_canon_in_a_folder_above_the_game() {
+        let root =
+            std::env::temp_dir().join(format!("larpidarium-serve-world-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let game = root.join("games/abbey");
+        fs::create_dir_all(&game).unwrap();
+        fs::create_dir_all(root.join("world")).unwrap();
+        // A world/ without README.md does not count.
+        assert_eq!(world_dir(&game), None);
+        fs::write(root.join("world/README.md"), "# Svět\n").unwrap();
+        let found = world_dir(&game).unwrap();
+        assert_eq!(
+            fs::canonicalize(found).unwrap(),
+            fs::canonicalize(root.join("world")).unwrap()
+        );
+        // Only the `claude` command can read the canon, so only then is the lore critic offered.
+        let ids = |b: &ai::Backend| -> Vec<String> {
+            offered(&game, b).into_iter().map(|w| w.id).collect()
+        };
+        assert!(ids(&ai::Backend::Claude("/bin/claude".into())).contains(&"lore".to_owned()));
+        assert!(!ids(&ai::Backend::Api("k".into())).contains(&"lore".to_owned()));
+        assert!(!ids(&ai::Backend::None).contains(&"lore".to_owned()));
+        let v = json(&get(&game, "/api/writers"));
+        assert!(
+            !v["writers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|w| w["id"] == "lore"),
+            "tests run without a backend: {v}"
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    fn prompt_of(r: &Response) -> String {
+        assert_eq!(r.status, 200, "{}", text(r));
+        json(r)["prompt"].as_str().unwrap().to_owned()
+    }
+
+    #[test]
+    fn makes_a_prompt_for_a_new_draft() {
+        let dir = game_dir("prompt-new");
+        let body = serde_json::json!({ "writer": "plot", "topic": "", "request": "Přidej tajemství řádu." });
+        let p = prompt_of(&post(&dir, "/api/prompt", &body.to_string()));
+        assert!(p.starts_with("# You are: Plot"), "{}", &p[..80]);
+        assert!(p.contains("````toml file=game.toml\n"));
+        assert!(p.contains("Ztracené opatství"));
+        assert!(p.trim_end().ends_with("Přidej tajemství řádu."));
+        assert!(!p.contains("## The draft so far"));
+        assert!(!p.contains("<chat>"));
+        assert!(!dir.join("drafts").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn makes_a_prompt_with_the_draft_files_and_chat_of_a_topic() {
+        let dir = game_dir("prompt-topic");
+        post(
+            &dir,
+            "/api/drafts",
+            &pray_reply("Modlitba", "Přidej modlitbu v kůru.", "plot"),
+        );
+        let body =
+            serde_json::json!({ "writer": "voice", "topic": "modlitba", "request": "Zkrať ji." });
+        let p = prompt_of(&post(&dir, "/api/prompt", &body.to_string()));
+        let order = [
+            "## The draft so far",
+            "````toml file=actions/pray.toml\n[action]",
+            "Modlitba za úsvit",
+            "<chat>\n<!-- turn: author -->\nPřidej modlitbu v kůru.",
+            "<!-- turn: plot -->\nPřidal jsem modlitbu.",
+            "## The author's request\n\nZkrať ji.",
+        ];
+        let mut at = 0;
+        for part in order {
+            let found = p[at..]
+                .find(part)
+                .unwrap_or_else(|| panic!("{part} after {at}"));
+            at += found + part.len();
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_a_prompt_with_an_empty_request() {
+        let dir = game_dir("prompt-empty");
+        let body = serde_json::json!({ "writer": "plot", "request": "  \n " });
+        let r = post(&dir, "/api/prompt", &body.to_string());
+        assert_eq!(r.status, 400, "{}", text(&r));
+        assert_eq!(json(&r)["ok"], false);
+        assert_eq!(
+            post(&dir, "/api/prompt", r#"{"writer":"plot"}"#).status,
+            400
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_a_prompt_for_an_unknown_writer() {
+        let dir = game_dir("prompt-writer");
+        // `lore` exists, but only with the world canon, which this game has not.
+        for writer in ["nobody", "lore", "", "author"] {
+            let body = serde_json::json!({ "writer": writer, "request": "Ahoj" });
+            let r = post(&dir, "/api/prompt", &body.to_string());
+            assert_eq!(r.status, 400, "{writer}: {}", text(&r));
+            assert!(
+                json(&r)["error"]
+                    .as_str()
+                    .unwrap()
+                    .contains("unknown writer"),
+                "{writer}"
+            );
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_a_prompt_for_an_unknown_or_invalid_topic() {
+        let dir = game_dir("prompt-topic-bad");
+        for topic in ["nothing-here", "../game", "Velký", "a/b"] {
+            let body = serde_json::json!({ "writer": "plot", "topic": topic, "request": "Ahoj" });
+            let r = post(&dir, "/api/prompt", &body.to_string());
+            assert_eq!(r.status, 400, "{topic}: {}", text(&r));
+            assert_eq!(json(&r)["ok"], false, "{topic}");
+        }
+        assert!(!dir.join("drafts").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_prompts_and_asks_without_the_header() {
+        let dir = game_dir("prompt-token");
+        let body = serde_json::json!({ "writer": "plot", "request": "Ahoj" }).to_string();
+        for url in ["/api/prompt", "/api/ask"] {
+            let r = handle(
+                &dir,
+                &Request {
+                    method: "POST".into(),
+                    url: url.into(),
+                    host: Some("localhost:7878".into()),
+                    body: body.clone(),
+                    ..Request::default()
+                },
+            );
+            assert_eq!(r.status, 403, "{url}");
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// A stand-in for `claude` that saves its stdin next to itself and answers `answer` as
+    /// `claude -p --output-format json` would.
+    #[cfg(unix)]
+    fn fake_claude(dir: &Path, answer: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt as _;
+        let bin = dir.with_extension("bin");
+        let _ = fs::remove_dir_all(&bin);
+        fs::create_dir_all(&bin).unwrap();
+        let out = serde_json::json!({ "type": "result", "is_error": false, "result": answer });
+        fs::write(bin.join("out"), out.to_string()).unwrap();
+        let script = bin.join("claude");
+        fs::write(
+            &script,
+            format!(
+                "#!/bin/sh\ncat > \"{d}/stdin\"\ncat \"{d}/out\"\n",
+                d = bin.display()
+            ),
+        )
+        .unwrap();
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        script
+    }
+
+    /// What the fake `claude` got on stdin, if it ran.
+    #[cfg(unix)]
+    fn fake_stdin(script: &Path) -> Option<String> {
+        fs::read_to_string(script.with_file_name("stdin")).ok()
+    }
+
+    #[cfg(unix)]
+    fn cleanup(dir: &Path, script: &Path) {
+        let _ = fs::remove_dir_all(script.parent().unwrap());
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[cfg(unix)]
+    const PRAY_ANSWER: &str = "Přidal jsem modlitbu.\n\n```toml file=actions/pray.toml\n[action]\n\
+                               segment = \"night\"\ntitle = \"Modlitba za úsvit\"\nowners = [\"brother-anselm\"]\n\
+                               text = \"Bratr se modlí v kůru.\"\n```\n";
+
+    #[cfg(unix)]
+    fn ask_body(writer: &str, topic: &str, title: &str, request: &str) -> String {
+        serde_json::json!({ "writer": writer, "topic": topic, "title": title, "request": request })
+            .to_string()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn saves_a_writers_answer_as_a_new_draft() {
+        let dir = game_dir("ask-new");
+        let script = fake_claude(&dir, PRAY_ANSWER);
+        let r = ask_writer(
+            &dir,
+            &ask_body("plot", "", "Ranní modlitba", "Přidej modlitbu."),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert_eq!(
+            json(&r),
+            serde_json::json!({ "ok": true, "result": "ranni-modlitba" })
+        );
+        let draft = dir.join("drafts/ranni-modlitba");
+        let file = fs::read_to_string(draft.join("files/actions/pray.toml")).unwrap();
+        assert!(file.contains("Modlitba za úsvit"), "{file}");
+        assert!(
+            !dir.join("actions/pray.toml").exists(),
+            "the game is untouched"
+        );
+        let chat = fs::read_to_string(draft.join("chat.md")).unwrap();
+        assert_eq!(
+            chat,
+            "<!-- turn: author -->\nPřidej modlitbu.\n\n\
+             <!-- turn: plot -->\nPřidal jsem modlitbu.\n\nFiles: actions/pray.toml\n\n"
+        );
+        let list = json(&get(&dir, "/api/drafts"));
+        assert_eq!(list["result"][0]["writer"], "plot");
+        assert_eq!(list["result"][0]["title"], "Ranní modlitba");
+        // The writer got the prompt the copy-and-paste path would give.
+        let sent = fake_stdin(&script).unwrap();
+        assert!(sent.starts_with("# You are: Plot"), "{}", &sent[..80]);
+        assert!(sent.trim_end().ends_with("Přidej modlitbu."));
+        cleanup(&dir, &script);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_files_from_a_critic_and_returns_the_answer() {
+        let dir = game_dir("ask-critic");
+        let script = fake_claude(&dir, PRAY_ANSWER);
+        let r = ask_writer(
+            &dir,
+            &ask_body("balance", "", "Rozbor", "Zhodnoť hru."),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        let v = json(&r);
+        assert_eq!(v["ok"], false);
+        assert!(v["error"].as_str().unwrap().contains("only reviews"), "{v}");
+        assert_eq!(v["answer"], PRAY_ANSWER);
+        assert!(!dir.join("drafts").exists());
+        cleanup(&dir, &script);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn saves_a_critics_answer_without_files() {
+        let dir = game_dir("ask-critic-ok");
+        let answer = "## Nálezy\n\nInspektor Hugo nemá v noci co dělat.";
+        let script = fake_claude(&dir, answer);
+        let r = ask_writer(
+            &dir,
+            &ask_body("balance", "", "Rozbor", "Zhodnoť hru."),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        let topic = json(&r)["result"].as_str().unwrap().to_owned();
+        let chat = fs::read_to_string(dir.join("drafts").join(&topic).join("chat.md")).unwrap();
+        assert!(chat.contains("<!-- turn: balance -->\n## Nálezy"), "{chat}");
+        assert!(!chat.contains("Files:"), "{chat}");
+        cleanup(&dir, &script);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_an_answer_with_a_path_outside_the_game_and_returns_it() {
+        let dir = game_dir("ask-bad-path");
+        let answer = "Tady.\n```toml file=../x.toml\nx = 1\n```\n";
+        let script = fake_claude(&dir, answer);
+        let r = ask_writer(
+            &dir,
+            &ask_body("plot", "", "Únik", "Zkus to."),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        let v = json(&r);
+        assert_eq!(v["answer"], answer);
+        assert!(v["error"].as_str().unwrap().contains("../x.toml"), "{v}");
+        assert!(!dir.join("drafts").exists());
+        assert!(!dir.with_file_name("x.toml").exists());
+        cleanup(&dir, &script);
+    }
+
+    #[test]
+    fn refuses_to_ask_without_an_ai() {
+        let dir = game_dir("ask-none");
+        let r = ask_writer(
+            &dir,
+            &serde_json::json!({ "writer": "plot", "title": "X", "request": "Ahoj" }).to_string(),
+            &ai::Backend::None,
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        let v = json(&r);
+        assert_eq!(v["ok"], false);
+        assert_eq!(v.get("answer"), None);
+        assert!(!dir.join("drafts").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_before_asking_what_could_not_be_saved() {
+        let dir = game_dir("ask-precheck");
+        let ask = |body: serde_json::Value| ask_writer(&dir, &body.to_string(), &ai::Backend::None);
+        let untitled = ask(serde_json::json!({ "writer": "plot", "request": "Ahoj" }));
+        assert!(
+            text(&untitled).contains("needs a title"),
+            "{}",
+            text(&untitled)
+        );
+        post(&dir, "/api/drafts", &pray_reply("Modlitba", "", "plot"));
+        post(
+            &dir,
+            "/api/drafts/modlitba/status",
+            r#"{"status":"rejected"}"#,
+        );
+        let closed =
+            ask(serde_json::json!({ "writer": "plot", "topic": "modlitba", "request": "Znovu" }));
+        assert!(
+            text(&closed).contains("not an open idea"),
+            "{}",
+            text(&closed)
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_an_unknown_model_without_running_claude() {
+        let dir = game_dir("ask-model");
+        let script = fake_claude(&dir, PRAY_ANSWER);
+        let body = serde_json::json!({
+            "writer": "plot", "title": "X", "request": "Ahoj", "model": "gpt-4"
+        });
+        let r = ask_writer(
+            &dir,
+            &body.to_string(),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        assert!(
+            json(&r)["error"]
+                .as_str()
+                .unwrap()
+                .contains("unknown model"),
+            "{}",
+            text(&r)
+        );
+        assert_eq!(fake_stdin(&script), None);
+        assert!(!dir.join("drafts").exists());
+        cleanup(&dir, &script);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn passes_a_chosen_model_to_claude() {
+        let dir = game_dir("ask-model-ok");
+        let script = fake_claude(&dir, "Jen poznámka.");
+        let bin = script.parent().unwrap();
+        // Record the arguments too.
+        fs::write(
+            &script,
+            format!(
+                "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"{d}/args\"\ncat > \"{d}/stdin\"\ncat \"{d}/out\"\n",
+                d = bin.display()
+            ),
+        )
+        .unwrap();
+        let body = serde_json::json!({
+            "writer": "plot", "title": "X", "request": "Ahoj", "model": ai::MODELS[1].0
+        });
+        let r = ask_writer(
+            &dir,
+            &body.to_string(),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        let args = fs::read_to_string(bin.join("args")).unwrap();
+        assert!(
+            args.contains(&format!("--model\n{}\n", ai::MODELS[1].0)),
+            "{args}"
+        );
+        // `plot` does not need the world canon: no folder is opened to it.
+        assert!(!args.contains("--add-dir"), "{args}");
+        cleanup(&dir, &script);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_an_empty_request_without_running_claude() {
+        let dir = game_dir("ask-empty");
+        let script = fake_claude(&dir, PRAY_ANSWER);
+        let r = ask_writer(
+            &dir,
+            &ask_body("plot", "", "X", "   "),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        assert_eq!(fake_stdin(&script), None);
+        let r = ask_writer(
+            &dir,
+            &ask_body("nobody", "", "X", "Ahoj"),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        assert_eq!(fake_stdin(&script), None);
+        cleanup(&dir, &script);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn continues_an_existing_topic_and_sends_its_draft_and_chat() {
+        let dir = game_dir("ask-continue");
+        post(
+            &dir,
+            "/api/drafts",
+            &pray_reply("Modlitba", "První otázka k modlitbě.", "plot"),
+        );
+        let answer = "Zkrátil jsem ji.\n\n```toml file=actions/pray.toml\n[action]\n\
+                      segment = \"night\"\ntitle = \"Krátká modlitba\"\nowners = [\"brother-anselm\"]\n\
+                      text = \"Bratr se krátce modlí.\"\n```\n";
+        let script = fake_claude(&dir, answer);
+        let r = ask_writer(
+            &dir,
+            &ask_body("voice", "modlitba", "ignorováno", "Zkrať ji."),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert_eq!(json(&r)["result"], "modlitba");
+        let list = json(&get(&dir, "/api/drafts"));
+        assert_eq!(list["result"].as_array().unwrap().len(), 1);
+        assert_eq!(list["result"][0]["title"], "Modlitba");
+        let draft = dir.join("drafts/modlitba");
+        let file = fs::read_to_string(draft.join("files/actions/pray.toml")).unwrap();
+        assert!(file.contains("Krátká modlitba"), "{file}");
+        let chat = fs::read_to_string(draft.join("chat.md")).unwrap();
+        let order = [
+            "<!-- turn: author -->\nPrvní otázka k modlitbě.",
+            "<!-- turn: plot -->\nPřidal jsem modlitbu.",
+            "<!-- turn: author -->\nZkrať ji.",
+            "<!-- turn: voice -->\nZkrátil jsem ji.",
+        ];
+        let mut at = 0;
+        for part in order {
+            let found = chat[at..]
+                .find(part)
+                .unwrap_or_else(|| panic!("{part} after {at} in {chat}"));
+            at += found + part.len();
+        }
+        let sent = fake_stdin(&script).unwrap();
+        assert!(sent.contains("## The draft so far"), "draft not sent");
+        assert!(
+            sent.contains("Modlitba za úsvit"),
+            "old draft file not sent"
+        );
+        assert!(sent.contains("První otázka k modlitbě."), "chat not sent");
+        cleanup(&dir, &script);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_to_continue_an_unknown_topic_without_running_claude() {
+        let dir = game_dir("ask-unknown-topic");
+        let script = fake_claude(&dir, PRAY_ANSWER);
+        let r = ask_writer(
+            &dir,
+            &ask_body("plot", "nothing-here", "", "Ahoj"),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        assert_eq!(fake_stdin(&script), None);
+        assert!(!dir.join("drafts").exists());
+        cleanup(&dir, &script);
+    }
+
+    #[test]
+    fn refuses_to_mark_a_draft_applied_by_its_status() {
+        let dir = game_dir("status-applied");
+        post(&dir, "/api/drafts", &pray_reply("Modlitba", "", "plot"));
+        let r = post(
+            &dir,
+            "/api/drafts/modlitba/status",
+            r#"{"status":"applied"}"#,
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        assert_eq!(json(&r)["ok"], false);
+        assert_eq!(
+            json(&get(&dir, "/api/drafts"))["result"][0]["status"],
+            "idea"
+        );
+        assert!(!dir.join("actions/pray.toml").exists());
+        // It can still be applied for real afterwards.
+        assert_eq!(post(&dir, "/api/drafts/modlitba/apply", "{}").status, 200);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_a_pasted_critic_answer_with_files() {
+        let dir = game_dir("paste-critic");
+        let r = post(
+            &dir,
+            "/api/drafts",
+            &pray_reply("Rozbor", "Zhodnoť.", "balance"),
+        );
+        assert_eq!(r.status, 400, "{}", text(&r));
+        assert!(
+            json(&r)["error"].as_str().unwrap().contains("only reviews"),
+            "{}",
+            text(&r)
+        );
+        assert!(!dir.join("drafts").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn saves_a_paste_for_an_unknown_writer_as_pasted() {
+        let dir = game_dir("paste-unknown");
+        for (title, writer) in [("Jedna", "nobody"), ("Dvě", "author"), ("Tři", " ")] {
+            let r = post(&dir, "/api/drafts", &pray_reply(title, "Otázka", writer));
+            assert_eq!(r.status, 200, "{writer}: {}", text(&r));
+            let topic = json(&r)["result"].as_str().unwrap().to_owned();
+            let report = json(&get(&dir, &format!("/api/drafts/{topic}")))["result"].clone();
+            assert_eq!(report["meta"]["writer"], "pasted", "{writer}");
+            let chat = report["chat"].as_str().unwrap();
+            assert!(chat.contains("<!-- turn: pasted -->"), "{chat}");
+            assert_eq!(chat.matches("<!-- turn: author -->").count(), 1, "{chat}");
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn saves_a_paste_for_a_known_writer_under_its_name() {
+        let dir = game_dir("paste-known");
+        let r = post(&dir, "/api/drafts", &pray_reply("Hlas", "", " voice "));
+        assert_eq!(r.status, 200, "{}", text(&r));
+        assert_eq!(
+            json(&get(&dir, "/api/drafts"))["result"][0]["writer"],
+            "voice"
+        );
+        fs::remove_dir_all(dir).unwrap();
     }
 }

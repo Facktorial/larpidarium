@@ -848,3 +848,52 @@ fn build_writes_counters_and_their_uses_into_the_graph_data() {
     );
     let _ = std::fs::remove_dir_all(&base);
 }
+
+// ---------- writers' drafts ----------
+
+/// Writes `drafts/<topic>/draft.toml` with `status`, and a draft file that would be a warning
+/// if the loader read it.
+fn add_draft(game: &std::path::Path, topic: &str, status: &str) {
+    let dir = game.join("drafts").join(topic);
+    std::fs::create_dir_all(dir.join("files/actions")).unwrap();
+    std::fs::write(
+        dir.join("draft.toml"),
+        format!("title = \"Návrh {topic}\"\nwriter = \"plot\"\nstatus = \"{status}\"\n"),
+    )
+    .unwrap();
+    std::fs::write(dir.join("files/notes.toml"), "a = 1\n").unwrap();
+    std::fs::write(dir.join("files/actions/x.toml"), "[action]\n").unwrap();
+}
+
+#[test]
+fn check_prints_the_number_of_open_ideas() {
+    let base = fresh("check-ideas");
+    let game = base.join("game");
+    copy_dir(&example("lost-abbey"), &game);
+    add_draft(&game, "ticha-krypta", "idea");
+    add_draft(&game, "ranni-modlitba", "idea");
+    add_draft(&game, "stary-napad", "applied");
+    add_draft(&game, "zamitnuty", "rejected");
+    let (ok, stdout, stderr) = run_check(&game);
+    assert!(ok, "{stderr}");
+    let line = stdout
+        .lines()
+        .find(|l| l.starts_with("  ideas:"))
+        .unwrap_or_else(|| panic!("no ideas line in:\n{stdout}"));
+    assert!(line.starts_with("  ideas: 2 open draft(s)"), "{line}");
+    // The loader never reads drafts/, so their files are not unknown-file warnings.
+    assert!(stdout.contains("0 warning(s)"), "{stdout}\n{stderr}");
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn check_prints_no_ideas_line_without_open_drafts() {
+    let base = fresh("check-no-ideas");
+    let game = base.join("game");
+    copy_dir(&example("lost-abbey"), &game);
+    add_draft(&game, "stary-napad", "applied");
+    let (ok, stdout, stderr) = run_check(&game);
+    assert!(ok, "{stderr}");
+    assert!(!stdout.contains("ideas:"), "{stdout}");
+    let _ = std::fs::remove_dir_all(&base);
+}

@@ -1,11 +1,14 @@
 //! `larpidarium` command-line entry point.
 
+mod ai;
 mod build;
 mod check;
+mod drafts;
 mod edit;
 mod pdf;
 mod schema;
 mod serve;
+mod writers;
 
 use std::path::PathBuf;
 

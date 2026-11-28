@@ -14,6 +14,10 @@ pub(crate) fn run(dir: &Path) -> Result<()> {
     let loaded = load_game(dir)?;
     print_loads(&loaded.game);
     print_progress(&loaded.game);
+    let ideas = crate::drafts::open_ideas(dir);
+    if ideas > 0 {
+        println!("  ideas: {ideas} open draft(s) in drafts/ (see /writing in `larpidarium serve`)");
+    }
     Ok(())
 }
 

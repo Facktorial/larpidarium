@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Writing page in `serve` (`/writing`): AI writers (plot, voice, puzzles and hints, NPCs and
+  organizers, handouts and props) and critics (balance and agency, lore) work through copy and
+  paste of a prompt; their answers become drafts in `drafts/` with a diff, a check and an Apply
+  button. Unapplied drafts are a list of ideas, counted by `check`. Games can add writers in
+  `writers/`.
+- The writing page asks Claude directly when it can: through the `claude` command (Claude Code
+  login) or the Claude API with `ANTHROPIC_API_KEY`, with Sonnet 5.5 or Opus 5.5.
+- Vztahy tab: clicking a line shows both characters' texts in a panel to the right of the graph;
+  clicking a person lists all their relationships, to others and to them.
 - Factions in `factions.toml`: members write `factions = [...]`, every member's sheet gets the
   faction's goals, secrets and sections, factions can own actions and items for all members, get
   an organizer sheet, and show up in the viewer (owner list, Frakce tab, People column).

@@ -6,7 +6,8 @@ extend-exclude = ["target/", "*.svg", "*.pdf"]
 extend-ignore-re = ["(?i)[a-z]*[áčďéěíňóřšťúůýž][a-z]*"]
 
 [default.extend-words]
-sudu = "sudu" # Czech: "of a barrel"
+sudu = "sudu"   # Czech: "of a barrel"
+minut = "minut" # Czech: "of minutes"
 # Czech "dne" (of the day)
 dne = "dne"
 # Czech words without diacritics and character names from examples/evzentura

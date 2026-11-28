@@ -28,6 +28,12 @@ allow = [
 [licenses.private]
 ignore = true
 
+# The Mozilla CA certificates that ureq (the Claude API client) uses for HTTPS. CDLA-Permissive
+# is a permissive license for data; allowed for this crate only.
+[[licenses.exceptions]]
+allow = ["CDLA-Permissive-2.0"]
+crate = "webpki-roots"
+
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
