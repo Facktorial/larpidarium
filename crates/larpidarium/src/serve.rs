@@ -640,6 +640,7 @@ fn writer_list(dir: &Path) -> Response {
             "language": language,
             "writers": offered(dir, &backend()),
             "ai": ai::info(&backend()),
+            "round_note": writers::ROUND_NOTE,
         }),
     )
 }
@@ -744,7 +745,8 @@ fn ask_writer(dir: &Path, raw: &str, backend: &ai::Backend) -> Response {
         prefix: &p.prefix,
         suffix: &p.suffix,
         model: b.model.as_deref().unwrap_or(ai::MODELS[0].0),
-        world: world.as_deref().filter(|_| p.writer.needs_world),
+        // Every writer may look things up in the canon; only `claude` can (read-only).
+        world: world.as_deref(),
     };
     let answer = match ai::ask(backend, &question) {
         Ok(a) => a,
@@ -1412,6 +1414,8 @@ mod tests {
         assert_eq!(v["ok"], true);
         assert_eq!(v["title"], "Ztracené opatství");
         assert_eq!(v["language"], "cs");
+        // The page sends this as the request for the later turns of a round.
+        assert_eq!(v["round_note"], writers::ROUND_NOTE);
         let ids: Vec<&str> = v["writers"]
             .as_array()
             .unwrap()
@@ -1841,8 +1845,45 @@ mod tests {
             args.contains(&format!("--model\n{}\n", ai::MODELS[1].0)),
             "{args}"
         );
-        // `plot` does not need the world canon: no folder is opened to it.
+        // There is no world canon here, so no folder is opened and no tools are given.
         assert!(!args.contains("--add-dir"), "{args}");
+        cleanup(&dir, &script);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn every_writer_may_read_the_world_canon_through_claude() {
+        let dir = game_dir("ask-world");
+        fs::create_dir_all(dir.join("world")).unwrap();
+        fs::write(dir.join("world/README.md"), "# Svět\n").unwrap();
+        let script = fake_claude(&dir, "Jen poznámka.");
+        let bin = script.parent().unwrap();
+        fs::write(
+            &script,
+            format!(
+                "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"{d}/args\"\ncat > \"{d}/stdin\"\ncat \"{d}/out\"\n",
+                d = bin.display()
+            ),
+        )
+        .unwrap();
+        let body = serde_json::json!({ "writer": "plot", "title": "X", "request": "Ahoj" });
+        let r = ask_writer(
+            &dir,
+            &body.to_string(),
+            &ai::Backend::Claude(script.clone()),
+        );
+        assert_eq!(r.status, 200, "{}", text(&r));
+        let args = fs::read_to_string(bin.join("args")).unwrap();
+        let world = world_dir(&dir).unwrap();
+        assert!(
+            args.contains(&format!(
+                "--tools\nRead,Grep,Glob\n--add-dir\n{}\n",
+                world.display()
+            )),
+            "{args}"
+        );
+        let prompt = fs::read_to_string(bin.join("stdin")).unwrap();
+        assert!(prompt.contains("never copy"), "{prompt}");
         cleanup(&dir, &script);
     }
 

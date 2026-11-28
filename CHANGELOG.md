@@ -13,6 +13,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   `writers/`.
 - The writing page asks Claude directly when it can: through the `claude` command (Claude Code
   login) or the Claude API with `ANTHROPIC_API_KEY`, with Sonnet 5.5 or Opus 5.5.
+- Rounds on the writing page: several writers and critics take turns on one draft (up to three
+  times over), each building on the turns before; stop between turns, or go through them by copy
+  and paste. With the `claude` command every writer can look things up in `world/`.
 - Vztahy tab: clicking a line shows both characters' texts in a panel to the right of the graph;
   clicking a person lists all their relationships, to others and to them.
 - Factions in `factions.toml`: members write `factions = [...]`, every member's sheet gets the

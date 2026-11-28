@@ -18,5 +18,7 @@ in a few sentences, then give the files.
   and `map-presets/`. Don't give files you don't change.
 - If a file itself contains a line of three backticks, open and close its block with four
   (````).
+- The conversation may have turns from other writers and critics. Build on them, don't undo their
+  work without saying why, and deal with the critics' points that touch your focus.
 - The author sees a diff and decides what goes into the game. If something is unclear, ask in
   your answer instead of guessing.

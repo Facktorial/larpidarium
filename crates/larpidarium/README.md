@@ -110,11 +110,19 @@ Writers are defined in `crates/larpidarium/writers/`; a game can add or replace 
 it found; the page then shows **Ask** with a choice of model (Sonnet 5.5 by default, or Opus 5.5):
 
 1. the `claude` command (Claude Code) on `PATH`, with your Claude Code login (`ANTHROPIC_API_KEY`
-   is not passed to it). It gets the prompt on standard input and no tools, except the lore
-   critic, which may read `world/`. It runs outside your project folder with only your user
-   settings, and is stopped after 10 minutes;
+   is not passed to it). It gets the prompt on standard input and no tools, except reading
+   `world/` (the world canon) when there is one: every writer may look things up there, and is
+   told never to copy canon passages or reveal canon secrets. If the canon is private and the
+   game folder is tracked in a public repository, check the diff before **Apply**. It runs in the canon folder (or an empty one when there is
+   none) with only your user settings, and is stopped after 10 minutes;
 2. otherwise `ANTHROPIC_API_KEY`: the Claude API with your own key (billed to that key);
 3. otherwise copy and paste only.
+
+**Rounds.** Under *Kolo* (*Round*) add more writers and critics and how many times over (1–3,
+at most 12 turns); after the first
+writer they take turns on the same draft, each seeing the turns before. **Ask** runs the round
+with a Stop button between turns; with copy and paste the page sets up the next writer for you.
+Apply stays manual.
 
 `LARPIDARIUM_AI=claude|api|none` picks one explicitly. An answer that cannot be saved (a bad file
 path, files from a critic) comes back into the paste box so you can fix it by hand. A draft is

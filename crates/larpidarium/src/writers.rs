@@ -173,6 +173,13 @@ pub(crate) struct PromptInput<'a> {
 /// end a file early.
 const FENCE: &str = "````";
 
+/// The request for every turn of a round after the first: the writing page sends it when several
+/// writers and critics take turns on one draft.
+pub(crate) const ROUND_NOTE: &str = "Next turn in a round of writers: continue the author's \
+request above. Read the other writers' and critics' turns, deal with what the critics pointed \
+out, and improve the draft from your own focus; a critic reviews the draft as it is now. Change \
+only the files you improve.";
+
 /// The whole prompt for one turn: the writer's instructions, the rules, the format reference, the
 /// game, the draft so far and the request, as the author copies it (tests use it to check the
 /// order of the parts).

@@ -28,7 +28,9 @@ apply (for example ideas that still have warnings) must not get lost.
   `` ```toml file=actions/x.toml ``. The same parser serves all backends.
 - **Backends,** chosen at startup and printed:
   1. `claude` on PATH: `claude -p` with the whole prompt on stdin, JSON output, no saved session
-     and no tools (the lore critic may read `world/`). It runs in the world folder or an empty
+     and no tools, except reading `world/` when it exists (every writer may look things up there; they
+     are told never to copy canon or reveal its secrets, but a private canon next to a public
+     game still needs the author's eye on the diff). It runs in the world folder or an empty
      folder, loads only the author's user settings, does not get `ANTHROPIC_API_KEY`, and is
      stopped after 10 minutes. The answer comes back as text and is saved by larpidarium like any
      other, so Claude Code never writes files itself.
@@ -44,8 +46,10 @@ apply (for example ideas that still have warnings) must not get lost.
 - **Concurrency:** `serve` answers each request on its own thread, so a writer that takes minutes
   does not stop the rest of the site. One process-wide lock serializes every write; asking a writer
   takes it only to save the answer, not while the AI writes.
-- **First version:** one writer or critic at a time (drafts, paste, CLI, API). Writers taking
-  turns come later.
+- **Rounds:** several writers and critics can take turns on one draft (at most 12 turns). The page
+  drives the round: it asks one writer at a time through the same `/api/ask` (or leads the author
+  through copy and paste), so the server needs no long-running job, and the author can stop
+  between turns. Later turns get a standard request (`ROUND_NOTE`), shown short in the chat.
 
 ## Consequences
 

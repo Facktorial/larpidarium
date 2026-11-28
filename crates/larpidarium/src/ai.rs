@@ -236,7 +236,11 @@ fn run_claude(program: &Path, q: &Ask<'_>) -> Result<String, AiError> {
 pub(crate) fn claude_prompt(q: &Ask<'_>) -> String {
     let canon = q.world.map_or_else(String::new, |w| {
         format!(
-            "The world canon is in the folder {}. Start with README.md there.\n\n",
+            "The world canon is in the folder {} (read-only; README.md there is the index). \
+             Look up facts and the spelling of names there whenever the text touches the world, \
+             and don't invent canon. Use it only to stay consistent: never copy its passages \
+             into game files, and don't reveal canon secrets the game does not already \
+             contain.\n\n",
             w.display()
         )
     });
@@ -607,7 +611,7 @@ mod tests {
         assert_eq!(claude_prompt(&q(None)), "PREFIX\nSUFFIX");
         let with = claude_prompt(&q(Some(Path::new("/canon/world"))));
         assert!(
-            with.starts_with("The world canon is in the folder /canon/world."),
+            with.starts_with("The world canon is in the folder /canon/world "),
             "{with}"
         );
         assert!(with.ends_with("PREFIX\nSUFFIX"));
