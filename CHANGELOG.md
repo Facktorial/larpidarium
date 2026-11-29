@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- Místa: a game without rooms lists its segments (floors) as places. Present characters of a
+  segment: a character placed on segments (`segment` on the person) only in that one, or in all with
+  `"all"`; others by their life; organizers are left out.
 - More helpful warnings for unfinished games, grouped by kind in `check` and in Problémy:
   - new: actions that wait for each other in a cycle (one warning naming the links and what is
     stuck behind them); something needed in a segment that only a later one gives; `starting`

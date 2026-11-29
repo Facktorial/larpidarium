@@ -1860,7 +1860,38 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     return wrap;
   }
 
+  /**
+   * Characters present in a segment. When characters are placed on segments (an Evžentura floor:
+   * `segment` on the person), only the characters of that segment; otherwise everyone alive then.
+   */
+  function presentIn(segId) {
+    const i = segIndex.get(segId);
+    if (i === undefined) return [];
+    return people.filter((o) => {
+      if (o.role === 'organizer') return false;
+      if (o.segment) return o.segment === segId || o.segment === 'all';
+      const [a, b] = lifeRange(o);
+      return a <= i && i <= b;
+    });
+  }
+
+  /** Without rooms, the segments (floors, stations) are the places. */
+  function levelsAsPlaces() {
+    const here = (s) => nodes.filter((n) => segKey(n) === s.id);
+    return dataTable(segmentRows(), [
+      { label: t.segment, cell: (s) => { const x = el('span'); x.append(dot(s.color), ` ${s.name}`); return x; }, sort: (s) => segIndex.get(s.id) ?? 1e9 },
+      { label: t.what, cell: (s) => joinNodes(here(s)), sort: (s) => here(s).length },
+      { label: t.who, cell: (s) => presentIn(s.id).map((o) => o.name + (o.dies === s.id ? ' †' : '')).join(', '),
+        sort: (s) => presentIn(s.id).length },
+      { label: t.startsHere, cell: (s) => {
+        const who = new Set(presentIn(s.id).map((o) => o.id));
+        return G.things.filter((x) => x.starting && x.owners.some((id) => who.has(id))).map((x) => x.name).join(', ');
+      } },
+    ]);
+  }
+
   function placesTable() {
+    if (!rooms.length && G.segments.length) return levelsAsPlaces();
     return dataTable(rooms, [
       { label: t.room, cell: (r) => { const s = el('span'); s.append(dot(r.color), ` ${r.name}`); return s; }, sort: (r) => r.name },
       { label: t.what, cell: (r) => {
@@ -2368,12 +2399,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       { label: t.segment, cell: (s) => { const x = el('span'); x.append(dot(s.color), ` ${s.name}`); return x; }, sort: (s) => segIndex.get(s.id) ?? 1e9 },
       { label: t.group, cell: (s) => s.group ?? '' },
       { label: t.actions, cell: (s) => joinNodes(nodes.filter((n) => segKey(n) === s.id)), sort: (s) => s.count },
-      { label: t.present, cell: (s) => {
-        const i = segIndex.get(s.id);
-        if (i === undefined) return '';
-        return people.filter((o) => { const [a, b] = lifeRange(o); return a <= i && i <= b; })
-          .map((o) => o.name + (o.dies === s.id ? ' †' : '')).join(', ');
-      } },
+      { label: t.present, cell: (s) => presentIn(s.id).map((o) => o.name + (o.dies === s.id ? ' †' : '')).join(', ') },
       { label: t.links, cell: (s) => {
         const inn = G.edges.filter((e) => e.cross && segKey(byId.get(e.to)) === s.id).length;
         const out = G.edges.filter((e) => e.cross && segKey(byId.get(e.from)) === s.id).length;

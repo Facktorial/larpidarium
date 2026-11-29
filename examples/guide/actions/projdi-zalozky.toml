@@ -5,7 +5,7 @@ owners = ["lista-zalozek", "ty"]
 needs = ["detail-uzlu"]
 gives = ["prehled-zalozek"]
 text = """
-Postavy, Místa, Předměty a info, Stanoviště, Přechody, Pravidla (z rules.toml), Problémy…
+Postavy, Místa, Předměty a info, Stanoviště, Přechody, Pravidla (z rules.toml), Problémy… (hra bez místností má v Místech svá patra)
 Zkus záložku Přechody:
 ukáže, jak se dostaneš na další stanoviště tohohle návodu.
 """
