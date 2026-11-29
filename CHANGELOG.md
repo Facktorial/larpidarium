@@ -11,6 +11,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Release workflow: a tag `v<version>` builds Linux, macOS and Windows archives and publishes a
+  GitHub release with the changelog section as notes (`just release-prep`, `docs/releasing.md`).
+- **+ Postava** under `serve`: add, edit (✎ in the legend) and delete people in the browser (name,
+  role, color, who plays them, segment, hints; goals and secrets for new people).
 - Example `current_evzentura`: the current Evžentura from the author's Google document, at
   `/larpidarium/evzentura/current/`. The document, lore and questions live in a private repo with a
   fetch script and a keeper agent.

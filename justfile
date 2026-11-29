@@ -65,3 +65,11 @@ check: fmt-check typos lint test
 
 # everything CI runs
 ci: fmt-check typos schemas lint test deny machete doc
+
+# prepare a release: version in Cargo.toml, CHANGELOG section (then see docs/releasing.md)
+release-prep VERSION:
+    scripts/release-prep.sh {{VERSION}}
+
+# the release notes of VERSION, as the release workflow will publish them
+release-notes VERSION:
+    scripts/release-notes.sh {{VERSION}}

@@ -39,16 +39,8 @@ cargo run -p larpidarium -- schema ~/hry/moje-hra        # editor autocomplete (
 cargo run -p larpidarium -- serve ~/hry/moje-hra --open  # http://localhost:7878
 ```
 
-People are files in `people/` (the browser cannot add them yet):
-
-```toml
-# ~/hry/moje-hra/people/anna.toml
-[person]
-name = "Anna"
-role = "player"        # player | npc | organizer
-```
-
-Then build the story in the browser: **+ Segment** for acts, **+ Předmět / info** for items and
+Then build the story in the browser: **+ Postava** for people (each is a file `people/<id>.toml`),
+**+ Segment** for acts, **+ Předmět / info** for items and
 information, **+ Akce** / **+ Rozhodnutí** for what happens; **Psaní** for AI writers, **Tisk** for
 sheets, the newspaper and PDFs. To continue another day, run the same `serve` command again:
 everything is in the folder's TOML files. Commit the folder to git if you want history.
@@ -134,6 +126,13 @@ LARPIDARIUM_AI=claude cargo run -p larpidarium -- serve my-game
 With the `claude` backend, every writer may read it and the **lore** critic appears. Writers
 are told not to copy canon passages or reveal its secrets, but check the diff before **Apply**
 when the game is tracked in this public repo.
+
+The keeper Actions in the private repos (karlopolis-svet, current-evzentura) need a Claude token.
+Set it in both at once, in a normal terminal (it opens a browser to log in):
+
+```sh
+scripts/set-claude-token.sh
+```
 
 In Claude Code, the `lore-keeper` agent checks texts against the canon and files questions for
 the author as issues in the private repo:
