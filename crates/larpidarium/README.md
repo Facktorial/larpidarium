@@ -74,8 +74,9 @@ text is escaped for you.
 larpidarium serve examples/lost-abbey --open     # http://localhost:7878
 ```
 
-The same graph page as `build`, plus an **Editing** panel: new actions, decisions, items, info and
-segments, and **Edit** / **Delete** in the details of every node. Each save writes the TOML file
+The same graph page as `build`, plus an **Editing** panel: new actions, decisions, items, info,
+segments and people (**+ Person**; ✎ next to a person edits or deletes it), and **Edit** / **Delete**
+in the details of every node. Each save writes the TOML file
 (comments and formatting of untouched lines are kept), checks the game again and reloads the page
 with the number of errors and warnings. Changes made in a text editor appear in the browser
 within two seconds.

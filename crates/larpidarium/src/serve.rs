@@ -297,6 +297,8 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/node/delete") => delete_node(dir, &req.body),
         ("POST", "/api/thing") => write_thing(dir, &req.body),
         ("POST", "/api/segment") => write_segment(dir, &req.body),
+        ("POST", "/api/person") => write_person(dir, &req.body),
+        ("POST", "/api/person/delete") => delete_person(dir, &req.body),
         ("POST", "/api/layout") => write_layout(dir, &req.body),
         ("POST", "/api/map") => write_map(dir, &req.body),
         ("POST", "/api/map-preset") => write_preset(dir, &req.body),
@@ -887,6 +889,34 @@ fn write_thing(dir: &Path, raw: &str) -> Response {
         Err(response) => return response,
     };
     update(dir, &dir.join(e.kind.file()), |text| edit::thing(text, &e))
+}
+
+fn write_person(dir: &Path, raw: &str) -> Response {
+    let e: edit::PersonEdit = match body(raw) {
+        Ok(e) => e,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&e.id) else {
+        return Response::refused(format!("invalid id `{}`", e.id));
+    };
+    let file = dir.join("people").join(format!("{id}.toml"));
+    update(dir, &file, |text| edit::person(text, &e))
+}
+
+/// Deletes `people/<id>.toml`. What still refers to the person shows up in the next check.
+fn delete_person(dir: &Path, raw: &str) -> Response {
+    let d: Delete = match body(raw) {
+        Ok(d) => d,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&d.id) else {
+        return Response::refused(format!("invalid id `{}`", d.id));
+    };
+    let file = dir.join("people").join(format!("{id}.toml"));
+    match fs::remove_file(&file) {
+        Ok(()) => saved(dir),
+        Err(e) => Response::refused(format!("cannot delete {}: {e}", file.display())),
+    }
 }
 
 fn write_segment(dir: &Path, raw: &str) -> Response {
@@ -1601,6 +1631,47 @@ mod tests {
     }
 
     const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDRrest";
+
+    #[test]
+    fn people_are_created_edited_and_deleted() {
+        let dir = game_dir("people");
+        let new = r#"{"create":true,"id":"nova","name":"Nová","role":"npc","played_by":"org-petra","goals":["Cíl"]}"#;
+        let made = post(&dir, "/api/person", new);
+        assert_eq!(made.status, 200, "{}", text(&made));
+        let file = fs::read_to_string(dir.join("people/nova.toml")).unwrap();
+        assert!(file.contains("played_by = \"org-petra\""), "{file}");
+        assert_eq!(post(&dir, "/api/person", new).status, 400, "exists");
+        let changed = r#"{"id":"nova","name":"Nová jinak","role":"npc"}"#;
+        assert_eq!(post(&dir, "/api/person", changed).status, 200);
+        let file = fs::read_to_string(dir.join("people/nova.toml")).unwrap();
+        assert!(
+            file.contains("Nová jinak") && file.contains("Cíl") && !file.contains("played_by"),
+            "{file}"
+        );
+        assert_eq!(
+            post(
+                &dir,
+                "/api/person",
+                r#"{"create":true,"id":"../x","name":"X","role":"npc"}"#
+            )
+            .status,
+            400
+        );
+        assert_eq!(
+            post(&dir, "/api/person/delete", r#"{"id":"nova"}"#).status,
+            200
+        );
+        assert!(!dir.join("people/nova.toml").exists());
+        assert_eq!(
+            post(&dir, "/api/person/delete", r#"{"id":"nova"}"#).status,
+            400
+        );
+        assert_eq!(
+            post(&dir, "/api/person/delete", r#"{"id":"../game"}"#).status,
+            400
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn the_newspaper_editor_creates_edits_and_deletes_issues() {

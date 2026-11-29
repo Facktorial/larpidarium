@@ -59,6 +59,8 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
+      newPerson: '+ Postava', editPerson: 'Upravit postavu', hintsField: 'Dává nápovědy (mimo hru)',
+      goalsField: 'Cíle (jeden na řádek)', secretsField: 'Tajemství (jedno na řádek)', linesHelp: 'zbytek listu (vzhled, minulost…) piš v souboru people/<id>.toml',
       newSegment: '+ Segment', saveLayout: 'Uložit rozložení do hry', writing: '✍ Psaní a nápady', edit: 'Upravit', remove: 'Smazat',
       save: 'Uložit', cancel: 'Zrušit', id: 'Id (název souboru)', title: 'Název', name: 'Název',
       owner: 'Kdo', add: '+ přidat…', option: 'Možnost', addOption: '+ Možnost', label: 'Popisek',
@@ -116,6 +118,8 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
+      newPerson: '+ Person', editPerson: 'Edit person', hintsField: 'Gives hints (outside the game)',
+      goalsField: 'Goals (one per line)', secretsField: 'Secrets (one per line)', linesHelp: 'write the rest of the sheet (appearance, backstory…) in people/<id>.toml',
       newSegment: '+ Segment', saveLayout: 'Save layout into the game', writing: '✍ Writing and ideas', edit: 'Edit', remove: 'Delete',
       save: 'Save', cancel: 'Cancel', id: 'Id (file name)', title: 'Title', name: 'Name',
       owner: 'Who', add: '+ add…', option: 'Option', addOption: '+ Option', label: 'Label',
@@ -1112,6 +1116,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         link.addEventListener('click', (e) => e.stopPropagation());
         li.append(link);
         if (o.kind === 'person') li.append(profileLink(o));
+        if (EDIT && o.kind === 'person') li.append(editIcon(() => personForm(o)));
       }
       li.addEventListener('click', () => setFilter({ kind: 'owner', id: o.id }));
       ownerList.append(li);
@@ -1623,6 +1628,68 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     });
   }
 
+  function personForm(p) {
+    const create = !p;
+    openEditor(create ? t.newPerson : `${t.editPerson}: ${p.name}`, '/api/person', (form) => {
+      const name = textInput(p?.name);
+      field(form, t.name, name);
+      const id = idField(form, p?.id, name);
+      const role = el('select');
+      for (const r of ['player', 'npc', 'organizer']) role.append(new Option(t[r], r));
+      role.value = p?.role ?? 'player';
+      field(form, t.role, role);
+      const color = el('input');
+      color.type = 'color';
+      color.value = p?.color || '#2980b9';
+      // The viewer gives every person a color; only one the user picks is written.
+      let picked = false;
+      color.addEventListener('input', () => { picked = true; });
+      field(form, t.color, color);
+      // Players from players.toml first, then organizers: both may play a character.
+      const organizers = [
+        ...(G.players ?? []).map((x) => ({ id: x.id, name: x.name })),
+        ...G.owners.filter((o) => o.kind === 'person' && o.role === 'organizer' && o.id !== p?.id),
+      ];
+      // A player from players.toml (or an unknown id) stays selectable, so saving keeps it.
+      if (p?.played_by && !organizers.some((o) => o.id === p.played_by)) organizers.push({ id: p.played_by, name: p.played_by });
+      const playedBy = selectInput(organizers, p?.played_by ?? '');
+      field(form, t.playedBy, playedBy);
+      const segChoices = [{ id: 'all', name: t.wholeGame }, ...G.segments];
+      if (p?.segment && !segChoices.some((s) => s.id === p.segment)) segChoices.push({ id: p.segment, name: `${p.segment} (?)` });
+      const seg = selectInput(segChoices, p?.segment ?? '');
+      field(form, t.segment, seg);
+      const hints = el('input');
+      hints.type = 'checkbox';
+      hints.checked = Boolean(p?.hints);
+      field(form, t.hintsField, hints);
+      // Goals and secrets are not in the viewer's data, so they are offered for new people only.
+      const goals = create ? field(form, t.goalsField, textInput('', true)) : null;
+      const secrets = create ? field(form, t.secretsField, textInput('', true), t.linesHelp) : null;
+      if (!create) {
+        const del = el('button', null, t.remove);
+        del.type = 'button';
+        del.addEventListener('click', async () => {
+          if (!confirm(t.confirmDelete.replace('{x}', p.name))) return;
+          try {
+            const result = await post('/api/person/delete', { id: p.id });
+            $('editor').close();
+            reloadWith(summary(result));
+          } catch (err) {
+            toast(err.message);
+          }
+        });
+        form.append(del);
+      }
+      const lines = (input) => input.value.split('\n').map((l) => l.trim()).filter(Boolean);
+      return () => ({
+        create, id: id.value.trim(), name: name.value, role: role.value,
+        ...(picked ? { color: color.value } : {}),
+        played_by: playedBy.value, segment: seg.value, hints: hints.checked,
+        ...(create ? { goals: lines(goals), secrets: lines(secrets) } : {}),
+      });
+    });
+  }
+
   async function deleteNode(n) {
     if (!confirm(t.confirmDelete.replace('{x}', n.title))) return;
     try {
@@ -1655,6 +1722,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     $('btn-new-decision').addEventListener('click', () => nodeForm('decision', null));
     $('btn-new-thing').addEventListener('click', () => thingForm(null));
     $('btn-new-segment').addEventListener('click', () => segmentForm(null));
+    $('btn-new-person').addEventListener('click', () => personForm(null));
     $('btn-save-layout').addEventListener('click', async () => {
       try {
         await post('/api/layout', { text: layoutToml(true) });

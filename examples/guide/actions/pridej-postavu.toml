@@ -1,13 +1,11 @@
 [action]
 segment = "pis"
 title = "Přidej postavu"
-owners = ["terminal", "ty"]
+owners = ["panel-upravy", "ty"]
 needs = ["druh-hry", "prehled-zalozek"]
 gives = ["postava"]
 text = """
-Zatím jako soubor: people/anna.toml
-[person]
-name = "Anna"
-role = "player"
+Tlačítko + Postava: jméno, role, kdo ji hraje, segment. Upravíš ji ikonou ✎ v seznamu postav.
+Vzhled a minulost dopiš v souboru people/<id>.toml.
 """
-brief = "Vytvoř soubor první postavy."
+brief = "V panelu Úpravy přidej první postavu."

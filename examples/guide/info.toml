@@ -33,7 +33,7 @@ text = "Stejná hra jako tabulky: postavy, místa, předměty, rovnováha, vztah
 [[info]]
 id = "postava"
 name = "Postava"
-text = "Soubor people/<id>.toml: name a role (player, npc, organizer)."
+text = "+ Postava, nebo soubor people/<id>.toml: name a role (player, npc, organizer)."
 
 [[info]]
 id = "predmet-nebo-info"

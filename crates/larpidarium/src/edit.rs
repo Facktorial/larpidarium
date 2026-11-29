@@ -153,6 +153,35 @@ pub(crate) struct SegmentEdit {
     pub(crate) create: bool,
 }
 
+/// A person: `people/<id>.toml`. `played_by`, `segment` and `hints` are always written (absent =
+/// removed); `color`, `goals` and `secrets` are kept when absent.
+#[derive(Debug, Deserialize)]
+pub(crate) struct PersonEdit {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    /// `player`, `organizer` or `npc`.
+    pub(crate) role: String,
+    /// `#rrggbb`, `""` to remove; absent keeps what the file has.
+    #[serde(default)]
+    pub(crate) color: Option<String>,
+    /// Who plays the character; `""` for nobody.
+    #[serde(default)]
+    pub(crate) played_by: String,
+    /// The character's segment, `"all"`, or `""` for none.
+    #[serde(default)]
+    pub(crate) segment: String,
+    #[serde(default)]
+    pub(crate) hints: bool,
+    /// One goal per entry; absent keeps what the file has.
+    #[serde(default)]
+    pub(crate) goals: Option<Vec<String>>,
+    /// One secret per entry; absent keeps what the file has.
+    #[serde(default)]
+    pub(crate) secrets: Option<Vec<String>>,
+    #[serde(default)]
+    pub(crate) create: bool,
+}
+
 /// Checks that `raw` is a valid id.
 pub(crate) fn id(raw: &str) -> EditResult<Id> {
     Id::parse(raw).map_err(|e| EditError(format!("invalid id `{raw}`: {e}")))
@@ -427,6 +456,76 @@ pub(crate) fn thing(current: Option<&str>, edit: &ThingEdit) -> EditResult<Strin
     set_flag(t, "starting", edit.starting);
     set_flag(t, "ending", edit.ending);
     set_text(t, "text", &edit.text);
+    Ok(doc.to_string())
+}
+
+/// New text of `people/<id>.toml`. Keys the form does not show (sheet, relations, factions…) and
+/// comments are kept.
+pub(crate) fn person(current: Option<&str>, edit: &PersonEdit) -> EditResult<String> {
+    id(&edit.id)?;
+    require(&edit.name, "name")?;
+    if !matches!(edit.role.as_str(), "player" | "organizer" | "npc") {
+        return refuse(format!(
+            "role `{}` is not player, organizer or npc",
+            edit.role
+        ));
+    }
+    match (edit.create, current.is_some()) {
+        (true, true) => return refuse(format!("`{}` already exists", edit.id)),
+        (false, false) => return refuse(format!("`{}` not found", edit.id)),
+        _ => {}
+    }
+    let mut doc = parse(current, "the person file")?;
+    match doc.get("person") {
+        None => {
+            doc.insert("person", Item::Table(Table::new()));
+        }
+        Some(Item::Table(_)) => {}
+        Some(_) => {
+            return refuse("`person` is not written as a [person] table; edit this file by hand");
+        }
+    }
+    let Some(t) = doc.get_mut("person").and_then(Item::as_table_mut) else {
+        return refuse("cannot edit [person]");
+    };
+    set(t, "name", Value::from(edit.name.trim()));
+    set(t, "role", Value::from(edit.role.as_str()));
+    if let Some(color) = &edit.color {
+        let color = color.trim();
+        if !color.is_empty() && !is_hex_color(color) {
+            return refuse(format!("color `{color}` is not #rrggbb"));
+        }
+        set_text(t, "color", color);
+    }
+    let played_by = edit.played_by.trim();
+    if played_by.is_empty() {
+        t.remove("played_by");
+    } else {
+        set(t, "played_by", Value::from(id(played_by)?.as_str()));
+    }
+    let segment = edit.segment.trim();
+    if segment.is_empty() {
+        t.remove("segment");
+    } else if segment == "all" {
+        set(t, "segment", Value::from("all"));
+    } else {
+        set(t, "segment", Value::from(id(segment)?.as_str()));
+    }
+    set_flag(t, "hints", edit.hints);
+    for (key, lines) in [("goals", &edit.goals), ("secrets", &edit.secrets)] {
+        if let Some(lines) = lines {
+            let lines: Vec<&str> = lines
+                .iter()
+                .map(|l| l.trim())
+                .filter(|l| !l.is_empty())
+                .collect();
+            if lines.is_empty() {
+                t.remove(key);
+            } else {
+                set(t, key, Value::Array(lines.into_iter().collect::<Array>()));
+            }
+        }
+    }
     Ok(doc.to_string())
 }
 
@@ -1239,6 +1338,113 @@ mod tests {
     const ISSUE: &str = "# The intro issue\n[issue]\ntitle = \"Old\"\nstatus = \"review\" # check it\n\
         writer = \"Petra\"\nnumber = 3\n\n# the lead\n[[issue.article]]\nheadline = \"A\"\nkind = \"news\"\n\
         lead = true\n\n[[issue.article]]\nheadline = \"B\"\nkind = \"rumor\"\n";
+
+    fn person_edit(create: bool) -> PersonEdit {
+        PersonEdit {
+            id: "anna".into(),
+            name: "Anna".into(),
+            role: "player".into(),
+            color: None,
+            played_by: String::new(),
+            segment: String::new(),
+            hints: false,
+            goals: None,
+            secrets: None,
+            create,
+        }
+    }
+
+    #[test]
+    fn a_person_keeps_comments_and_what_the_form_does_not_show() {
+        let mut new = person_edit(true);
+        new.goals = Some(vec!["Najít klíč".into(), "  ".into()]);
+        new.color = Some("#2980b9".into());
+        let made = person(None, &new).unwrap();
+        assert!(
+            made.contains("[person]") && made.contains("role = \"player\""),
+            "{made}"
+        );
+        assert!(
+            made.contains("goals = [\"Najít klíč\"]") && made.contains("#2980b9"),
+            "{made}"
+        );
+
+        let file = "# Anna\n[person]\nname = \"Anna\" # jméno\nrole = \"player\"\ncolor = \"#111111\"\ngoals = [\"G\"]\n\n[person.sheet]\nbackstory = \"B\"\n";
+        let mut change = person_edit(false);
+        change.name = "Anna Nová".into();
+        change.role = "npc".into();
+        change.played_by = "org-evzen".into();
+        change.segment = "all".into();
+        change.hints = true;
+        let out = person(Some(file), &change).unwrap();
+        for kept in [
+            "# Anna",
+            "# jméno",
+            "color = \"#111111\"",
+            "goals = [\"G\"]",
+            "backstory = \"B\"",
+        ] {
+            assert!(out.contains(kept), "{kept} lost:\n{out}");
+        }
+        for set in [
+            "name = \"Anna Nová\"",
+            "role = \"npc\"",
+            "played_by = \"org-evzen\"",
+            "segment = \"all\"",
+            "hints = true",
+        ] {
+            assert!(out.contains(set), "{set} missing:\n{out}");
+        }
+        // Clearing removes the keys again.
+        let mut clear = person_edit(false);
+        clear.color = Some(String::new());
+        clear.goals = Some(Vec::new());
+        let cleared = person(Some(&out), &clear).unwrap();
+        assert!(
+            !cleared.contains("color")
+                && !cleared.contains("goals")
+                && !cleared.contains("played_by"),
+            "{cleared}"
+        );
+        assert!(
+            !cleared.contains("hints") && !cleared.contains("segment"),
+            "{cleared}"
+        );
+        // Without a color in the edit, a person without one stays without one.
+        let plain = person(
+            Some("[person]\nname = \"A\"\nrole = \"npc\"\n"),
+            &person_edit(false),
+        )
+        .unwrap();
+        assert!(!plain.contains("color"), "{plain}");
+    }
+
+    #[test]
+    fn a_person_is_refused_when_the_input_is_bad() {
+        assert!(
+            person(Some("[person]\n"), &person_edit(true)).is_err(),
+            "exists"
+        );
+        assert!(person(None, &person_edit(false)).is_err(), "missing");
+        let mut bad = person_edit(true);
+        bad.role = "boss".into();
+        assert!(person(None, &bad).is_err());
+        let mut bad = person_edit(true);
+        bad.color = Some("red".into());
+        assert!(person(None, &bad).is_err());
+        let mut bad = person_edit(true);
+        bad.segment = "Patro 1".into();
+        assert!(person(None, &bad).is_err());
+        let mut bad = person_edit(true);
+        bad.name = " ".into();
+        assert!(person(None, &bad).is_err());
+        assert!(person(Some("person = 1\n"), &person_edit(false)).is_err());
+        let inline = "person = { name = \"A\", role = \"npc\" }\n";
+        assert!(
+            person(Some(inline), &person_edit(false)).is_err(),
+            "inline table"
+        );
+    }
 
     #[test]
     fn an_issue_keeps_comments_unknown_keys_and_moved_articles() {

@@ -131,9 +131,14 @@ already is.
 ## Editing in the browser
 
 `larpidarium serve <game folder>` opens the graph with an editing panel. Each save rewrites only
-the affected file (an action file, `items.toml`, `info.toml`, `segments.toml` or `layout.toml`),
-keeping comments in front of keys and after values. People, rooms and categories are edited in the
-files.
+the affected file (an action file, `people/<id>.toml`, `items.toml`, `info.toml`, `segments.toml` or
+`layout.toml`), keeping comments in front of keys and after values.
+
+**+ Postava** (✎ next to a person in the legend) edits `name`, `role`, `color`, `played_by`,
+`segment` (or `"all"`) and `hints`; a new person can also get `goals` and `secrets`. The rest of a
+person (`[person.sheet]`, relations, factions, phases) is written in the file and kept on every
+save. Deleting a person removes the file; what still refers to it shows up in the check. Rooms and
+categories are edited in the files.
 
 ## Drafts and writers (`drafts/`, `writers/`)
 
