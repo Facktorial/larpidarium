@@ -7,23 +7,27 @@ text = "Přechod: Disney → (vydá kontrakt pro 2 herce) → Damon → Pattison
 [[segment]]
 id = "patro-2"
 name = "Patro 2"
+opened_by = "patro-2-odemceno"
 color = "#c9853a"
 text = "Přechod: Prométheus → (vydá játra) → Blake → (stvoří Tygra & Beránka) → (Tygr chce sníst Beránka) → (hráči dají tygrovi játra, dostanou Beránka) → Krb → (hráči beránka hodí do Krbu, obětují ho Strážcům, otevře se jim cesta do Nebe)."
 
 [[segment]]
 id = "patro-3"
 name = "Patro 3 (nebe)"
+opened_by = "cesta-do-nebe"
 color = "#8fb8d8"
 text = "Přechod: musí být nutné navštívit Rorschacha a Gabriela, oba se musí dozvědět o Pekle a o Nicotě. Zápis ze schůze: přijdeme, hledáme řešení, oni nás pošlou pryč, patro se uzamyká, ale interakce s námi anděle dovede k podezření, že se v pekle něco děje => v dalším patře přichází Gabriel."
 
 [[segment]]
 id = "patro-4"
 name = "Patro 4"
+opened_by = "patro-4-odemceno"
 color = "#7aa36b"
 text = "Přechod v dokumentu není."
 
 [[segment]]
 id = "patro-5"
 name = "Patro 5"
+opened_by = "patro-5-odemceno"
 color = "#b5485d"
 text = "Žádný přechod, jen hodně konfliktů mezi Karly, co hráče zabaví, než všechno pohltí Nicota? Končí se u Karla Čapka, podobný konec jako u Války s mloky, autor neví, jak zakončit příběh, ptá se na pomoc čtenáře."

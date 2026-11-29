@@ -42,12 +42,6 @@ category = "artefakt"
 text = "Átrej ho předá, když uzná, že jsou hráči více hodni úkolu než on, a otevře další patro. K čemu Auryn dál slouží, dokument neříká."
 
 [[item]]
-id = "disneyplus"
-name = "Účet DisneyPlus"
-category = "film"
-text = "Hráči mají jako obchodní jednatelé nabízet postavám DisneyPlus. Disney může legálně zabít postavu, která má účet DisneyPlus; hráči po něm tuhle schopnost převezmou, i když je pohlcen Nicotou. Jak ji aktivují, dokument neříká."
-
-[[item]]
 id = "stark-technology"
 name = "Stark Technology"
 category = "proti-nicote"

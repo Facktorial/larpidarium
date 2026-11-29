@@ -16,6 +16,8 @@ text = "Když se odemkne druhé patro. Atreyu udělá hodně dramatickou scénu,
 [[info]]
 id = "zima-se-blizi"
 name = "Zima se blíží: v čele Zimy/Nicoty přijde Noční Král"
+owners = ["ned-stark"]
+starting = true
 text = "Ned Stark zaměňuje zimu z GoT s Nicotou z Nekonečného příběhu."
 
 [[info]]
@@ -88,11 +90,13 @@ text = "Najal si ho Jára Cimrman, kterého pohltila Nicota ještě před začá
 [[info]]
 id = "newton-zatcen"
 name = "Newton je zatčený"
+removes = ["isaac-newton"]
 text = "Když je zatčený Sherlockem Holmesem, nemůže dělat nic."
 
 [[info]]
 id = "archa-potopena"
 name = "Archa se potopila do Nicoty"
+removes = ["utanapistim"]
 text = "S ní i všichni na palubě."
 
 [[info]]
@@ -124,11 +128,6 @@ name = "Revoluce: znárodnění poloviny itemů"
 text = "Když mají hráči u Marxe aspoň 3 red flagy; znárodní náhodně vybranou polovinu itemů."
 
 [[info]]
-id = "konec-pristroj"
-name = "Cíl: MefiKarlův přístroj"
-text = "Cílem hry je získat MefiKarlův přístroj, který Nicotu zastaví. Je v Pandořině skříňce, kterou nakonec sebral Karel; jak ho hráči získají, dokument neříká."
-
-[[info]]
 id = "konec-capek"
 name = "Konec: Karel Čapek"
 ending = true
@@ -152,36 +151,6 @@ text = "Přechod do patra 5 dokument nepopisuje."
 # Koncepty z dokumentu, které nejsou vázané na konkrétní akci.
 
 [[info]]
-id = "casomira-nicoty"
-name = "Časomíra Nicoty"
-text = "Nicota postupně pohlcuje hru: mizí postavy od prvního patra k poslednímu. Když postava zmizí, zmizí všem hráčům současně; když ale tým odemkne novou postavu dalšího patra, je odemknutá jen pro daný tým. Mizení řídí primárně časomíra (třeba 30 min na patro?), dá se prodloužit některými itemy. Každá postava má individuální časomíru, pro hráče tajnou; pro jednoduchost může mít org jedny stopky pro nejnižší aktivní postavu, ostatní +30 min oproti předchozí. Mizí hráči, když hrají špatně?"
-
-[[info]]
-id = "boj-proti-nicote"
-name = "Boj proti Nicotě"
-text = "Posun časomíry všech postav o 5 min zpátky; posun časomíry postav jednoho orga o 5 min zpátky (= Gmork?); výměna časomíry dvou postav; jednu postavu zachráníš tím, že místo ní obětuješ jinou (časomíra zachráněné je součet obou). Komunikace s pohlcenými postavami: náročná, ale může být; přes Pandořinu skříňku? Komunikující postavy výlučně lžou?"
-
-[[info]]
-id = "kooperace-tymu"
-name = "Kooperace mezi týmy"
-text = "Týmy mohou komunikovat a obchodovat, nemohou si vzájemně škodit. Důvody: na konci všechno pohltí Nicota; další fáze (přechod z adventury na larp) se hraje společně; uvízlému týmu mohou ostatní pomoct."
-
-[[info]]
-id = "tlumocnici"
-name = "Fáze 2: hráči jako tlumočníci"
-text = "Běžně postavy komunikují výhradně přes hráče. Když hráči neseženou dost komunikačních itemů pro všechny vzniklé postavy, budou je doprovázet jako tlumočníci a dostanou tím roli v larpu."
-
-[[info]]
-id = "strazci"
-name = "Strážci"
-text = "Božstvo, je jich 7: nejmocnější Řád, druhý Chaos, …, sedmý Smrt. Každý má agenty (např. Karel, MefiKarel). Chaos vedl rebelii, stvořil Peklo, ostatní ho uvěznili; je někde uvězněný (důležité zdůraznit). Strážci si Pekla všimli, až když ho začala pohlcovat Nicota; po larpu přijdou peklo zničit (mečohra)."
-
-[[info]]
-id = "mefikarel-videa"
-name = "MefiKarlovy vzkazy"
-text = "MefiKarel byl agent Chaosu, rebelii opustil, bez jeho vedení se peklo rozpadá: tím vznikla Nicota. Ví, jak ji zastavit, nechává vzkazy, ve hře nevystupuje. Návrh: po odemknutí každého patra org pustí videozáznam s dalšími informacemi."
-
-[[info]]
-id = "denik-lucifemme"
-name = "Deník Karel – Lucifemme (TODO)"
-text = "Zápis ze schůze: TODO způsob, jak Karel může komunikovat s Lucifemme během larpu přes deník. Během adventury bude hintěno, že Lucifemme čte deník a brzo bude interagovat; v deníku se nepíše o ději adventury, protože Karel u toho není."
+id = "b-chce-a"
+name = "Postava B začne chtít postavu A"
+text = "Když hráči dají postavě B green flag jménem postavy A."

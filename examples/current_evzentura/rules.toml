@@ -1,0 +1,47 @@
+# Pravidla, mechaniky a pozadí pro organizátory (z dokumentu). Nejsou součástí logiky akcí;
+# ukáže je záložka Pravidla.
+
+[[rule]]
+id = "casomira-nicoty"
+name = "Časomíra Nicoty"
+text = "Nicota postupně pohlcuje hru: mizí postavy od prvního patra k poslednímu. Když postava zmizí, zmizí všem hráčům současně; když ale tým odemkne novou postavu dalšího patra, je odemknutá jen pro daný tým. Mizení řídí primárně časomíra (třeba 30 min na patro?), dá se prodloužit některými itemy. Každá postava má individuální časomíru, pro hráče tajnou; pro jednoduchost může mít org jedny stopky pro nejnižší aktivní postavu, ostatní +30 min oproti předchozí. Mizí hráči, když hrají špatně?"
+
+[[rule]]
+id = "boj-proti-nicote"
+name = "Boj proti Nicotě"
+text = "Posun časomíry všech postav o 5 min zpátky; posun časomíry postav jednoho orga o 5 min zpátky (= Gmork?); výměna časomíry dvou postav; jednu postavu zachráníš tím, že místo ní obětuješ jinou (časomíra zachráněné je součet obou). Komunikace s pohlcenými postavami: náročná, ale může být; přes Pandořinu skříňku? Komunikující postavy výlučně lžou?"
+
+[[rule]]
+id = "kooperace-tymu"
+name = "Kooperace mezi týmy"
+text = "Týmy mohou komunikovat a obchodovat, nemohou si vzájemně škodit. Důvody: na konci všechno pohltí Nicota; další fáze (přechod z adventury na larp) se hraje společně; uvízlému týmu mohou ostatní pomoct."
+
+[[rule]]
+id = "tlumocnici"
+name = "Fáze 2: hráči jako tlumočníci"
+text = "Běžně postavy komunikují výhradně přes hráče. Když hráči neseženou dost komunikačních itemů pro všechny vzniklé postavy, budou je doprovázet jako tlumočníci a dostanou tím roli v larpu."
+
+[[rule]]
+id = "konec-pristroj"
+name = "Cíl: MefiKarlův přístroj"
+text = "Cílem hry je získat MefiKarlův přístroj, který Nicotu zastaví. Je v Pandořině skříňce, kterou nakonec sebral Karel; jak ho hráči získají, dokument neříká."
+
+[[rule]]
+id = "strazci"
+name = "Strážci"
+text = "Božstvo, je jich 7: nejmocnější Řád, druhý Chaos, …, sedmý Smrt. Každý má agenty (např. Karel, MefiKarel). Chaos vedl rebelii, stvořil Peklo, ostatní ho uvěznili; je někde uvězněný (důležité zdůraznit). Strážci si Pekla všimli, až když ho začala pohlcovat Nicota; po larpu přijdou peklo zničit (mečohra)."
+
+[[rule]]
+id = "mefikarel-videa"
+name = "MefiKarlovy vzkazy"
+text = "MefiKarel byl agent Chaosu, rebelii opustil, bez jeho vedení se peklo rozpadá: tím vznikla Nicota. Ví, jak ji zastavit, nechává vzkazy, ve hře nevystupuje. Návrh: po odemknutí každého patra org pustí videozáznam s dalšími informacemi."
+
+[[rule]]
+id = "denik-lucifemme"
+name = "Deník Karel – Lucifemme (TODO)"
+text = "Zápis ze schůze: TODO způsob, jak Karel může komunikovat s Lucifemme během larpu přes deník. Během adventury bude hintěno, že Lucifemme čte deník a brzo bude interagovat; v deníku se nepíše o ději adventury, protože Karel u toho není."
+
+[[rule]]
+id = "disneyplus"
+name = "Účet DisneyPlus"
+text = "Hráči mají jako obchodní jednatelé nabízet postavám DisneyPlus. Disney může legálně zabít postavu, která má účet DisneyPlus; hráči po něm tuhle schopnost převezmou, i když je pohlcen Nicotou. Jak ji aktivují, dokument neříká."
