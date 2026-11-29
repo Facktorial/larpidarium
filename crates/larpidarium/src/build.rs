@@ -14,6 +14,7 @@ use crate::check::load_game;
 pub(crate) const ASSETS: &[(&str, &str)] = &[
     ("index.html", include_str!("../../../web/index.html")),
     ("print.html", include_str!("../../../web/print.html")),
+    ("guide.html", include_str!("../../../web/guide.html")),
     ("assets/graph.js", include_str!("../../../web/graph.js")),
     ("assets/nav.js", include_str!("../../../web/nav.js")),
     ("assets/print.js", include_str!("../../../web/print.js")),

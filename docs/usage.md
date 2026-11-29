@@ -86,8 +86,9 @@ cargo run -p larpidarium -- serve my-game --port 7999   # another port
 | `/packing.html`, `/handouts.html` | Packing list, handout cards (📦 and 🗒 in Inventory) |
 | `/newspaper.html` | All newspaper issues (📰 in Inventory) |
 | `/print.html` | Everything printable, and **Create PDFs** |
+| `/guide.html` | The user guide (Czech; its menu is Czech too), also at https://facktorial.github.io/larpidarium/guide/ |
 
-The menu at the top of every page (Graph · Writing · Print, or Graf · Psaní · Tisk in a Czech game) switches between the graph, the writing
+The menu at the top of every page (Graph · Writing · Print · Guide, or Graf · Psaní · Tisk · Návod in a Czech game) switches between the graph, the writing
 page and the print page. Changes in a text editor show in the browser within two seconds. Only 127.0.0.1 listens; stop
 it with Ctrl+C (or `fuser -k 7878/tcp` when it runs in the background).
 

@@ -725,6 +725,10 @@ fn build_writes_the_print_page_and_the_site_menu() {
         "{print}"
     );
     assert!(site.join("assets/nav.js").is_file() && site.join("assets/print.js").is_file());
+    let guide = std::fs::read_to_string(site.join("guide.html")).unwrap();
+    assert!(guide.contains("Návod") && guide.contains("data-page=\"guide\""));
+    let nav = std::fs::read_to_string(site.join("assets/nav.js")).unwrap();
+    assert!(nav.contains("guide.html"));
     let sheet = std::fs::read_to_string(site.join("players/ann.html")).unwrap();
     assert!(sheet.contains(r#"src="../assets/nav.js""#), "{sheet}");
     let _ = std::fs::remove_dir_all(&base);

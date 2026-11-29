@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Návod · larpidarium</title>
+  <!--
+    The user guide: how to use the pages larpidarium makes. Self-contained except the optional menu
+    (assets/nav.js); GitHub Pages /guide/ redirects to the site's own guide.html.
+    RULE (CLAUDE.md): every user-visible feature updates this page in the same change.
+  -->
+  <style>
+    :root { color-scheme: light dark; --fg: #1d1f23; --muted: #5d636e; --bg: #fbfaf7; --card: #fff;
+      --line: #e3e0d8; --accent: #8a4b2a; --code: #f1eee7; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e9e6df; --muted: #a6a39c; --bg: #17181b; --card: #202226; --line: #34363c;
+        --accent: #e0a07c; --code: #2a2c31; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+    .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1100px; margin: 0 auto; gap: 40px; padding: 32px 24px 80px; }
+    nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+    nav.toc h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+    nav.toc ol { list-style: none; margin: 0; padding: 0; }
+    nav.toc a { display: block; padding: 4px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+    nav.toc a:hover { background: var(--code); }
+    main { max-width: 70ch; }
+    h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; }
+    .lead { color: var(--muted); font-size: 18px; margin: 0 0 32px; }
+    h2 { font-size: 23px; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+    h3 { font-size: 17px; margin: 24px 0 6px; }
+    a { color: var(--accent); }
+    code, kbd { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+    pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font: 14px/1.5 ui-monospace, monospace; }
+    pre code { background: none; padding: 0; }
+    .btn { display: inline-block; font-size: 14px; padding: 0 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--card); white-space: nowrap; }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0 16px; }
+    th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; }
+    .note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 6px; margin: 16px 0; }
+    ol.steps { padding-left: 22px; }
+    ol.steps li { margin: 4px 0; }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } nav.toc { position: static; } }
+    @media print { nav.toc { display: none; } .layout { display: block; } }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="Obsah">
+    <h2>Obsah</h2>
+    <ol>
+      <li><a href="#co-to-je">Co to je</a></li>
+      <li><a href="#spusteni">Spuštění a nová hra</a></li>
+      <li><a href="#menu">Horní menu</a></li>
+      <li><a href="#graf">Stránka Graf</a></li>
+      <li><a href="#zalozky">Záložky</a></li>
+      <li><a href="#upravy">Úpravy v prohlížeči</a></li>
+      <li><a href="#problemy">Stav hry a problémy</a></li>
+      <li><a href="#psani">Psaní s AI</a></li>
+      <li><a href="#tisk">Tisk a PDF</a></li>
+      <li><a href="#noviny">Noviny</a></li>
+      <li><a href="#druhy">Druhy her</a></li>
+      <li><a href="#tipy">Tipy a potíže</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <h1>Návod k larpidariu</h1>
+    <p class="lead">Jak číst a upravovat hru v prohlížeči: graf akcí, tabulky, psaní s AI, tisk listů a novin.</p>
+
+    <h2 id="co-to-je">Co to je</h2>
+    <p>Hra je složka souborů TOML: postavy, předměty, informace, akce a segmenty (dějství, patra, stanoviště).
+      larpidarium z ní udělá web s <b>grafem akcí</b> a tabulkami, <b>listy postav</b> pro hráče a organizátory,
+      a PDF k tisku. Zároveň hru kontroluje a hlásí, co v ní chybí nebo nedává smysl.</p>
+    <p>Web má dvě podoby:</p>
+    <table>
+      <tr><th>Podoba</th><th>Jak vznikne</th><th>Co umí</th></tr>
+      <tr><td><b>Statický web</b></td><td><code>larpidarium build hra</code></td><td>Jen čtení. Funguje bez internetu, hodí se na den hry nebo ke sdílení.</td></tr>
+      <tr><td><b>Lokální server</b></td><td><code>larpidarium serve hra</code></td><td>Navíc úpravy v prohlížeči, psaní s AI, tlačítko na PDF, editor novin. Běží jen na tvém počítači.</td></tr>
+    </table>
+    <p>Ukázky na webu: <a href="https://facktorial.github.io/larpidarium/">Ztracené opatství</a> (malý larp) a
+      <a href="https://facktorial.github.io/larpidarium/evzentura/29_11/">Evžentura 29. 11.</a> (patra a organizátoři).</p>
+
+    <h2 id="spusteni">Spuštění a nová hra</h2>
+    <p>Nová hra je složka s jediným povinným souborem <code>game.toml</code>:</p>
+<pre><code>mkdir -p ~/hry/moje-hra
+cat &gt; ~/hry/moje-hra/game.toml &lt;&lt;'TOML'
+[game]
+title = "Moje hra"
+language = "cs"        # cs | en
+# kind = "evzentura"   # larp (výchozí) | evzentura | adventura
+TOML
+larpidarium serve ~/hry/moje-hra --open   # otevře http://localhost:7878</code></pre>
+    <p>Postavy jsou zatím soubory ve složce <code>people/</code> (jeden soubor na postavu):</p>
+<pre><code># ~/hry/moje-hra/people/anna.toml
+[person]
+name = "Anna"
+role = "player"        # player | npc | organizer</code></pre>
+    <p>Druhý den spusť stejný příkaz <code>serve</code> znovu: všechno je uložené v souborech složky.
+      Server zastavíš klávesami <kbd>Ctrl</kbd>+<kbd>C</kbd>. Bez instalace použij místo <code>larpidarium</code>
+      příkaz <code>cargo run -p larpidarium --</code> ve složce repozitáře.</p>
+    <div class="note">Tip: <code>larpidarium schema hra</code> jednou spustí napovídání klíčů ve VS Code (rozšíření Even Better TOML).</div>
+
+    <h2 id="menu">Horní menu</h2>
+    <p>Na každé stránce je nahoře menu (při tisku se skryje):</p>
+    <table>
+      <tr><th>Položka</th><th>Co je tam</th></tr>
+      <tr><td><b>Graf</b></td><td>Graf akcí, detail, záložky s tabulkami, panel Úpravy.</td></tr>
+      <tr><td><b>Psaní</b></td><td>AI spisovatelé a kritici, návrhy textů (jen pod <code>serve</code>).</td></tr>
+      <tr><td><b>Tisk</b></td><td>Všechno k vytištění a tlačítko <span class="btn">Vytvořit PDF</span>.</td></tr>
+      <tr><td><b>Návod</b></td><td>Tahle stránka.</td></tr>
+    </table>
+
+    <h2 id="graf">Stránka Graf</h2>
+    <p>Každý uzel je <b>akce</b> (něco se stane) nebo <b>rozhodnutí</b> (vybere se jedna z možností). Šipka vede od akce,
+      která něco <i>dává</i>, k akci, která to <i>potřebuje</i>. Barevné pásy jsou segmenty; čárkovaná šipka přechází mezi segmenty.</p>
+    <table>
+      <tr><th>Ovládání</th><th>Co udělá</th></tr>
+      <tr><td>Tažení pozadí, kolečko</td><td>Posun, přiblížení. Tlačítka <span class="btn">+</span> <span class="btn">−</span> <span class="btn">⛶</span> vpravo dole.</td></tr>
+      <tr><td>Klik na uzel</td><td>Detail: kdo jedná, co potřebuje, spotřebuje a dává, texty.</td></tr>
+      <tr><td>Tažení uzlu</td><td>Přesun; <kbd>Shift</kbd>+klik vybere víc uzlů.</td></tr>
+      <tr><td><kbd>Shift</kbd>+klik na čáru</td><td>Přidá ohyb; <kbd>Shift</kbd>+klik na ohyb ho smaže.</td></tr>
+      <tr><td>Klik na postavu nebo předmět v legendě</td><td>Zvýrazní jeho linku; <span class="btn">Zrušit filtr</span> ji vypne.</td></tr>
+      <tr><td>Pole <i>Filtrovat…</i></td><td>Najde uzly podle textu.</td></tr>
+    </table>
+    <p>Rozložení se pamatuje v prohlížeči. <span class="btn">Uložit rozložení do hry</span> (pod <code>serve</code>)
+      ho zapíše do <code>layout.toml</code>, aby ho viděli všichni; <span class="btn">Obnovit rozložení</span> se vrátí k automatickému.</p>
+    <h3>Stav hry: co už proběhlo</h3>
+    <p>V detailu uzlu můžeš označit, že akce proběhla (třeba během hry). Graf pak ukáže, co je ještě možné,
+      co je uzavřené a co čeká. <span class="btn">Zrušit stav</span> vše vrátí.</p>
+
+    <h2 id="zalozky">Záložky</h2>
+    <p>Lišta záložek nad grafem přepíná pohledy. Některé se ukážou, jen když je hra potřebuje.</p>
+    <table>
+      <tr><th>Záložka</th><th>Co ukazuje</th></tr>
+      <tr><td>Graf</td><td>Graf akcí.</td></tr>
+      <tr><td>Místa</td><td>Místnosti: co se v nich děje a kdo tam je.</td></tr>
+      <tr><td>Postavy</td><td>Role, kdo postavu hraje, kde jedná, co má u sebe; odkaz na list a profil.</td></tr>
+      <tr><td>Hráči</td><td>Kdo koho hraje (podle <code>players.toml</code>).</td></tr>
+      <tr><td>Předměty a info</td><td>Kdo co dává, potřebuje a spotřebuje, u koho to je na začátku.</td></tr>
+      <tr><td>Segmenty / Patra / Stanoviště</td><td>Části hry, přítomné postavy a přechody mezi nimi.</td></tr>
+      <tr><td>Problémy</td><td>Chyby a varování kontroly se souborem a radou.</td></tr>
+      <tr><td>Rovnováha</td><td>Kolik má kdo práce; postavy a segmenty bez akce.</td></tr>
+      <tr><td>Inventář</td><td>Rekvizity, kde leží a kdy se rozdávají; odkazy 📦 balicí seznam, 🗒 kartičky, 📰 noviny.</td></tr>
+      <tr><td>Vztahy</td><td>Graf vztahů mezi postavami (plná čára oboustranně, čárkovaná šipka jednostranně).</td></tr>
+      <tr><td>Frakce</td><td>Skupiny postav a jejich věci.</td></tr>
+      <tr><td>Znalosti</td><td>Kdo se kdy dozví kterou informaci.</td></tr>
+      <tr><td>Texty</td><td>Sdílené texty (bloky) a kde se používají.</td></tr>
+      <tr><td>Cykly</td><td>Cykly hrdinů a životy (hry s převtělováním).</td></tr>
+      <tr><td>Mapa</td><td>Půdorys místností (když hra nějaké má); kreslení zdí a chodeb. Pod <code>serve</code> <span class="btn">Uložit mapu</span>, jinak stažení <code>map.toml</code>.</td></tr>
+    </table>
+
+    <h2 id="upravy">Úpravy v prohlížeči</h2>
+    <p>Pod <code>serve</code> je na stránce Graf panel <b>Úpravy</b>:</p>
+    <table>
+      <tr><th>Tlačítko</th><th>Co přidá</th></tr>
+      <tr><td><span class="btn">+ Akce</span></td><td>Akci: název, kdo jedná, co potřebuje, spotřebuje a dává, segment, text pro organizátory a <i>brief</i> pro hráče.</td></tr>
+      <tr><td><span class="btn">+ Rozhodnutí</span></td><td>Rozhodnutí s možnostmi (<span class="btn">+ Možnost</span>); vybere se jedna.</td></tr>
+      <tr><td><span class="btn">+ Předmět / info</span></td><td>Předmět nebo informaci: kategorie, kdo ho má, je od začátku, (u informace) je to konec hry.</td></tr>
+      <tr><td><span class="btn">+ Segment</span></td><td>Dějství, patro nebo stanoviště, s barvou (v evžentuře <span class="btn">+ Patro</span>, v adventuře <span class="btn">+ Stanoviště</span>).</td></tr>
+    </table>
+    <p>Akci nebo rozhodnutí upravíš v detailu uzlu tlačítkem <span class="btn">Upravit</span>, tlačítko <span class="btn">Smazat</span> odstraní jeho soubor. Předměty a segmenty upravíš ikonou ✎ v jejich seznamu.
+      <b>Id</b> je název souboru: malá písmena bez diakritiky, číslice a pomlčky. Uložení zapíše soubory TOML a zachová v nich komentáře.</p>
+    <p>Když soubor upravíš v textovém editoru, prohlížeč se do dvou sekund sám obnoví.</p>
+
+    <h2 id="problemy">Stav hry a problémy</h2>
+    <p>Kontrola běží při každé změně. <b>Chyba</b> (×) znamená, že hra nejde sestavit: neznámé id, něco je potřeba,
+      ale nikdo to nedává, konec, ke kterému se nedá dojít. <b>Varování</b> (⚠) hru nezastaví, ale ukazuje díru:
+      předmět, který nikdo nepotřebuje, akce, která nikdy nenastane, hráč bez akce, v evžentuře postava bez organizátora.</p>
+    <p>Problémové uzly jsou v grafu označené; seznam je v záložce <b>Problémy</b> a v panelu <b>Stav hry</b>.
+      Hra s chybou se pod <code>serve</code> dál zobrazuje, abys ji mohl opravit.</p>
+    <p>Kontrolu spustíš i v terminálu: <code>larpidarium check hra</code> (vypíše i průchody ke každému konci).</p>
+
+    <h2 id="psani">Psaní s AI</h2>
+    <ol class="steps">
+      <li>Otevři <b>Psaní</b> v menu (nebo <span class="btn">✍ Psaní a nápady</span> v panelu Úpravy).</li>
+      <li>Vyber spisovatele (děj, jazyk a tón, hádanky a nápovědy, NPC, rekvizity, novinář) nebo kritika a napiš, co chceš.</li>
+      <li>Bez napojené AI: <b>zkopíruj prompt</b> do libovolného chatu a <b>vlož odpověď</b> zpět. S AI stiskni <b>Zeptat se</b>.</li>
+      <li>Odpověď je návrh ve složce <code>drafts/</code>: prohlédni si rozdíl a výsledek kontroly, pokračuj v konverzaci,
+        pak <b>Použít ve hře</b> (nebo <b>Zamítnout</b>).</li>
+      <li><b>Kolo</b>: přidej další spisovatele a kritiky; střídají se na stejném návrhu.</li>
+    </ol>
+    <p>Kterou AI server používá, vypíše při startu: <code>claude</code> (přihlášený Claude Code), <code>api</code>
+      (proměnná <code>ANTHROPIC_API_KEY</code>) nebo <code>none</code> (kopírování).</p>
+
+    <h2 id="tisk">Tisk a PDF</h2>
+    <p>Stránka <b>Tisk</b> má odkazy na všechno k tisku: listy hráčů, listy organizátorů a NPC, místa, frakce, profily,
+      balicí seznam, kartičky a noviny. Každá stránka se dá vytisknout z prohlížeče.</p>
+    <p>Pod <code>serve</code> tlačítko <span class="btn">Vytvořit PDF</span> vyrobí PDF do <code>dist/pdf</code>
+      (potřebuje <a href="https://tectonic-typesetting.github.io">tectonic</a>; volba <i>jen soubory .tex</i> vyrobí jen zdrojáky LaTeXu).
+      V terminálu: <code>larpidarium pdf hra</code>.</p>
+    <p>Vzhled listů změníš vlastní šablonou ve složce hry <code>templates/</code> (zkopíruj výchozí a uprav).</p>
+
+    <h2 id="noviny">Noviny</h2>
+    <p>Vydání novin jsou soubory <code>newspaper/&lt;id&gt;.toml</code>. Vydání bez segmentu se rozdá před hrou,
+      se segmentem na jeho začátku. Pod <code>serve</code> je na stránce novin (Tisk → Noviny):</p>
+    <ul>
+      <li><span class="btn">+ Nové vydání</span> a u každého vydání <span class="btn">✎ Upravit</span>: hlavička, články
+        (přidat, smazat, přesunout ↑ ↓), hlavní článek, drby a inzeráty v rámečku.</li>
+      <li>U článku obrázek: <span class="btn">Nahrát…</span> nahraje PNG nebo JPEG do složky <code>images/</code>, a popisek.</li>
+    </ul>
+    <p>Když se soubor mezitím změnil (ruční úprava, použitý návrh), uložení se odmítne: obnov stránku a uprav znovu.
+      Název novin v tištěné hlavičce piš bez diakritiky (gotické písmo ji nemá).</p>
+
+    <h2 id="druhy">Druhy her</h2>
+    <table>
+      <tr><th><code>kind</code></th><th>Pro co</th></tr>
+      <tr><td><code>larp</code></td><td>Hráčské postavy s listy, cíle, tajemství, vztahy.</td></tr>
+      <tr><td><code>evzentura</code></td><td>Účastníci procházejí patra; organizátoři hrají na každém patře jednu postavu
+        (<code>played_by</code>, <code>segment</code>, nebo <code>"all"</code> pro celou hru). List organizátora vypíše jeho postavy po patrech.</td></tr>
+      <tr><td><code>adventura</code></td><td>Tým prochází stanoviště a řeší hádanky.</td></tr>
+    </table>
+
+    <h2 id="tipy">Tipy a potíže</h2>
+    <ul>
+      <li><b>Chci si hrát s ukázkou</b>: zkopíruj ji, ať neměníš originál: <code>cp -r examples/lost-abbey target/abbey</code>.</li>
+      <li><b>Psaní není v menu</b>: stránka je statická (<code>build</code>); psaní a úpravy jsou jen pod <code>serve</code>.</li>
+      <li><b>Port je obsazený</b>: <code>serve hra --port 7999</code>, nebo zastav starý server (<code>fuser -k 7878/tcp</code>).</li>
+      <li><b>Hodně varování</b>: to je v pořádku u rozepsané hry; varování jsou seznam toho, co ještě vymyslet.</li>
+      <li><b>Podrobnosti</b>: formát souborů v <code>docs/format.md</code>, recepty v <code>docs/usage.md</code> v repozitáři.</li>
+    </ul>
+  </main>
+</div>
+<script src="assets/nav.js" data-root="" data-page="guide"></script>
+</body>
+</html>

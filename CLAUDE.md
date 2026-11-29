@@ -46,6 +46,9 @@ Specs for upcoming work: `docs/game-logic.md`, `docs/sheets.md`.
 - Changing commands → update `crates/larpidarium/README.md`.
 - A decision someone might question later → new file in `docs/adr/`.
 - User-visible change → line in `CHANGELOG.md` under `## Unreleased`.
+- New or changed feature a user sees (a page, button, tab, command, file) → update the user guide
+  `web/guide.html` in the same change (it is published at `/larpidarium/guide/` and linked as
+  Návod/Guide in every page's menu).
 
 ## Workflow
 

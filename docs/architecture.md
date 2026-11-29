@@ -50,6 +50,7 @@ test. Only the binary reads and writes files and only `larp-pdf` spawns a proces
 dist/
 ├── index.html          # graph page (with its tabs)
 ├── print.html          # every printable page; makes PDFs under `serve`
+├── guide.html          # user guide (Czech)
 ├── graph.json          # nodes, edges, colors, positions
 ├── graph-data.js       # the same, as a script (works from file://)
 ├── assets/             # renderer JS/CSS (adapted from taraxaplan), nav.js (site menu), print.js

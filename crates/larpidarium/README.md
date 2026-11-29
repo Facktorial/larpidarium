@@ -17,6 +17,7 @@ game folder, calls the pure crates, and writes `dist/`.
 Writes into `dist/` (or `--out`):
 
 - `index.html`: the graph viewer, with its tabs;
+- `guide.html`: the user guide (Czech), linked as Návod/Guide in the menu;
 - `print.html`: everything printable (sheets, profiles, packing list, handouts, newspaper);
 - `players/<id>.html`: a character sheet per player character;
 - `organizers/<id>.html`: an organizer sheet per organizer, NPC, room and faction;
@@ -28,7 +29,7 @@ Writes into `dist/` (or `--out`):
   pictures it uses copied into `images/`.
 
 `serve` shows the same pages, rendered from the files on every request. Every page has the same
-menu at the top (Graph · Writing · Print, hidden when printing); Writing shows only under `serve`.
+menu at the top (Graph · Writing · Print · Guide, hidden when printing); Writing shows only under `serve`.
 
 ## `schema`: autocomplete in the editor
 

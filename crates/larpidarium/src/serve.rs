@@ -273,6 +273,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
     match (req.method.as_str(), path) {
         ("GET", "/" | "/index.html") => asset("index.html"),
         ("GET", "/print.html") => asset("print.html"),
+        ("GET", "/guide.html") => asset("guide.html"),
         ("GET", "/writing") => asset("writing.html"),
         ("GET", "/graph-data.js") => graph_data(dir),
         ("GET", "/api/version") => version(dir),
@@ -1498,6 +1499,7 @@ mod tests {
         for page in [
             "/index.html",
             "/print.html",
+            "/guide.html",
             "/assets/nav.js",
             "/assets/print.js",
         ] {

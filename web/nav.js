@@ -1,4 +1,4 @@
-// The site menu (graph · writing · print) at the top of every larpidarium page.
+// The site menu (graph · writing · print · guide) at the top of every larpidarium page.
 // <script src="…/assets/nav.js" data-root="../" data-page="print"></script>: `data-root` is the way
 // back to the site's root folder, `data-page` the menu entry to highlight. On the graph page the
 // menu goes into #site-nav-slot (next to the tabs); elsewhere it is a bar at the top. It is
@@ -8,8 +8,8 @@
   const root = me?.dataset.root ?? '';
   const page = me?.dataset.page ?? '';
   const words = (lang) => (lang === 'cs'
-    ? { graph: 'Graf', writing: 'Psaní', print: 'Tisk', menu: 'Menu webu' }
-    : { graph: 'Graph', writing: 'Writing', print: 'Print', menu: 'Site menu' });
+    ? { graph: 'Graf', writing: 'Psaní', print: 'Tisk', guide: 'Návod', menu: 'Menu webu' }
+    : { graph: 'Graph', writing: 'Writing', print: 'Print', guide: 'Guide', menu: 'Site menu' });
   const t = words(window.LARP_GRAPH?.language ?? document.documentElement.lang);
 
   const style = document.createElement('style');
@@ -43,6 +43,7 @@
   const writing = link('writing', '/writing');
   writing.hidden = true;
   link('print', `${root}print.html`);
+  link('guide', `${root}guide.html`);
 
   const slot = document.getElementById('site-nav-slot');
   if (slot) {
