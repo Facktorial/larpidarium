@@ -1,0 +1,10 @@
+[action]
+segment = "pis"
+title = "Přidej segment"
+owners = ["panel-upravy", "ty"]
+needs = ["prehled-zalozek"]
+gives = ["segment"]
+text = """
+Tlačítko + Segment (v evžentuře + Patro, v adventuře + Stanoviště). Barva pomáhá v grafu.
+"""
+brief = "Přidej první dějství."

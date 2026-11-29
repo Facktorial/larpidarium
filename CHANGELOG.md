@@ -11,8 +11,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
-- User guide (`guide.html`, **Návod** in the menu of every page; on GitHub Pages at
-  `/larpidarium/guide/`).
+- Interactive guide written as a game (`examples/guide`, on GitHub Pages at `/larpidarium/guide/`):
+  chapters are stations, parts of the app are rooms, each step's rule is in its detail.
+- Text guide (`guide.html`, **Návod** in the menu of every page; on GitHub Pages at
+  `/larpidarium/about/`).
 - Example `Evzentura_29_11`: the Evžentura of 29 November, made only from its notes.
 - Newspaper pictures (`image`, `caption`; files in `images/`) on the page and in the PDF, and an
   editor on the newspaper page under `serve` (edit, add, reorder and delete articles and issues,

@@ -1,0 +1,10 @@
+[action]
+segment = "rozhledni-se"
+title = "Projdi záložky"
+owners = ["lista-zalozek", "ty"]
+needs = ["detail-uzlu"]
+gives = ["prehled-zalozek"]
+text = """
+Postavy, Místa, Předměty a info, Stanoviště, Problémy, Rovnováha… Zkus záložku Místa v tomhle návodu.
+"""
+brief = "Přepni pár záložek nad grafem."

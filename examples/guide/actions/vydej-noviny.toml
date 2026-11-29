@@ -1,0 +1,10 @@
+[action]
+segment = "tiskni"
+title = "Vydej noviny"
+owners = ["stranka-noviny", "ty"]
+needs = ["texty"]
+gives = ["noviny"]
+text = """
+Tisk → Noviny: + Nové vydání, ✎ Upravit, u článku Nahrát… obrázek.
+"""
+brief = "Napiš první vydání novin."

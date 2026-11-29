@@ -31,6 +31,26 @@ fn example_game_passes_check() {
 }
 
 #[test]
+fn the_guide_game_passes_check_without_warnings() {
+    let out = Command::new(env!("CARGO_BIN_EXE_larpidarium"))
+        .arg("check")
+        .arg(example("guide"))
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(stdout.contains("0 warning(s)"), "stdout:\n{stdout}");
+    assert!(
+        stdout.contains("1 reachable ending(s)"),
+        "stdout:\n{stdout}"
+    );
+}
+
+#[test]
 fn missing_folder_fails() {
     let out = Command::new(env!("CARGO_BIN_EXE_larpidarium"))
         .args(["check", "no/such/folder"])

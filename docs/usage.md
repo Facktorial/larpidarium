@@ -19,7 +19,7 @@ cargo run -p larpidarium -- serve target/abbey --open
 
 Examples: `lost-abbey` (a small LARP, warning-free), `evzentura` (kind Evžentura, organizers play
 characters per floor), `Evzentura_29_11` (the Evžentura of 29 November, made only from its notes
-`EVŽENTURA_29_11.md`; its warnings are what the notes leave open), `kolobeh` (hero cycles and lives), `flawed-abbey` and `broken-abbey`
+`EVŽENTURA_29_11.md`; its warnings are what the notes leave open), `guide` (the interactive guide, written as a game), `kolobeh` (hero cycles and lives), `flawed-abbey` and `broken-abbey`
 (planted warnings and errors).
 
 ## Start a new game
@@ -86,7 +86,7 @@ cargo run -p larpidarium -- serve my-game --port 7999   # another port
 | `/packing.html`, `/handouts.html` | Packing list, handout cards (📦 and 🗒 in Inventory) |
 | `/newspaper.html` | All newspaper issues (📰 in Inventory) |
 | `/print.html` | Everything printable, and **Create PDFs** |
-| `/guide.html` | The user guide (Czech; its menu is Czech too), also at https://facktorial.github.io/larpidarium/guide/ |
+| `/guide.html` | The text guide (Czech), also at https://facktorial.github.io/larpidarium/about/; the interactive guide is the game `examples/guide`, at https://facktorial.github.io/larpidarium/guide/ |
 
 The menu at the top of every page (Graph · Writing · Print · Guide, or Graf · Psaní · Tisk · Návod in a Czech game) switches between the graph, the writing
 page and the print page. Changes in a text editor show in the browser within two seconds. Only 127.0.0.1 listens; stop

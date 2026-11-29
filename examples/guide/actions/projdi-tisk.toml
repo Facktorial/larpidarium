@@ -1,0 +1,10 @@
+[action]
+segment = "tiskni"
+title = "Projdi listy"
+owners = ["stranka-tisk", "ty"]
+needs = ["texty"]
+gives = ["listy"]
+text = """
+Menu Tisk: listy hráčů a organizátorů, profily, balicí seznam, kartičky. Každá stránka jde vytisknout.
+"""
+brief = "Otevři stránku Tisk a prohlédni si listy."

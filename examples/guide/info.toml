@@ -1,0 +1,92 @@
+# Co se v návodu naučíš. Záložka Předměty a info z toho dělá slovníček.
+
+[[info]]
+id = "hra-je-slozka"
+name = "Hra je složka"
+text = "Složka souborů TOML. Povinný je jen game.toml; každá postava a akce má svůj soubor."
+
+[[info]]
+id = "druh-hry"
+name = "Druh hry"
+text = "larp, evzentura nebo adventura (kind v game.toml). Mění slova v aplikaci a kontroly."
+
+[[info]]
+id = "bezici-server"
+name = "Běžící server"
+text = "larpidarium serve: úpravy v prohlížeči, psaní s AI, PDF. Jen na tvém počítači."
+
+[[info]]
+id = "akce-a-sipky"
+name = "Akce a šipky"
+text = "Uzel je akce nebo rozhodnutí. Šipka vede od toho, co něco dává, k tomu, co to potřebuje."
+
+[[info]]
+id = "detail-uzlu"
+name = "Detail uzlu"
+text = "Kdo jedná, co potřebuje, spotřebuje a dává; text pro organizátory a brief pro hráče."
+
+[[info]]
+id = "prehled-zalozek"
+name = "Záložky"
+text = "Stejná hra jako tabulky: postavy, místa, předměty, rovnováha, vztahy, mapa…"
+
+[[info]]
+id = "postava"
+name = "Postava"
+text = "Soubor people/<id>.toml: name a role (player, npc, organizer)."
+
+[[info]]
+id = "predmet-nebo-info"
+name = "Předmět nebo informace"
+text = "Věc, která koluje: předmět se dá spotřebovat, informace zůstává."
+
+[[info]]
+id = "segment"
+name = "Segment"
+text = "Dějství, patro nebo stanoviště. Barevný pás v grafu."
+
+[[info]]
+id = "akce"
+name = "Akce"
+text = "Něco se stane, když je splněno, co potřebuje."
+
+[[info]]
+id = "rozhodnuti"
+name = "Rozhodnutí"
+text = "Vybere se jedna z možností; každá může dát něco jiného."
+
+[[info]]
+id = "hra-bez-chyb"
+name = "Hra bez chyb"
+text = "Chyba (✖) zastaví sestavení, varování (⚠) jen ukazuje díru."
+
+[[info]]
+id = "navrh"
+name = "Návrh od AI"
+text = "Soubor v drafts/: rozdíl proti hře a výsledek kontroly, než ho použiješ."
+
+[[info]]
+id = "texty"
+name = "Texty hry"
+text = "text je pro organizátory, brief vidí hráči ve svém listu."
+
+[[info]]
+id = "listy"
+name = "Listy"
+text = "List každé postavy a organizátora, profily, balicí seznam, kartičky."
+
+[[info]]
+id = "noviny"
+name = "Noviny"
+text = "Vydání v newspaper/: před hrou nebo na začátku segmentu."
+
+[[info]]
+id = "pdf"
+name = "PDF"
+text = "Vytvořit PDF na stránce Tisk, nebo larpidarium pdf v terminálu."
+
+[[info]]
+id = "konec-den-hry"
+name = "Konec: hra připravená na den hry"
+ending = true
+text = "Hra bez chyb, s texty, vytištěná. Hodně štěstí!"

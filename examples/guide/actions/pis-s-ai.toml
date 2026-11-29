@@ -1,0 +1,10 @@
+[action]
+segment = "texty-a-ai"
+title = "Zeptej se pisatele"
+owners = ["stranka-psani", "ty"]
+needs = ["hra-bez-chyb"]
+gives = ["navrh"]
+text = """
+Psaní → + Nový nápad, vyber pisatele, napiš přání. Bez AI zkopíruj prompt do chatu a vlož odpověď. S AI Zeptat se.
+"""
+brief = "Nech si od pisatele navrhnout texty."

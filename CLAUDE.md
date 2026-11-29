@@ -46,9 +46,11 @@ Specs for upcoming work: `docs/game-logic.md`, `docs/sheets.md`.
 - Changing commands → update `crates/larpidarium/README.md`.
 - A decision someone might question later → new file in `docs/adr/`.
 - User-visible change → line in `CHANGELOG.md` under `## Unreleased`.
-- New or changed feature a user sees (a page, button, tab, command, file) → update the user guide
-  `web/guide.html` in the same change (it is published at `/larpidarium/guide/` and linked as
-  Návod/Guide in every page's menu).
+- New or changed feature a user sees (a page, button, tab, command, file) → update the guide in
+  the same change. The guide is a game, `examples/guide` (a step = an action with a short `text`
+  rule and a `brief`, a part of the app = a room, a concept = an info; keep it warning-free); it
+  is published at `/larpidarium/guide/`. Also update the text guide `web/guide.html` (Návod in
+  every menu, published at `/larpidarium/about/`).
 
 ## Workflow
 
@@ -69,6 +71,15 @@ issues on purpose and are test fixtures.
 ignored by this repo. Never copy its content into tracked files, issues or commits here (spoilers).
 `lore-keeper` keeps it, checks texts against it and files questions for the author as issues in the
 private repo. Clone it with `gh repo clone Facktorial/karlopolis-svet world`.
+
+## Current Evžentura
+
+`current-evzentura/` is a separate **private** repo (Facktorial/current-evzentura), ignored here:
+the author's Google document exported as `zdroj/dokument.md` (fetched by `scripts/fetch-doc.sh`
+and a scheduled Action), plus `postavy.md`, `predmety.md`, `lore.md` and questions as issues. Only
+the game `examples/current_evzentura/` (to be built from the document) is public; never copy the rest into tracked files here.
+The `evzentura-keeper` agent keeps it (rules in `current-evzentura/.claude/agents/keeper.md`).
+Clone it with `gh repo clone Facktorial/current-evzentura current-evzentura`.
 
 ## Third-party code
 

@@ -1,0 +1,11 @@
+[action]
+segment = "kontroluj"
+title = "Oprav problémy"
+owners = ["zalozka-problemy", "ty"]
+needs = ["rozhodnuti"]
+gives = ["hra-bez-chyb"]
+text = """
+Záložka Problémy: soubor, problém a rada. Varování u rozepsané hry jsou seznam toho, co ještě vymyslet.
+V terminálu: larpidarium check moje-hra.
+"""
+brief = "Projdi záložku Problémy a oprav chyby."

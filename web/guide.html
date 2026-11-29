@@ -6,8 +6,8 @@
   <title>Návod · larpidarium</title>
   <!--
     The user guide: how to use the pages larpidarium makes. Self-contained except the optional menu
-    (assets/nav.js); GitHub Pages /guide/ redirects to the site's own guide.html.
-    RULE (CLAUDE.md): every user-visible feature updates this page in the same change.
+    (assets/nav.js); GitHub Pages /about/ redirects to the site's own guide.html.
+    RULE (CLAUDE.md): every user-visible feature updates this page and examples/guide in the same change.
   -->
   <style>
     :root { color-scheme: light dark; --fg: #1d1f23; --muted: #5d636e; --bg: #fbfaf7; --card: #fff;
@@ -67,6 +67,9 @@
   <main>
     <h1>Návod k larpidariu</h1>
     <p class="lead">Jak číst a upravovat hru v prohlížeči: graf akcí, tabulky, psaní s AI, tisk listů a novin.</p>
+    <div class="note">Raději kliknout než číst? <a href="https://facktorial.github.io/larpidarium/guide/"><b>Interaktivní návod</b></a>
+      je napsaný jako hra v larpidariu: kapitoly jsou stanoviště, klikni na krok v grafu a přečti si radu
+      (bez internetu: <code>larpidarium serve examples/guide</code>).</div>
 
     <h2 id="co-to-je">Co to je</h2>
     <p>Hra je složka souborů TOML: postavy, předměty, informace, akce a segmenty (dějství, patra, stanoviště).
@@ -174,7 +177,7 @@ role = "player"        # player | npc | organizer</code></pre>
     <h2 id="psani">Psaní s AI</h2>
     <ol class="steps">
       <li>Otevři <b>Psaní</b> v menu (nebo <span class="btn">✍ Psaní a nápady</span> v panelu Úpravy).</li>
-      <li>Vyber spisovatele (děj, jazyk a tón, hádanky a nápovědy, NPC, rekvizity, novinář) nebo kritika a napiš, co chceš.</li>
+      <li>Stiskni <b>+ Nový nápad</b>, vyber pisatele (děj, jazyk a tón, hádanky a nápovědy, NPC, rekvizity, novinář) nebo kritika a napiš, co chceš.</li>
       <li>Bez napojené AI: <b>zkopíruj prompt</b> do libovolného chatu a <b>vlož odpověď</b> zpět. S AI stiskni <b>Zeptat se</b>.</li>
       <li>Odpověď je návrh ve složce <code>drafts/</code>: prohlédni si rozdíl a výsledek kontroly, pokračuj v konverzaci,
         pak <b>Použít ve hře</b> (nebo <b>Zamítnout</b>).</li>

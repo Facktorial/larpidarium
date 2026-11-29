@@ -1,0 +1,10 @@
+[action]
+segment = "pis"
+title = "Přidej rozhodnutí"
+owners = ["panel-upravy", "ty"]
+needs = ["akce"]
+gives = ["rozhodnuti"]
+text = """
+Tlačítko + Rozhodnutí a + Možnost. Rozhodnutí se vybírá jednou; každá možnost může dát něco jiného.
+"""
+brief = "Přidej rozhodnutí se dvěma možnostmi."

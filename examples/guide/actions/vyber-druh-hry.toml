@@ -1,0 +1,22 @@
+[decision]
+segment = "zacni"
+title = "Vyber druh hry"
+owners = ["terminal", "ty"]
+text = """
+kind v game.toml. Mění slova (dějství, patra, stanoviště) a kontroly.
+"""
+
+[[decision.option]]
+label = "larp: postavy s listy, cíle a tajemství"
+needs = ["hra-je-slozka"]
+gives = ["druh-hry"]
+
+[[decision.option]]
+label = "evzentura: patra, organizátoři hrají postavy"
+needs = ["hra-je-slozka"]
+gives = ["druh-hry"]
+
+[[decision.option]]
+label = "adventura: tým prochází stanoviště"
+needs = ["hra-je-slozka"]
+gives = ["druh-hry"]

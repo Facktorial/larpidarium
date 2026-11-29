@@ -1,0 +1,35 @@
+[[segment]]
+id = "zacni"
+name = "1. Začni"
+color = "#5b8def"
+text = "Založ hru a spusť server."
+
+[[segment]]
+id = "rozhledni-se"
+name = "2. Rozhlédni se"
+color = "#8e7cc3"
+text = "Graf, detail uzlu, záložky."
+
+[[segment]]
+id = "pis"
+name = "3. Piš hru"
+color = "#c9853a"
+text = "Postavy, předměty, segmenty, akce a rozhodnutí."
+
+[[segment]]
+id = "kontroluj"
+name = "4. Hledej díry"
+color = "#b5485d"
+text = "Chyby a varování: co ve hře chybí."
+
+[[segment]]
+id = "texty-a-ai"
+name = "5. Texty a AI"
+color = "#7aa36b"
+text = "Napiš texty sám nebo s pisateli."
+
+[[segment]]
+id = "tiskni"
+name = "6. Vytiskni"
+color = "#4a6d7c"
+text = "Listy, noviny a PDF na den hry."

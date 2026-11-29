@@ -1,0 +1,46 @@
+# Místa jsou části aplikace: záložka Místa ukáže, co se kde dělá.
+
+[[room]]
+id = "terminal"
+name = "Terminál"
+color = "#34495e"
+
+[[room]]
+id = "graf"
+name = "Stránka Graf"
+color = "#5b8def"
+
+[[room]]
+id = "detail"
+name = "Detail uzlu"
+color = "#8e7cc3"
+
+[[room]]
+id = "lista-zalozek"
+name = "Lišta záložek"
+color = "#9b59b6"
+
+[[room]]
+id = "panel-upravy"
+name = "Panel Úpravy"
+color = "#c9853a"
+
+[[room]]
+id = "zalozka-problemy"
+name = "Záložka Problémy"
+color = "#b5485d"
+
+[[room]]
+id = "stranka-psani"
+name = "Stránka Psaní"
+color = "#7aa36b"
+
+[[room]]
+id = "stranka-tisk"
+name = "Stránka Tisk"
+color = "#4a6d7c"
+
+[[room]]
+id = "stranka-noviny"
+name = "Stránka Noviny"
+color = "#7f6a4f"

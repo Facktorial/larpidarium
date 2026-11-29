@@ -1,0 +1,9 @@
+[person]
+name = "Ty, autor hry"
+role = "player"
+color = "#2980b9"
+goals = ["Napsat hru, ve které nic nechybí", "Vytisknout všechno na den hry"]
+
+[person.sheet]
+whereabouts = "U počítače, s terminálem a prohlížečem."
+backstory = "Tohle je tvůj list: kroky návodu po kapitolách. Odškrtávej si je."

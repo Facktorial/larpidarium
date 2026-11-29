@@ -1,0 +1,13 @@
+[action]
+segment = "pis"
+title = "Přidej postavu"
+owners = ["terminal", "ty"]
+needs = ["druh-hry", "prehled-zalozek"]
+gives = ["postava"]
+text = """
+Zatím jako soubor: people/anna.toml
+[person]
+name = "Anna"
+role = "player"
+"""
+brief = "Vytvoř soubor první postavy."

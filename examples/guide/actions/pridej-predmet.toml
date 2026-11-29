@@ -1,0 +1,10 @@
+[action]
+segment = "pis"
+title = "Přidej předmět nebo info"
+owners = ["panel-upravy", "ty"]
+needs = ["prehled-zalozek"]
+gives = ["predmet-nebo-info"]
+text = """
+Tlačítko + Předmět / info. Id: malá písmena bez diakritiky, číslice a pomlčky.
+"""
+brief = "V panelu Úpravy přidej předmět."

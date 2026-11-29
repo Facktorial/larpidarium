@@ -1,0 +1,10 @@
+[action]
+segment = "tiskni"
+title = "Den hry"
+owners = ["ty"]
+needs = ["pdf"]
+gives = ["konec-den-hry"]
+text = """
+Statický web pro den hry: larpidarium build moje-hra zapíše web do dist/; otevři dist/index.html. Funguje bez internetu.
+"""
+brief = "Hra je připravená."

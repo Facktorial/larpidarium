@@ -1,0 +1,10 @@
+[action]
+segment = "pis"
+title = "Přidej akci"
+owners = ["panel-upravy", "ty"]
+needs = ["postava", "predmet-nebo-info", "segment"]
+gives = ["akce"]
+text = """
+Tlačítko + Akce: kdo jedná, co potřebuje, co spotřebuje, co dá. Upravíš ji v detailu tlačítkem Upravit.
+"""
+brief = "Přidej akci, která dá tvůj předmět."

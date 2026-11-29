@@ -14,3 +14,6 @@
 /examples/*/drafts/
 # World canon lives in its own private repo (Facktorial/karlopolis-svet), cloned here
 /world/
+# Current Evžentura material (Google doc export, lore, questions): private repo
+# Facktorial/current-evzentura, cloned here
+/current-evzentura/

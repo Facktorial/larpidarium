@@ -1,0 +1,7 @@
+# Návod k larpidariu, napsaný jako hra: stanoviště jsou kapitoly, místa jsou části aplikace,
+# informace jsou to, co se naučíš, a akce jsou kroky. Klikni na uzel v grafu a přečti si radu.
+# RULE (CLAUDE.md): a feature a user sees updates this guide in the same change.
+[game]
+title = "Návod k larpidariu"
+language = "cs"
+kind = "adventura"

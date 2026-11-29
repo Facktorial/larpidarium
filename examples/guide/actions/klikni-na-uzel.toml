@@ -1,0 +1,10 @@
+[action]
+segment = "rozhledni-se"
+title = "Klikni na uzel"
+owners = ["detail", "ty"]
+needs = ["akce-a-sipky"]
+gives = ["detail-uzlu"]
+text = """
+Detail ukáže, co akce potřebuje, spotřebuje a dává. Klik na postavu v legendě zvýrazní její linku.
+"""
+brief = "Klikni na tenhle uzel. Právě čteš jeho detail."

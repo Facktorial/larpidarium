@@ -1,0 +1,22 @@
+[decision]
+segment = "texty-a-ai"
+title = "Jak napíšeš texty?"
+owners = ["ty"]
+text = """
+text je pro organizátory, brief vidí hráč ve svém listu. Změna souboru se v prohlížeči ukáže do dvou sekund.
+"""
+
+[[decision.option]]
+label = "Sám ve formuláři (Upravit v detailu)"
+needs = ["hra-bez-chyb"]
+gives = ["texty"]
+
+[[decision.option]]
+label = "V textovém editoru (soubory TOML)"
+needs = ["hra-bez-chyb"]
+gives = ["texty"]
+
+[[decision.option]]
+label = "Návrh od AI: Použít ve hře"
+needs = ["navrh"]
+gives = ["texty"]

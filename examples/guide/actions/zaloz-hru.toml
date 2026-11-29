@@ -1,0 +1,13 @@
+[action]
+segment = "zacni"
+title = "Založ hru"
+owners = ["terminal", "ty"]
+gives = ["hra-je-slozka"]
+text = """
+Nejdřív program: cargo install --path crates/larpidarium (ve složce repozitáře).
+mkdir moje-hra a v ní game.toml:
+[game]
+title = "Moje hra"
+language = "cs"
+"""
+brief = "Vytvoř složku hry se souborem game.toml."
