@@ -62,7 +62,10 @@ jobs:
           tar xzf /tmp/tectonic/*.tar.gz -C /tmp/tectonic
           sudo install -m755 /tmp/tectonic/tectonic /usr/local/bin/tectonic
       - uses: actions/cache@v4
-        with: { path: ~/.cache/Tectonic, key: tectonic-${{ hashFiles('crates/larp-render/templates/tex/**') }}, restore-keys: tectonic- }
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-${{ hashFiles('crates/larp-render/templates/tex/**') }}
+          restore-keys: tectonic-
       - shell: bash # -eo pipefail: a failed `pdf` fails the step despite `tee`
         run: |
           for game in lost-abbey kolobeh; do
