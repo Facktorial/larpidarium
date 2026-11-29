@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>larpidarium · print</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    html, body { overflow: auto; height: auto; min-height: 100%; }
+    .p-main { max-width: 980px; margin: 0 auto; padding: 20px 24px 60px; box-sizing: border-box; }
+    .p-main h1 { margin: 6px 0 2px; font-size: 1.5em; }
+    .p-main h2 { margin: 26px 0 8px; font-size: 1.1em; }
+    .p-main h3 { margin: 16px 0 6px; font-size: .8em; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .p-box { background: var(--node-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px; }
+    .p-list { list-style: none; padding: 0; margin: 0; columns: 2 260px; column-gap: 24px; }
+    .p-list li { padding: 3px 0; break-inside: avoid; }
+    .p-list a { color: var(--text-color); }
+    .p-list .p-sub { color: var(--muted); font-size: .85em; }
+    .p-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .p-actions button { margin: 0; }
+    .p-status { color: var(--muted); }
+    .p-error { white-space: pre-wrap; color: #e07a7a; font: .85em/1.4 ui-monospace, monospace; }
+    code { background: var(--pill-bg); padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <main class="p-main">
+    <p class="p-status" id="game-title"></p>
+    <h1 id="title"></h1>
+    <section id="pdf"></section>
+    <section id="pages"></section>
+  </main>
+  <script src="graph-data.js"></script>
+  <script src="assets/print.js"></script>
+  <script src="assets/nav.js" data-page="print"></script>
+</body>
+</html>

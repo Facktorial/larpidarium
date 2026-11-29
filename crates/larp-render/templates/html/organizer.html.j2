@@ -24,8 +24,6 @@
   :root { --ink: #22201c; --muted: #6b665d; --paper: #fffdf8; --line: #d9d3c7; --accent: {{ s.color or "#3e5c7a" }}; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #e9e6df; color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
-  nav { max-width: 900px; margin: 0 auto; padding: 14px 16px 0; font-size: 14px; }
-  nav a { color: var(--muted); }
   .sheet { max-width: 900px; margin: 12px auto 40px; background: var(--paper); padding: 40px 48px;
     border-top: 8px solid var(--accent); box-shadow: 0 2px 12px rgba(0,0,0,.12); }
   .game { margin: 0; font-weight: 600; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -52,7 +50,6 @@
 </style>
 </head>
 <body>
-<nav><a href="../index.html">← {{ t.back }}</a></nav>
 <article class="sheet">
   <p class="game">{{ game_title }} · {{ t.org_title }}</p>
   <h1>{{ s.name }}</h1>
@@ -97,5 +94,6 @@
   <p class="brief">{{ t.org_none }}</p>
   {% endfor %}
 </article>
+<script src="../assets/nav.js" data-root="../" data-page="print"></script>
 </body>
 </html>

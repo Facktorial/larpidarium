@@ -75,5 +75,6 @@
 {% if p.sheet %}<h2>{{ t.profile_sheet }}</h2>
 {% for key, text in p.sheet %}<h3>{{ t["sheet_" ~ key] or key }}</h3><p class="prose">{{ text | trim }}</p>
 {% endfor %}{% endif %}
+<script src="../assets/nav.js" data-root="../" data-page="print"></script>
 </body>
 </html>

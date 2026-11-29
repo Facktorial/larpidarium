@@ -11,8 +11,6 @@
   :root { --ink: #1d1b18; --muted: #6b665d; --paper: #fbf8f1; --line: #1d1b18; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #e9e6df; color: var(--ink); font: 15px/1.45 Georgia, "Times New Roman", serif; }
-  nav { max-width: 980px; margin: 0 auto; padding: 14px 16px 0; font: 14px system-ui, sans-serif; }
-  nav a { color: var(--muted); }
   .issue { max-width: 980px; margin: 12px auto 40px; background: var(--paper); padding: 34px 44px;
     box-shadow: 0 2px 12px rgba(0,0,0,.12); }
   .when { margin: 0 0 10px; font: 12px system-ui, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
@@ -41,7 +39,6 @@
 </style>
 </head>
 <body>
-<nav><a href="index.html">← {{ t.back }}</a></nav>
 {%- if not n.issues %}
 <p class="empty">{{ t.news_empty }}</p>
 {%- endif %}
@@ -66,5 +63,6 @@
   </div>
 </section>
 {%- endfor %}
+<script src="assets/nav.js" data-root="" data-page="print"></script>
 </body>
 </html>

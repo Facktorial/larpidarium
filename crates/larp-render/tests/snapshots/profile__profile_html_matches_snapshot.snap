@@ -97,5 +97,6 @@ expression: "profile_html(&g, &p, None).unwrap()"
 Druhý odstavec.</p>
 <h3>Kde jsi</h3><p class="prose">V kapli</p>
 
+<script src="../assets/nav.js" data-root="../" data-page="print"></script>
 </body>
 </html>

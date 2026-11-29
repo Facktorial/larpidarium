@@ -48,11 +48,15 @@ test. Only the binary reads and writes files and only `larp-pdf` spawns a proces
 
 ```text
 dist/
-├── index.html          # graph page
+├── index.html          # graph page (with its tabs)
+├── print.html          # every printable page; makes PDFs under `serve`
 ├── graph.json          # nodes, edges, colors, positions
-├── assets/             # renderer JS/CSS (adapted from taraxaplan)
+├── graph-data.js       # the same, as a script (works from file://)
+├── assets/             # renderer JS/CSS (adapted from taraxaplan), nav.js (site menu), print.js
 ├── players/<id>.html   # one sheet per character
 ├── organizers/<id>.html
+├── profiles/<id>.html
+├── packing.html, handouts.html, newspaper.html
 └── pdf/                # after `larpidarium pdf`
 ```
 

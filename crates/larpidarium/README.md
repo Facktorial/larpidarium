@@ -16,7 +16,8 @@ game folder, calls the pure crates, and writes `dist/`.
 
 Writes into `dist/` (or `--out`):
 
-- `index.html`: the graph viewer;
+- `index.html`: the graph viewer, with its tabs;
+- `print.html`: everything printable (sheets, profiles, packing list, handouts, newspaper);
 - `players/<id>.html`: a character sheet per player character;
 - `organizers/<id>.html`: an organizer sheet per organizer, NPC, room and faction;
 - `profiles/<id>.html`: a profile per character, for organizers, with spoilers: goals, secrets,
@@ -25,7 +26,8 @@ Writes into `dist/` (or `--out`):
 - `packing.html` and `handouts.html`: the packing list and the handout cards.
 - `newspaper.html`: every issue of the in-game newspaper, when the game has `newspaper/`.
 
-`serve` shows the same pages, rendered from the files on every request.
+`serve` shows the same pages, rendered from the files on every request. Every page has the same
+menu at the top (Graph · Writing · Print, hidden when printing); Writing shows only under `serve`.
 
 ## `schema`: autocomplete in the editor
 
@@ -91,6 +93,13 @@ within two seconds.
   browser.
 
 The page from `build` stays read-only: nothing on game day can change the game by accident.
+
+### Print page
+
+`http://localhost:7878/print.html` lists every printable page and has a **Create PDFs** button
+(optionally only the `.tex` files). It runs what `larpidarium pdf` runs, into `dist/pdf` of the
+folder `serve` was started from (printed at startup), and links each file. While it compiles,
+editing goes on; a second click waits for the first.
 
 ### Writing page
 

@@ -12,8 +12,6 @@ expression: "organizer_sheet_html(&g, &s[0], None).unwrap()"
   :root { --ink: #22201c; --muted: #6b665d; --paper: #fffdf8; --line: #d9d3c7; --accent: #2e86c1; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #e9e6df; color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
-  nav { max-width: 900px; margin: 0 auto; padding: 14px 16px 0; font-size: 14px; }
-  nav a { color: var(--muted); }
   .sheet { max-width: 900px; margin: 12px auto 40px; background: var(--paper); padding: 40px 48px;
     border-top: 8px solid var(--accent); box-shadow: 0 2px 12px rgba(0,0,0,.12); }
   .game { margin: 0; font-weight: 600; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -40,7 +38,6 @@ expression: "organizer_sheet_html(&g, &s[0], None).unwrap()"
 </style>
 </head>
 <body>
-<nav><a href="../index.html">← Zpět na graf</a></nav>
 <article class="sheet">
   <p class="game">Řád &amp; Kříž · Rozpis</p>
   <h1>Organizátor_ka</h1>
@@ -77,5 +74,6 @@ expression: "organizer_sheet_html(&g, &s[0], None).unwrap()"
   
   
 </article>
+<script src="../assets/nav.js" data-root="../" data-page="print"></script>
 </body>
 </html>

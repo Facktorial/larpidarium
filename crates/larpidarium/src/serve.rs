@@ -5,6 +5,9 @@
 //! reloads when the files change. Write requests must carry the `X-Larpidarium` header, which a
 //! foreign web page cannot send without a CORS preflight this server never answers, and a
 //! `Host` of `localhost` or `127.0.0.1`, which stops DNS rebinding.
+//!
+//! The print page (`/print.html`) can also make the PDFs (`POST /api/pdf`, the same as
+//! `larpidarium pdf`) into `dist/pdf` of the folder `serve` started in, served under `/pdf/`.
 
 use std::collections::hash_map::DefaultHasher;
 use std::fs;
@@ -14,7 +17,7 @@ use std::path::Path;
 use std::path::PathBuf;
 
 use larp_model::{Checked, Game, Severity, SourceFile};
-use miette::{Result, miette};
+use miette::{IntoDiagnostic, Result, WrapErr, miette};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
@@ -46,6 +49,21 @@ fn write_lock() -> std::sync::MutexGuard<'static, ()> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
+/// Where the print page writes PDFs: `dist/pdf` in the folder `serve` was started from, like the
+/// `pdf` command. `run` always sets it; only tests leave it unset.
+static PDF_OUT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Held while PDFs are made, so two clicks never compile into the same folder at once.
+static PDF: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn pdf_out(dir: &Path) -> PathBuf {
+    // Tests: a folder next to the temporary game.
+    PDF_OUT
+        .get()
+        .cloned()
+        .unwrap_or_else(|| dir.with_extension("pdf-out"))
+}
+
 /// Largest accepted request body.
 const MAX_BODY: u64 = 1 << 20;
 
@@ -64,6 +82,14 @@ pub(crate) fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
     );
     let backend = ai::detect();
     let _ = BACKEND.set(backend.clone());
+    let here = std::env::current_dir()
+        .into_diagnostic()
+        .wrap_err("cannot find the current folder (for dist/pdf)")?;
+    let _ = PDF_OUT.set(here.join("dist/pdf"));
+    println!(
+        "  PDFs from the print page ({url}print.html) go to {}",
+        pdf_out(dir).display()
+    );
     match &backend {
         ai::Backend::Claude(p) => println!(
             "  writers ({url}writing) ask Claude through {}",
@@ -123,8 +149,10 @@ fn answer(dir: &Path, mut request: tiny_http::Request) {
     }
     let content_type = tiny_http::Header::from_bytes("Content-Type", response.content_type);
     let no_cache = tiny_http::Header::from_bytes("Cache-Control", "no-store");
+    // `.tex` files hold game text; never let a browser guess they are HTML.
+    let nosniff = tiny_http::Header::from_bytes("X-Content-Type-Options", "nosniff");
     let mut reply = tiny_http::Response::from_data(response.body).with_status_code(response.status);
-    for h in [content_type, no_cache].into_iter().flatten() {
+    for h in [content_type, no_cache, nosniff].into_iter().flatten() {
         reply.add_header(h);
     }
     if let Err(e) = request.respond(reply) {
@@ -193,10 +221,11 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
     }
     let path = req.url.split(['?', '#']).next().unwrap_or("/");
     // Every write but asking a writer (which locks only to save) happens under the write lock.
-    let _guard =
-        (req.method == "POST" && !matches!(path, "/api/ask" | "/api/prompt")).then(write_lock);
+    let _guard = (req.method == "POST" && !matches!(path, "/api/ask" | "/api/prompt" | "/api/pdf"))
+        .then(write_lock);
     match (req.method.as_str(), path) {
-        ("GET", "/") => asset("index.html"),
+        ("GET", "/" | "/index.html") => asset("index.html"),
+        ("GET", "/print.html") => asset("print.html"),
         ("GET", "/writing") => asset("writing.html"),
         ("GET", "/graph-data.js") => graph_data(dir),
         ("GET", "/api/version") => version(dir),
@@ -207,6 +236,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("GET", "/packing.html") => packing_page(dir, larp_render::Page::Packing),
         ("GET", "/handouts.html") => packing_page(dir, larp_render::Page::Handouts),
         ("GET", "/newspaper.html") => newspaper_page(dir),
+        ("GET", p) if p.starts_with("/pdf/") => pdf_file(dir, &p[5..]),
         ("GET", "/api/drafts") => draft_list(dir),
         ("GET", "/api/writers") => writer_list(dir),
         ("GET", p) if p.starts_with("/api/drafts/") => {
@@ -220,6 +250,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/layout") => write_layout(dir, &req.body),
         ("POST", "/api/map") => write_map(dir, &req.body),
         ("POST", "/api/map-preset") => write_preset(dir, &req.body),
+        ("POST", "/api/pdf") => make_pdfs(dir, &req.body),
         ("POST", "/api/prompt") => writer_prompt(dir, &req.body),
         ("POST", "/api/ask") => ask_writer(dir, &req.body, &backend()),
         ("POST", "/api/drafts") => draft_new(dir, &req.body),
@@ -461,6 +492,73 @@ fn newspaper_page(dir: &Path) -> Response {
     match larp_render::newspaper_html(&game, &larp_graph::newspaper(&game), template.as_deref()) {
         Ok(html) => Response::new(200, "text/html; charset=utf-8", html),
         Err(e) => Response::text(500, e.to_string()),
+    }
+}
+
+// ---------- print ----------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PdfBody {
+    /// Only write the `.tex` files (no tectonic).
+    #[serde(default)]
+    tex_only: bool,
+}
+
+/// Runs what `larpidarium pdf` runs and lists the files, as paths under `/pdf/`.
+fn make_pdfs(dir: &Path, raw: &str) -> Response {
+    let b: PdfBody = match body(raw) {
+        Ok(b) => b,
+        Err(response) => return response,
+    };
+    let _held = PDF
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let out = pdf_out(dir);
+    match crate::pdf::generate(dir, &out, b.tex_only, &|line| println!("{line}")) {
+        Ok(report) => {
+            let files: Vec<String> = report
+                .files
+                .iter()
+                .filter_map(|f| f.strip_prefix(&out).ok())
+                .map(|f| f.to_string_lossy().replace('\\', "/"))
+                .collect();
+            println!(
+                "  ✔ print page: {} file(s) in {}",
+                files.len(),
+                out.display()
+            );
+            Response::json(
+                200,
+                &serde_json::json!({
+                    "ok": true, "out": out.display().to_string(), "files": files, "notes": report.notes,
+                }),
+            )
+        }
+        Err(e) => Response::refused(format!("{e:?}")),
+    }
+}
+
+/// A `.pdf` or `.tex` file the print page made (`rel` is relative to the PDF folder).
+fn pdf_file(dir: &Path, rel: &str) -> Response {
+    let parts: Vec<&str> = rel.split('/').collect();
+    let plain = parts.iter().all(|p| {
+        !p.is_empty()
+            && !p.starts_with('.')
+            && p.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+    });
+    let kind = match Path::new(rel).extension().and_then(|e| e.to_str()) {
+        Some("pdf") => "application/pdf",
+        Some("tex") => "text/plain; charset=utf-8",
+        _ => return Response::text(404, "not found"),
+    };
+    if !plain || parts.len() > 2 {
+        return Response::text(404, "not found");
+    }
+    match fs::read(pdf_out(dir).join(rel)) {
+        Ok(bytes) => Response::new(200, kind, bytes),
+        Err(_) => Response::text(404, "not found; make the PDFs on the print page first"),
     }
 }
 
@@ -1185,6 +1283,98 @@ mod tests {
                      text = \"Bratr se modlí v kůru.\"\n```\n";
         serde_json::json!({ "title": title, "writer": writer, "question": question, "reply": reply })
             .to_string()
+    }
+
+    #[test]
+    fn serves_the_print_page_and_the_site_menu() {
+        let dir = game_dir("print");
+        for page in [
+            "/index.html",
+            "/print.html",
+            "/assets/nav.js",
+            "/assets/print.js",
+        ] {
+            assert_eq!(get(&dir, page).status, 200, "{page}");
+        }
+        assert!(text(&get(&dir, "/print.html")).contains("assets/nav.js"));
+        assert!(text(&get(&dir, "/writing")).contains("assets/nav.js"));
+        assert!(text(&get(&dir, "/players/inspector-hugo.html")).contains("../assets/nav.js"));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_print_page_makes_tex_files_and_serves_them() {
+        let dir = game_dir("pdf");
+        let out = pdf_out(&dir);
+        let _ = fs::remove_dir_all(&out);
+        assert_eq!(
+            get(&dir, "/pdf/_all-players.tex").status,
+            404,
+            "nothing made yet"
+        );
+        let made = post(&dir, "/api/pdf", r#"{"tex_only":true}"#);
+        assert_eq!(made.status, 200, "{}", text(&made));
+        let answer: serde_json::Value = serde_json::from_slice(&made.body).unwrap();
+        let files: Vec<&str> = answer["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|f| f.as_str())
+            .collect();
+        assert!(files.contains(&"_all-players.tex"), "{files:?}");
+        assert!(files.contains(&"organizers/crypt.tex"), "{files:?}");
+        assert_eq!(answer["out"], out.display().to_string());
+        let tex = get(&dir, "/pdf/organizers/crypt.tex");
+        assert_eq!(tex.status, 200);
+        assert!(text(&tex).contains(r"\begin{document}"));
+        for bad in [
+            "/pdf/../game.toml",
+            "/pdf/_all-players.toml",
+            "/pdf/.hidden.pdf",
+            "/pdf/a/b/c.pdf",
+            "/pdf//x.pdf",
+        ] {
+            assert_eq!(get(&dir, bad).status, 404, "{bad}");
+        }
+        assert_eq!(post(&dir, "/api/pdf", r#"{"nope":1}"#).status, 400);
+        // Without the header that only the page sends, nothing is made.
+        let anonymous = handle(
+            &dir,
+            &Request {
+                method: "POST".into(),
+                url: "/api/pdf".into(),
+                host: Some("localhost:7878".into()),
+                body: "{}".into(),
+                ..Request::default()
+            },
+        );
+        assert_eq!(anonymous.status, 403);
+        fs::remove_dir_all(dir).unwrap();
+        fs::remove_dir_all(out).unwrap();
+    }
+
+    #[test]
+    fn making_pdfs_of_a_broken_game_answers_with_the_error() {
+        let dir = game_dir("pdf-broken");
+        fs::write(dir.join("game.toml"), "[game\n").unwrap();
+        let made = post(&dir, "/api/pdf", r#"{"tex_only":true}"#);
+        assert_eq!(made.status, 400);
+        let answer: serde_json::Value = serde_json::from_slice(&made.body).unwrap();
+        assert_eq!(answer["ok"], false);
+        assert!(answer["error"].as_str().is_some_and(|e| !e.is_empty()));
+        let _ = fs::remove_dir_all(pdf_out(&dir));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn edits_go_on_while_pdfs_are_made() {
+        let dir = game_dir("pdf-lock");
+        let _making = PDF
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let saved = post(&dir, "/api/layout", r#"{"text":""}"#);
+        assert_eq!(saved.status, 200, "{}", text(&saved));
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

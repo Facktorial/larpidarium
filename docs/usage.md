@@ -53,8 +53,10 @@ cargo run -p larpidarium -- serve my-game --port 7999   # another port
 | `/players/<id>.html`, `/organizers/<id>.html`, `/profiles/<id>.html` | Sheets and profiles |
 | `/packing.html`, `/handouts.html` | Packing list, handout cards (📦 and 🗒 in Inventory) |
 | `/newspaper.html` | All newspaper issues (📰 in Inventory) |
+| `/print.html` | Everything printable, and **Create PDFs** |
 
-Changes in a text editor show in the browser within two seconds. Only 127.0.0.1 listens; stop
+The menu at the top of every page (Graph · Writing · Print, or Graf · Psaní · Tisk in a Czech game) switches between the graph, the writing
+page and the print page. Changes in a text editor show in the browser within two seconds. Only 127.0.0.1 listens; stop
 it with Ctrl+C (or `fuser -k 7878/tcp` when it runs in the background).
 
 ## Write with AI writers: `/writing`
@@ -126,7 +128,11 @@ cargo run -p larpidarium -- build my-game --out site/   # elsewhere
 
 The same pages as `serve`, without editing; works offline, safe for game day.
 
-## Print: `pdf`
+## Print: `pdf` or the print page
+
+Under `serve`, open **Tisk / Print** in the top menu and press **Create PDFs** (tick *only .tex* when
+tectonic is not installed). The files land in `dist/pdf` of the folder `serve` was started from and
+are linked on the page. From the command line:
 
 ```sh
 cargo run -p larpidarium -- pdf my-game                 # into dist/pdf/

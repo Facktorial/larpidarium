@@ -18,9 +18,33 @@ const TEMPLATE: &str = "templates/player.tex.j2";
 /// Where a game keeps its own organizer LaTeX template.
 const ORGANIZER_TEMPLATE: &str = "templates/organizer.tex.j2";
 
+/// What [`generate`] wrote.
+#[derive(Debug)]
+pub(crate) struct Report {
+    /// The `.pdf` files (the `.tex` files with `tex_only`), in the order they were written.
+    pub(crate) files: Vec<std::path::PathBuf>,
+    /// Problems that did not stop the run, such as glyphs missing from a font (also passed to
+    /// `say` as they happen).
+    pub(crate) notes: Vec<String>,
+}
+
 /// Runs the `pdf` command: one `.tex` (and `.pdf`) per player plus `_all-players` with every sheet,
 /// and the same for organizer sheets in `organizers/` and `_all-organizers`.
 pub(crate) fn run(dir: &Path, out: &Path, tex_only: bool) -> Result<()> {
+    let report = generate(dir, out, tex_only, &|line| println!("{line}"))?;
+    let what = if tex_only { "LaTeX file(s)" } else { "PDF(s)" };
+    println!("✔ wrote {} {what} in {}", report.files.len(), out.display());
+    Ok(())
+}
+
+/// Writes the `.tex` files into `out` and, unless `tex_only`, compiles them; `say` gets progress
+/// lines. Used by the `pdf` command and the print page of `serve`.
+pub(crate) fn generate(
+    dir: &Path,
+    out: &Path,
+    tex_only: bool,
+    say: &dyn Fn(&str),
+) -> Result<Report> {
     let loaded = load_game(dir)?;
     // Sheets show texts with `[[links]]` replaced.
     let shown = larp_model::text::expand(&loaded.game);
@@ -66,8 +90,10 @@ pub(crate) fn run(dir: &Path, out: &Path, tex_only: bool) -> Result<()> {
     }
 
     if tex_only {
-        println!("✔ wrote {} LaTeX file(s) in {}", files.len(), out.display());
-        return Ok(());
+        return Ok(Report {
+            files,
+            notes: Vec::new(),
+        });
     }
     if !larp_pdf::available() {
         return Err(miette!(
@@ -76,19 +102,28 @@ pub(crate) fn run(dir: &Path, out: &Path, tex_only: bool) -> Result<()> {
             out.display()
         ));
     }
-    println!(
+    say(&format!(
         "  compiling {} file(s) with tectonic (the first run downloads LaTeX packages)…",
         files.len()
-    );
+    ));
     let mut failed = Vec::new();
+    let mut pdfs = Vec::new();
+    let mut notes = Vec::new();
     for file in &files {
         match larp_pdf::compile(file) {
-            Ok(done) if !done.missing_glyphs.is_empty() => println!(
-                "  ⚠ {}: no glyph for {} (left out of the PDF)",
-                done.pdf.display(),
-                done.missing_glyphs.join(", ")
-            ),
-            Ok(_) => {}
+            Ok(done) => {
+                if !done.missing_glyphs.is_empty() {
+                    let note = format!(
+                        "{}: no glyph for {} (left out of the PDF)",
+                        done.pdf.display(),
+                        done.missing_glyphs.join(", ")
+                    );
+                    // Said at once, so it is seen even when another file fails later.
+                    say(&format!("  ⚠ {note}"));
+                    notes.push(note);
+                }
+                pdfs.push(done.pdf);
+            }
             Err(e) => failed.push(e.to_string()),
         }
     }
@@ -100,8 +135,7 @@ pub(crate) fn run(dir: &Path, out: &Path, tex_only: bool) -> Result<()> {
             failed.join("\n\n")
         ));
     }
-    println!("✔ wrote {} PDF(s) in {}", files.len(), out.display());
-    Ok(())
+    Ok(Report { files: pdfs, notes })
 }
 
 /// `organizers/<id>.tex` for every organizer, NPC and room, and `_all-organizers.tex`.

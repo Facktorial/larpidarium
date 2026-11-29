@@ -13,8 +13,6 @@ expression: "player_sheet_html(&g, &ann, &d[0], None).unwrap()"
   * { box-sizing: border-box; }
   body { margin: 0; background: #e9e6df; color: var(--ink);
     font: 16px/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-  nav { max-width: 820px; margin: 0 auto; padding: 14px 16px 0; font-family: system-ui, sans-serif; font-size: 14px; }
-  nav a { color: var(--muted); }
   .sheet { max-width: 820px; margin: 12px auto 40px; background: var(--paper); padding: 48px 56px;
     border-top: 8px solid var(--accent); box-shadow: 0 2px 12px rgba(0,0,0,.12); }
   header { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 8px; }
@@ -60,7 +58,6 @@ expression: "player_sheet_html(&g, &ann, &d[0], None).unwrap()"
 </style>
 </head>
 <body>
-<nav><a href="../index.html">← Zpět na graf</a></nav>
 <article class="sheet">
   <header>
     <p class="game">Řád &amp; Kříž</p>
@@ -168,5 +165,6 @@ Druhý odstavec ~ ^</p>
   </section>
   
 </article>
+<script src="../assets/nav.js" data-root="../" data-page="print"></script>
 </body>
 </html>

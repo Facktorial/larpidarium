@@ -39,5 +39,6 @@ expression: "html(&game(), Page::Packing)"
 <h3>Volba</h3><p class="by">vydává Anna_#1 {Ř}</p>
 <ul><li><strong>Svíce</strong> <span class="prop">· vosk</span> <span class="by">(při volbě „Ano &amp; {hned}“)</span></li></ul>
 
+<script src="assets/nav.js" data-root="" data-page="print"></script>
 </body>
 </html>

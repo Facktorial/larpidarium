@@ -34,5 +34,6 @@
 {% for act in p.during %}<h3>{{ act.title }}</h3>{% if act.owners %}<p class="by">{{ t.pack_by }} {{ act.owners | join(", ") }}</p>{% endif %}
 <ul>{% for x in act.items %}{{ item(x, true) }}{% endfor %}</ul>
 {% endfor %}{% endif %}
+<script src="assets/nav.js" data-root="" data-page="print"></script>
 </body>
 </html>

@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- One menu on every page (Graph · Writing · Print, hidden in print) and a print page
+  (`print.html`) listing every printable; under `serve` it makes the PDFs with one click.
 - In-game newspaper: `newspaper/<id>.toml` issues (before the game or at a segment) with news,
   rumors and ads, shown on `newspaper.html` and printed by `pdf` as `_newspaper.tex` in the style
   of the author's existing papers (CTAN `newspaper` package); a journalist writer on `/writing`.

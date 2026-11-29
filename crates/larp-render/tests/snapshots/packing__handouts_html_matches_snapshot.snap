@@ -24,5 +24,6 @@ expression: "html(&game(), Page::Handouts)"
 <div class="card"><h2>Dopis &lt;tajný&gt;</h2><p>Excelence &amp; přátelé,
 50 % $ _ # { } &lt;b&gt;čeřů&lt;&#x2f;b&gt;</p></div>
 </div>
+<script src="assets/nav.js" data-root="" data-page="print"></script>
 </body>
 </html>

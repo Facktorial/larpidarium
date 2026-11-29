@@ -13,7 +13,10 @@ use crate::check::load_game;
 /// Viewer files, compiled into the binary so `build` works from any folder.
 pub(crate) const ASSETS: &[(&str, &str)] = &[
     ("index.html", include_str!("../../../web/index.html")),
+    ("print.html", include_str!("../../../web/print.html")),
     ("assets/graph.js", include_str!("../../../web/graph.js")),
+    ("assets/nav.js", include_str!("../../../web/nav.js")),
+    ("assets/print.js", include_str!("../../../web/print.js")),
     ("assets/style.css", include_str!("../../../web/style.css")),
     (
         "assets/LICENSE-taraxaplan",

@@ -169,6 +169,11 @@ fn pdf_tex_only_writes_a_document_per_player_and_one_with_all() {
             .unwrap();
         let stderr = String::from_utf8_lossy(&out.stderr);
         assert!(out.status.success(), "{game}: {stderr}");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            stdout.contains("✔ wrote ") && stdout.contains(" LaTeX file(s) in "),
+            "{game}: {stdout}"
+        );
     }
     let abbey = out_dir.join("lost-abbey");
     for id in ["brother-anselm", "inspector-hugo", "novice-marta"] {
@@ -705,6 +710,23 @@ fn packing_and_handout_templates_in_the_game_folder_are_used() {
         read(out.join("_handouts.tex")),
         "CARDS-TEX Ztracené opatství"
     );
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn build_writes_the_print_page_and_the_site_menu() {
+    let base = fresh("build-print");
+    let game = tiny_game(&base, None);
+    let site = base.join("site");
+    build(&game, &site);
+    let print = std::fs::read_to_string(site.join("print.html")).unwrap();
+    assert!(
+        print.contains("assets/print.js") && print.contains("assets/nav.js"),
+        "{print}"
+    );
+    assert!(site.join("assets/nav.js").is_file() && site.join("assets/print.js").is_file());
+    let sheet = std::fs::read_to_string(site.join("players/ann.html")).unwrap();
+    assert!(sheet.contains(r#"src="../assets/nav.js""#), "{sheet}");
     let _ = std::fs::remove_dir_all(&base);
 }
 
