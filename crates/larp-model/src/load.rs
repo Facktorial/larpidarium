@@ -7,7 +7,7 @@ use serde::de::DeserializeOwned;
 
 use crate::model::{
     Action, Block, Category, Counter, Cycle, Decision, Faction, Game, GameMeta, Issue, Layout, Map,
-    Node, Person, Player, Room, Segment, Thing,
+    Node, Person, Player, Room, Rule, Segment, Thing,
 };
 use crate::playthrough::Playthroughs;
 use crate::validate::validate;
@@ -134,6 +134,13 @@ struct CountersFile {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct RulesFile {
+    #[serde(default)]
+    rule: Vec<Rule>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct BlocksFile {
     #[serde(default)]
     block: Vec<Block>,
@@ -159,6 +166,7 @@ struct Parts {
     blocks: Vec<Block>,
     factions: Vec<Faction>,
     counters: Vec<Counter>,
+    rules: Vec<Rule>,
     layout: Layout,
     segments: Vec<Segment>,
     players: Vec<Player>,
@@ -190,6 +198,10 @@ impl Parts {
             "factions.toml" => set(
                 &mut self.factions,
                 parse::<FactionsFile>(file, diags).map(|f| f.faction),
+            ),
+            "rules.toml" => set(
+                &mut self.rules,
+                parse::<RulesFile>(file, diags).map(|f| f.rule),
             ),
             "blocks.toml" => set(
                 &mut self.blocks,
@@ -259,7 +271,7 @@ impl Parts {
         } else {
             diags.push(
                 Diagnostic::warning(path, None, "unknown file, ignored")
-                    .with_help("game files are game.toml, items.toml, rooms.toml, info.toml, segments.toml, players.toml, cycles.toml, map.toml, layout.toml, blocks.toml, factions.toml, counters.toml, map-presets/*.toml, actions/*.toml, people/*.toml and newspaper/*.toml"),
+                    .with_help("game files are game.toml, items.toml, rooms.toml, info.toml, segments.toml, players.toml, cycles.toml, map.toml, layout.toml, blocks.toml, factions.toml, counters.toml, rules.toml, map-presets/*.toml, actions/*.toml, people/*.toml and newspaper/*.toml"),
             );
         }
     }
@@ -282,6 +294,7 @@ impl Parts {
             blocks: self.blocks,
             factions: self.factions,
             counters: self.counters,
+            rules: self.rules,
             layout: self.layout,
             newspaper: self.newspaper,
             images: std::collections::BTreeSet::new(),
@@ -300,7 +313,7 @@ fn set<T>(slot: &mut T, parsed: Option<T>) {
 ///
 /// Recognized paths: `game.toml` (required), `items.toml`, `rooms.toml`, `info.toml`,
 /// `segments.toml`, `players.toml`, `cycles.toml`, `map.toml`, `blocks.toml`, `factions.toml`,
-/// `counters.toml`, `actions/<id>.toml`, `people/<id>.toml`, `map-presets/<id>.toml`,
+/// `counters.toml`, `rules.toml`, `actions/<id>.toml`, `people/<id>.toml`, `map-presets/<id>.toml`,
 /// `newspaper/<id>.toml` and `layout.toml`. Any other path produces a warning.
 #[must_use]
 pub fn load(files: &[SourceFile]) -> Checked {

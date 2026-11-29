@@ -32,6 +32,7 @@ enum Kind {
     Block,
     Faction,
     Counter,
+    Rule,
 }
 
 impl fmt::Display for Kind {
@@ -49,6 +50,7 @@ impl fmt::Display for Kind {
             Self::Block => "a block",
             Self::Faction => "a faction",
             Self::Counter => "a counter",
+            Self::Rule => "a rule",
         })
     }
 }
@@ -603,7 +605,7 @@ fn register_ids(game: &Game, diags: &mut Vec<Diagnostic>) -> HashMap<Id, Entry> 
                     ),
                 )
                 .with_help(
-                    "ids must be unique across actions, people, rooms, factions, counters, items, info and blocks",
+                    "ids must be unique across actions, people, rooms, factions, counters, rules, items, info and blocks",
                 ),
             );
         } else {
@@ -673,13 +675,13 @@ fn register_ids(game: &Game, diags: &mut Vec<Diagnostic>) -> HashMap<Id, Entry> 
             Some(faction.id.span()),
         );
     }
-    for counter in &game.counters {
-        add(
-            counter.id.get_ref(),
-            Kind::Counter,
-            "counters.toml".into(),
-            Some(counter.id.span()),
-        );
+    let listed = (game
+        .counters
+        .iter()
+        .map(|c| (&c.id, Kind::Counter, "counters.toml")))
+    .chain(game.rules.iter().map(|r| (&r.id, Kind::Rule, "rules.toml")));
+    for (id, kind, file) in listed {
+        add(id.get_ref(), kind, file.into(), Some(id.span()));
     }
     for block in &game.blocks {
         add(
@@ -733,7 +735,7 @@ fn check_refs(
     }
 }
 
-/// `removes` of items and info, `opened_by` of segments.
+/// `removes` of items and info, `segment` of rules, `opened_by` of segments.
 fn check_state_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<Diagnostic>) {
     for thing in game.items.iter().chain(&game.info) {
         let file = if game.items.iter().any(|i| i.id == thing.id) {
@@ -749,6 +751,18 @@ fn check_state_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<
             registry,
             diags,
         );
+    }
+    for rule in &game.rules {
+        if let Some(segment) = &rule.segment {
+            check_refs(
+                std::slice::from_ref(segment),
+                "rules.toml",
+                &[Kind::Segment],
+                "segment",
+                registry,
+                diags,
+            );
+        }
     }
     for segment in &game.segments {
         if let Some(gate) = &segment.opened_by {

@@ -1,0 +1,12 @@
+# Pravidla a mechaniky hry pro organizátory: text, ne logika akcí. Ukáže je záložka Pravidla.
+
+[[rule]]
+id = "pravidlo-rozepsana-hra"
+name = "Rozepsaná hra je v pořádku"
+text = "Varování v záložce Problémy jsou seznam toho, co ještě vymyslet. Hra se dá zobrazit a vytisknout i s nimi; zastaví ji jen chyby."
+
+[[rule]]
+id = "pravidlo-texty"
+name = "Krátké texty"
+segment = "texty-a-ai"
+text = "Text akce (pravidlo) je pro organizátory a je krátký; brief je věta pro hráče a nic neprozrazuje."

@@ -17,6 +17,7 @@ my-game/
 ├── blocks.toml     optional: shared texts and facts, used as [[id]] in any text
 ├── factions.toml   optional: groups of people (families, gangs, guilds)
 ├── counters.toml   optional: numbers actions change and check (suspicion, money, the hour)
+├── rules.toml      optional: game rules and mechanics for organizers (the Pravidla tab)
 ├── segments.toml   optional: acts, levels or side plots
 ├── players.toml    optional: real participants, when they play several characters in turn
 ├── cycles.toml     optional: hero cycles placed on the world timeline
@@ -452,6 +453,29 @@ factions = ["montekove"]
   members' nodes; filtering by a person also shows their factions' nodes), a **Frakce** tab lists
   members, and the People tab has a Frakce column. `[[faction-id]]` in a text shows its name.
 - **Checks.** Unknown factions in `factions` are errors; a faction without members is a warning.
+
+## Rules (`rules.toml`)
+
+Game rules and mechanics for organizers: how the Nothing's countdown works, what teams may trade,
+when players act as interpreters. They are text, not part of the action logic (use counters for
+numbers the actions check). The viewer shows them in the **Pravidla** tab, the whole game first,
+then by segment.
+
+```toml
+# rules.toml
+[[rule]]
+id   = "casomira-nicoty"
+name = "Časomíra Nicoty"
+text = "Nicota postupně pohlcuje hru: mizí postavy od prvního patra k poslednímu."
+
+[[rule]]
+id      = "tlumocnici"
+name    = "Hráči jako tlumočníci"
+segment = "patro-2"          # optional: the segment it applies to
+text    = "Postavy spolu mluví jen přes hráče."
+```
+
+Rule ids share the id space with everything else. An unknown `segment` is an error.
 
 ## Counters (`counters.toml`)
 

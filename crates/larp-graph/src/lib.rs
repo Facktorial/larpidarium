@@ -84,6 +84,8 @@ pub struct GraphData {
     pub knowledge: Vec<KnowView>,
     /// Counters from `counters.toml`.
     pub counters: Vec<CounterView>,
+    /// Game rules from `rules.toml`, for the Rules tab.
+    pub rules: Vec<RuleView>,
     /// Balance numbers per player character, for the Balance tab.
     pub balance: Vec<Balance>,
     /// Items and handouts, for the Inventory tab.
@@ -466,6 +468,19 @@ pub struct CounterCheck {
     pub at_most: Option<i32>,
 }
 
+/// One rule from `rules.toml`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RuleView {
+    /// Id.
+    pub id: String,
+    /// Display name.
+    pub name: String,
+    /// The rule.
+    pub text: String,
+    /// Segment it applies to, or `None` for the whole game.
+    pub segment: Option<String>,
+}
+
 /// One counter from `counters.toml`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct CounterView {
@@ -687,6 +702,7 @@ fn build_shown(
         inventory: inventory(game),
         balance: balance(game),
         counters: counter_views(game),
+        rules: rule_views(game),
         endings: playthroughs
             .map(|p| {
                 p.endings
@@ -719,6 +735,18 @@ fn finding(d: &Diagnostic) -> Finding {
             .map(str::to_owned),
         topic: d.topic.name(),
     }
+}
+
+fn rule_views(game: &Game) -> Vec<RuleView> {
+    game.rules
+        .iter()
+        .map(|r| RuleView {
+            id: r.id.get_ref().to_string(),
+            name: r.name.clone(),
+            text: r.text.clone(),
+            segment: r.segment.as_ref().map(|s| s.get_ref().to_string()),
+        })
+        .collect()
 }
 
 /// Derives edges: one per (giving port, needing port) pair that shares at least one thing.

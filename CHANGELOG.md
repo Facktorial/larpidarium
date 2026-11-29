@@ -18,6 +18,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- `rules.toml`: game rules and mechanics for organizers (`[[rule]]` with a name, text and an
+  optional segment), shown in a new **Pravidla** tab.
 - **Přechody** tab in an Evžentura or adventure: for each floor (station) the way in, the action
   that leads to the next one or to an ending, the steps to it, and ⚠ where no action leads on.
 - `larpidarium new` creates a game, asking one by one for its name, folder, language, kind,

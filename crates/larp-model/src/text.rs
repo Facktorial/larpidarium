@@ -98,6 +98,9 @@ pub fn each_text(game: &Game, mut f: impl FnMut(Place<'_>, &str)) {
     for segment in &game.segments {
         f(place("segments.toml", "text"), &segment.text);
     }
+    for rule in &game.rules {
+        f(place("rules.toml", "text"), &rule.text);
+    }
     for cycle in &game.cycles {
         f(place("cycles.toml", "text"), &cycle.text);
     }
@@ -164,6 +167,7 @@ fn each_text_mut(game: &mut Game, mut f: impl FnMut(&mut String)) {
         }
     }
     game.segments.iter_mut().for_each(|s| f(&mut s.text));
+    game.rules.iter_mut().for_each(|r| f(&mut r.text));
     game.cycles.iter_mut().for_each(|c| f(&mut c.text));
     game.blocks.iter_mut().for_each(|b| f(&mut b.text));
     for faction in &mut game.factions {

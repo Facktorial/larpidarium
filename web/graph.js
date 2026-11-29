@@ -70,7 +70,7 @@
       editThing: 'Upravit předmět nebo informaci', editSegment: 'Upravit segment',
       briefHelp: 'hráči uvidí v listu postavy', textHelp: 'jen pro organizátory',
       tabGraph: 'Graf', tabPlaces: 'Místa', tabPeople: 'Postavy', tabPlayers: 'Hráči', tabThings: 'Předměty a info',
-      tabSegments: 'Segmenty', tabProblems: 'Problémy', filter: 'Filtrovat…', what: 'Co se tu děje', who: 'Kdo tu je',
+      tabSegments: 'Segmenty', tabRules: 'Pravidla', ruleWhole: 'Celá hra', tabProblems: 'Problémy', filter: 'Filtrovat…', what: 'Co se tu děje', who: 'Kdo tu je',
       startsHere: 'Na začátku tu je', role: 'Role', playedBy: 'Hraje', life: 'Život', acts: 'Kde jedná',
       actions: 'Akce', holds: 'Má u sebe', wholeGame: 'celou hru', outside: 'mimo cyklus', givenBy: 'Kdo dává',
       neededBy: 'Kdo potřebuje', usedBy: 'Kdo spotřebuje', startsAt: 'Na začátku u', group: 'Skupina',
@@ -130,7 +130,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       editThing: 'Edit item or info', editSegment: 'Edit segment',
       briefHelp: 'players see this on their character sheet', textHelp: 'organizers only',
       tabGraph: 'Graph', tabPlaces: 'Places', tabPeople: 'Characters', tabPlayers: 'Players', tabThings: 'Items & info',
-      tabSegments: 'Segments', tabProblems: 'Problems', filter: 'Filter…', what: 'What happens here', who: 'Who is here',
+      tabSegments: 'Segments', tabRules: 'Rules', ruleWhole: 'Whole game', tabProblems: 'Problems', filter: 'Filter…', what: 'What happens here', who: 'Who is here',
       startsHere: 'Here at the start', role: 'Role', playedBy: 'Played by', life: 'Life', acts: 'Acts in',
       actions: 'Actions', holds: 'Carries', wholeGame: 'whole game', outside: 'outside the cycle', givenBy: 'Given by',
       neededBy: 'Needed by', usedBy: 'Used up by', startsAt: 'At start with', group: 'Group',
@@ -2518,6 +2518,27 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     return wrap;
   }
 
+  /** Rules from rules.toml: the whole game first, then by segment in game order. */
+  function rulesView() {
+    const wrap = el('div', 'exits');
+    const groups = [null, ...G.segments.map((s) => s.id)];
+    for (const seg of groups) {
+      const list = G.rules.filter((r) => (r.segment ?? null) === seg);
+      if (!list.length) continue;
+      const h = el('h3');
+      if (seg) h.append(dot(segments.get(seg).color || '#888888'), ` ${segName(seg)}`);
+      else h.textContent = t.ruleWhole;
+      wrap.append(h);
+      for (const r of list) {
+        const card = el('section', 'exit-card');
+        card.append(el('h4', null, r.name));
+        if (r.text) card.append(el('p', 'rule-text', r.text));
+        wrap.append(card);
+      }
+    }
+    return wrap;
+  }
+
   function problemsTable() {
     return dataTable(findingsSorted, [
       { label: t.topic, cell: (f) => t.topics[f.topic] ?? f.topic, sort: topicRank },
@@ -2886,6 +2907,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     ['things', t.tabThings, thingsTable], ...(G.blocks?.length ? [['blocks', t.tabBlocks, blocksTable]] : []),
     ['segments', t.tabSegments, segmentsTable],
     ...(t.tabExits && G.segments.length > 1 ? [['exits', t.tabExits, exitsView]] : []),
+    ...((G.rules ?? []).length ? [['rules', t.tabRules, rulesView]] : []),
     ['problems', `${t.tabProblems} (${G.findings.length})`, problemsTable],
   ];
   function showTab(name) {

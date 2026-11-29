@@ -485,6 +485,22 @@ fn content_schemas() -> Vec<Schema> {
             ),
         },
         Schema {
+            name: "rules",
+            globs: &["rules.toml"],
+            json: file(
+                "rules.toml",
+                &[],
+                &json!({
+                    "rule": list_of(&object(&["id", "name"], &json!({
+                        "id": id("the rule"),
+                        "name": text("Display name."),
+                        "text": text("The rule or mechanic, for organizers."),
+                        "segment": reference("the segment it applies to (the whole game when missing)"),
+                    })), "[[rule]]: game rules and mechanics for organizers (not part of the action logic)."),
+                }),
+            ),
+        },
+        Schema {
             name: "blocks",
             globs: &["blocks.toml"],
             json: file(

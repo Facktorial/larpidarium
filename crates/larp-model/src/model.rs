@@ -52,6 +52,8 @@ pub struct Game {
     pub factions: Vec<Faction>,
     /// Numbers that actions change and check, from `counters.toml`.
     pub counters: Vec<Counter>,
+    /// Game rules and mechanics for organizers, from `rules.toml`.
+    pub rules: Vec<Rule>,
     /// Node positions and line bends saved from the browser (`layout.toml`).
     pub layout: Layout,
     /// Issues of the in-game newspaper from `newspaper/<id>.toml`, keyed by file name.
@@ -847,6 +849,22 @@ pub struct Category {
     pub id: Spanned<Id>,
     /// Underline color of items in this category, `#rrggbb`.
     pub color: Option<Spanned<String>>,
+}
+
+/// One `[[rule]]` from `rules.toml`: a game rule or mechanic (a countdown, how teams may trade),
+/// for organizers. Rules are text: they are not part of the action logic.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rule {
+    /// Unique id.
+    pub id: Spanned<Id>,
+    /// Display name.
+    pub name: String,
+    /// The rule itself.
+    #[serde(default)]
+    pub text: String,
+    /// Segment it applies to; the whole game when missing.
+    pub segment: Option<Ref>,
 }
 
 /// One `[[item]]` or `[[info]]`: something actions need and give.
