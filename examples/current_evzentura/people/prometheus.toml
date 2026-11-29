@@ -1,0 +1,12 @@
+[person]
+name = "Prométheus"
+role = "npc"
+played_by = "org-evzen"
+segment = "patro-2"
+color = "#c0392b"
+
+[person.sheet]
+poznamky = """
+slouží jako neomezený zdroj „jater“
+něco s ohněm - dá nám oheň, nebo je tu za trest, že ho dal lidem dřív?
+"""

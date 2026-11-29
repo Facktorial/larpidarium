@@ -1,0 +1,187 @@
+[[info]]
+id = "jednatele-disney"
+name = "Hráči jsou obchodní jednatelé společnosti Disney"
+text = "Jejich úkol je naverbovat herce a režiséra a nabízet postavám DisneyPlus."
+
+[[info]]
+id = "patro-2-odemceno"
+name = "Patro 2 odemčeno"
+text = "Átrej uzná, že umíme shánět vypravěče příběhů, vydá Auryn a odemkne patro 2."
+
+[[info]]
+id = "kun-pohlcen"
+name = "Nicota pohltila koně"
+text = "Když se odemkne druhé patro. Atreyu udělá hodně dramatickou scénu, kterou musí zaznamenat všechny týmy. Kůň byl úplně zbytečný."
+
+[[info]]
+id = "zima-se-blizi"
+name = "Zima se blíží: v čele Zimy/Nicoty přijde Noční Král"
+text = "Ned Stark zaměňuje zimu z GoT s Nicotou z Nekonečného příběhu."
+
+[[info]]
+id = "nolan-chysta-film"
+name = "Nolan chystá film (o Odysseovi, o Antinoovi)"
+text = "Nolan přišel do pekla, aby natočil film."
+
+[[info]]
+id = "cesta-do-nebe"
+name = "Cesta do Nebe"
+text = "Otevře se, když hráči obětují beránka v Krbu Strážcům."
+
+[[info]]
+id = "mefikarel-vladl"
+name = "V pekle dřív vládl MefiKarel"
+text = "Rorschach to prozradí (kdyby si to hráči nepamatovali)."
+
+[[info]]
+id = "mefikarel-odesel"
+name = "MefiKarel z pekla odešel a potlouká se na zemi"
+text = "Prozradí Rorschach. Odysseus se to podle dokumentu může dovědět nejdřív ve 4. patře; hráči by mu to měli říct sami o sobě."
+
+[[info]]
+id = "rorschach-vi-o-nicote"
+name = "Rorschach ví o Nicotě"
+text = "Dojde mu, že Nicota je důsledkem MefiKarlovy nepřítomnosti. Rozhodne se přivést Karla."
+
+[[info]]
+id = "neco-zasadniho"
+name = "Něco zásadního od Rorschacha"
+text = "Dokument: „pak vydá něco, co je zásadní pro postup dál“. Co to je, dokument neříká."
+
+[[info]]
+id = "gabriel-vi-o-pekle"
+name = "Gabriel tuší, že se v pekle něco děje"
+text = "V dalším patře přichází Gabriel. Gabriel chce, aby byla svedena poslední bitva."
+
+[[info]]
+id = "poslani-z-nebe"
+name = "V nebi nás pošlou pryč, patro 3 se uzamyká"
+
+[[info]]
+id = "odpoved"
+name = "Odpověď (věštba z písmenkové polévky)"
+text = "Nudliel nabízí odpověď, nikoli řešení: to, co hledá Atrej. Věštba obsahuje forshadowing na Lucifemme a možná naznačuje, že boj s Nicotou prohrajeme."
+
+[[info]]
+id = "achilles-vycita"
+name = "Achilles vyčítá Odysseovi Trojskou válku"
+
+[[info]]
+id = "achilles-zaluje"
+name = "Achilles žaluje, že byl zavražděn Paridem"
+
+[[info]]
+id = "paris-potrestan"
+name = "Paris byl v minulé adventuře potrestán Romeem"
+text = "Vzkaz Sherlocka Holmese Achillovi."
+
+[[info]]
+id = "pozehnani-romeovi"
+name = "Achillovo požehnání Romeovi"
+text = "Romeo čte knihu. Forshadowing na komunikaci mezi oběma světy."
+
+[[info]]
+id = "sherlockuv-pripad"
+name = "Sherlockův případ: Newton ukradl Diferenciální počet"
+text = "Najal si ho Jára Cimrman, kterého pohltila Nicota ještě před začátkem hry."
+
+[[info]]
+id = "newton-zatcen"
+name = "Newton je zatčený"
+text = "Když je zatčený Sherlockem Holmesem, nemůže dělat nic."
+
+[[info]]
+id = "archa-potopena"
+name = "Archa se potopila do Nicoty"
+text = "S ní i všichni na palubě."
+
+[[info]]
+id = "archa-odplula"
+name = "Archa odplula"
+text = "Naloděné postavy (Utanapištim + 3 další) přežijí, ale s hráči dál neinteragují."
+
+[[info]]
+id = "nocni-kral"
+name = "Karel Gott je Noční Král"
+text = "Další hrozba paralelně s Nicotou; nějak negativně ovlivní chod hry, ale ne přímo přes Nicotu."
+
+[[info]]
+id = "gott-zpet"
+name = "Noční Král odstraněn, Karel Gott je zase Karlem Gottem"
+
+[[info]]
+id = "postava-na-5-minut"
+name = "Pohlcená postava se vrací na 5 minut"
+text = "Už pohřbili mě stokrát: postava má 5 min, než bude znovu pohlcena Nicotou."
+
+[[info]]
+id = "bond-ukradne-item"
+name = "James Bond ukradne aktivní postavě item a vydá ho hráčům"
+
+[[info]]
+id = "revoluce"
+name = "Revoluce: znárodnění poloviny itemů"
+text = "Když mají hráči u Marxe aspoň 3 red flagy; znárodní náhodně vybranou polovinu itemů."
+
+[[info]]
+id = "konec-pristroj"
+name = "Cíl: MefiKarlův přístroj"
+text = "Cílem hry je získat MefiKarlův přístroj, který Nicotu zastaví. Je v Pandořině skříňce, kterou nakonec sebral Karel; jak ho hráči získají, dokument neříká."
+
+[[info]]
+id = "konec-capek"
+name = "Konec: Karel Čapek"
+ending = true
+text = "Podobný konec jako u Války s mloky: autor neví, jak zakončit příběh, ptá se na pomoc čtenáře."
+
+# Přechody, které dokument nepopisuje. Jsou tu, aby patra šla v grafu za sebou;
+# `starting = true` jen proto, že zdroj v dokumentu není.
+
+[[info]]
+id = "patro-4-odemceno"
+name = "Patro 4 odemčeno"
+starting = true
+text = "Přechod do patra 4 dokument nepopisuje."
+
+[[info]]
+id = "patro-5-odemceno"
+name = "Patro 5 odemčeno"
+starting = true
+text = "Přechod do patra 5 dokument nepopisuje."
+
+# Koncepty z dokumentu, které nejsou vázané na konkrétní akci.
+
+[[info]]
+id = "casomira-nicoty"
+name = "Časomíra Nicoty"
+text = "Nicota postupně pohlcuje hru: mizí postavy od prvního patra k poslednímu. Když postava zmizí, zmizí všem hráčům současně; když ale tým odemkne novou postavu dalšího patra, je odemknutá jen pro daný tým. Mizení řídí primárně časomíra (třeba 30 min na patro?), dá se prodloužit některými itemy. Každá postava má individuální časomíru, pro hráče tajnou; pro jednoduchost může mít org jedny stopky pro nejnižší aktivní postavu, ostatní +30 min oproti předchozí. Mizí hráči, když hrají špatně?"
+
+[[info]]
+id = "boj-proti-nicote"
+name = "Boj proti Nicotě"
+text = "Posun časomíry všech postav o 5 min zpátky; posun časomíry postav jednoho orga o 5 min zpátky (= Gmork?); výměna časomíry dvou postav; jednu postavu zachráníš tím, že místo ní obětuješ jinou (časomíra zachráněné je součet obou). Komunikace s pohlcenými postavami: náročná, ale může být; přes Pandořinu skříňku? Komunikující postavy výlučně lžou?"
+
+[[info]]
+id = "kooperace-tymu"
+name = "Kooperace mezi týmy"
+text = "Týmy mohou komunikovat a obchodovat, nemohou si vzájemně škodit. Důvody: na konci všechno pohltí Nicota; další fáze (přechod z adventury na larp) se hraje společně; uvízlému týmu mohou ostatní pomoct."
+
+[[info]]
+id = "tlumocnici"
+name = "Fáze 2: hráči jako tlumočníci"
+text = "Běžně postavy komunikují výhradně přes hráče. Když hráči neseženou dost komunikačních itemů pro všechny vzniklé postavy, budou je doprovázet jako tlumočníci a dostanou tím roli v larpu."
+
+[[info]]
+id = "strazci"
+name = "Strážci"
+text = "Božstvo, je jich 7: nejmocnější Řád, druhý Chaos, …, sedmý Smrt. Každý má agenty (např. Karel, MefiKarel). Chaos vedl rebelii, stvořil Peklo, ostatní ho uvěznili; je někde uvězněný (důležité zdůraznit). Strážci si Pekla všimli, až když ho začala pohlcovat Nicota; po larpu přijdou peklo zničit (mečohra)."
+
+[[info]]
+id = "mefikarel-videa"
+name = "MefiKarlovy vzkazy"
+text = "MefiKarel byl agent Chaosu, rebelii opustil, bez jeho vedení se peklo rozpadá: tím vznikla Nicota. Ví, jak ji zastavit, nechává vzkazy, ve hře nevystupuje. Návrh: po odemknutí každého patra org pustí videozáznam s dalšími informacemi."
+
+[[info]]
+id = "denik-lucifemme"
+name = "Deník Karel – Lucifemme (TODO)"
+text = "Zápis ze schůze: TODO způsob, jak Karel může komunikovat s Lucifemme během larpu přes deník. Během adventury bude hintěno, že Lucifemme čte deník a brzo bude interagovat; v deníku se nepíše o ději adventury, protože Karel u toho není."

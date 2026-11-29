@@ -1,0 +1,7 @@
+[action]
+segment = "patro-4"
+title = "Měděný klíč k Pandořině skříňce"
+owners = ["ea-nasir", "utanapistim"]
+needs = ["med"]
+gives = ["medeny-klic"]
+text = "Poskytne Ea Nasir, popřípadě poskytuje jen měď a klíč vyrobí Utanapištim."

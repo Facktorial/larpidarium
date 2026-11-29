@@ -1,0 +1,7 @@
+[action]
+segment = "patro-5"
+title = "Hráči odstraní Nočního krále Trojským koněm"
+owners = ["karel-gott"]
+needs = ["nocni-kral"]
+uses = ["trojsky-kun"]
+gives = ["gott-zpet"]

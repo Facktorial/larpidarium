@@ -1,0 +1,7 @@
+[action]
+segment = "patro-4"
+title = "Sherlock odhalí, koho vyšetřuje"
+owners = ["sherlock-holmes"]
+needs = ["patro-4-odemceno"]
+gives = ["sherlockuv-pripad"]
+text = "Záhadou je, o jaký případ jde; chce mluvit se svědkem, který skončil v pekle. Nakonec se ukáže, že vyšetřoval Newtona. Jak se to hráči dozví, dokument neříká."

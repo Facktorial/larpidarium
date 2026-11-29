@@ -1,0 +1,7 @@
+[action]
+segment = "patro-5"
+title = "Odysseus vydá Virus Trojský kůň (Noční král)"
+owners = ["odysseus"]
+needs = ["nocni-kral"]
+gives = ["trojsky-kun"]
+text = "Totéž může vydat, pokud se dozví o jiném přímém nebezpečí, např. o tom, že je aktivován Noční král (Karel Gott v patře 5)."

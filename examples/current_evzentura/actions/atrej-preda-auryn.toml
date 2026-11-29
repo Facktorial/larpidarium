@@ -1,0 +1,7 @@
+[action]
+segment = "patro-1"
+title = "Átrej předá Auryn a otevře patro 2"
+owners = ["atreyu"]
+needs = ["podepsany-kontrakt"]
+gives = ["auryn", "patro-2-odemceno"]
+text = "Když hráči dají dohromady Disneyho s Damonem a Pattisonem, Átrej uzná, že jsou hráči více hodni tohoto úkolu než on."

@@ -1,0 +1,6 @@
+[action]
+segment = "patro-4"
+title = "Achilles pošle požehnání Romeovi"
+owners = ["achilles"]
+needs = ["paris-potrestan"]
+gives = ["pozehnani-romeovi"]

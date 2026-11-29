@@ -1,0 +1,8 @@
+[action]
+segment = "patro-5"
+title = "Greenwashing red flagu"
+owners = []
+needs = ["patro-5-odemceno"]
+uses = ["red-flag", "greenwashing"]
+gives = ["green-flag"]
+text = "Když je na red flag aplikován greenwashing, stane se z něj green flag. U které postavy, dokument neříká."

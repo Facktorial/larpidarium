@@ -1,0 +1,17 @@
+[person]
+name = "Sherlock Holmes"
+role = "npc"
+played_by = "org-klatra"
+segment = "patro-4"
+color = "#8e44ad"
+
+[person.sheet]
+poznamky = """
+vyšetřuje tu případ
+  záhadou je, o jaký případ jde
+  zdá se, že chce mluvit se svědkem, který skončil v pekle
+  nakonec se ukáže, že vyšetřoval Newtona, který ukradl „Diferenciální počet“
+  najal si ho Jára Cimrman, kterého pohltila Nicota ještě před začátkem hry
+Achilles mu žaluje, že byl zabit Paridem. Sherlock Holmes mu vzkazuje, že Paris byl v minulé adventuře potrestán Romeem.
+dokazuje, že člověk může být detektiv a přitom nebýt noir
+"""

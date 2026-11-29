@@ -1,0 +1,8 @@
+# Evžentura, aktuální verze: hra podle autorova Google dokumentu, který je v soukromém repu
+# Facktorial/current-evzentura (zdroj/dokument.md). Jen to, co je v dokumentu; co chybí, hlásí
+# `check` jako varování a keeper to zakládá jako otázky pro autora. Když se dokument změní,
+# upraví se tato hra (evzentura-keeper hlídá, že sedí s dokumentem).
+[game]
+title = "Evžentura (aktuální)"
+language = "cs"
+kind = "evzentura"

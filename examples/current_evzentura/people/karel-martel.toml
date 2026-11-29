@@ -1,0 +1,14 @@
+[person]
+name = "Karel Martel?"
+role = "npc"
+played_by = "org-fak"
+segment = "patro-5"
+color = "#2980b9"
+
+[person.sheet]
+poznamky = """
+V tabulce rozmístění s otazníkem.
+Martel znamená „kladivo“
+zabavuje půdu, aby ji mohl rozdat vojákům
+chce zastavit Nicotu vojenskou silou
+"""

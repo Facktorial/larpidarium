@@ -1,0 +1,11 @@
+[person]
+name = "Zadkiel"
+role = "npc"
+played_by = "org-dalibor"
+segment = "patro-3"
+color = "#d35400"
+
+[person.sheet]
+poznamky = """
+V dokumentu nemá vlastní popis. Zmíněn jen u Antinoa: „možná se nakonec smíří s obrázkem zadku od Zadkiela“.
+"""

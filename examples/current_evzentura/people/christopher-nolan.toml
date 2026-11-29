@@ -1,0 +1,14 @@
+[person]
+name = "Christopher Nolan"
+role = "npc"
+played_by = "org-klatra"
+segment = "patro-2"
+color = "#8e44ad"
+
+[person.sheet]
+poznamky = """
+přišel do pekla, aby natočil film
+interakce s Odysseem (věděl, že ho tu potká?)
+záměnnost s Ježíšem, je to taky „Christ“?
+umí vytvářet příběhy, to je to, co hledá Átrej
+"""

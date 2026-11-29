@@ -1,0 +1,30 @@
+[decision]
+segment = "patro-5"
+title = "Karel Gott zazpívá (dvě kostky)"
+owners = ["karel-gott"]
+text = "Součet dvou 6-stěnných kostek rozhoduje, co zpívá a na jakou postavu se transformuje. Součty pro James Bond, Být stále mlád a Mám zlatej důl jsou v dokumentu „???“."
+
+[[decision.option]]
+label = "7: Noční Král"
+needs = ["patro-5-odemceno"]
+gives = ["nocni-kral"]
+
+[[decision.option]]
+label = "12: Už pohřbili mě stokrát"
+needs = ["patro-5-odemceno"]
+gives = ["postava-na-5-minut"]
+
+[[decision.option]]
+label = "???: James Bond"
+needs = ["patro-5-odemceno", "konkurz-james-bond"]
+gives = ["bond-ukradne-item"]
+
+[[decision.option]]
+label = "???: Být stále mlád (kámen mudrců)"
+needs = ["patro-5-odemceno", "med"]
+gives = ["zlato-z-medi"]
+
+[[decision.option]]
+label = "???: Mám zlatej důl"
+needs = ["patro-5-odemceno"]
+gives = ["hromada-zlata"]

@@ -1,0 +1,6 @@
+[action]
+segment = "patro-1"
+title = "Ned Stark vydá Stark Technology"
+owners = ["ned-stark"]
+gives = ["stark-technology"]
+text = "Když přijde řeč na Nedův odkaz, co zanechá světu po své smrti."

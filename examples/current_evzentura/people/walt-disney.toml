@@ -1,0 +1,17 @@
+[person]
+name = "Walt Disney"
+role = "npc"
+played_by = "org-klatra"
+segment = "patro-1"
+color = "#8e44ad"
+
+[person.sheet]
+poznamky = """
+je v pekle jakožto mrtvý, ale chce natočit film, potřebuje k tomu živé herce a režiséra
+při první interakci jmenuje hráče „obchodními jednateli společnosti Disney“
+  jejich úkol je naverbovat herce a režiséra
+  jejich úkol je nabízet postavám DisneyPlus
+může legálně zabít postavu, která má účet DisneyPlus
+  Hráči po něm tuhle schopnost převezmou, i když je pohlcen Nicotou. Jak ji ale aktivují?
+symbol korporátů a kapitalismu => interakce s Marxem
+"""

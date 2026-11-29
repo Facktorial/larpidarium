@@ -1,0 +1,13 @@
+[person]
+name = "Gabriel"
+role = "npc"
+played_by = "org-tadeas"
+segment = "patro-3"
+color = "#27ae60"
+
+[person.sheet]
+poznamky = """
+V dokumentu nemá vlastní popis. V tabulce je v patře 3 (nebe) a znovu s otazníkem v patře 4 („Gabriel?“).
+(zápis ze schůze) Gabriel chce, aby byla svedena poslední bitva (ačkoli je teď mír)
+(zápis ze schůze) interakce s námi anděle dovede k podezření, že se v pekle něco děje => v dalším patře přichází Gabriel
+"""

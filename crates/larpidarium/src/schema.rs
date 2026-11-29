@@ -664,6 +664,7 @@ mod tests {
             "kolobeh",
             "evzentura",
             "Evzentura_29_11",
+            "current_evzentura",
             "guide",
         ] {
             let dir = repo().join("examples").join(game);

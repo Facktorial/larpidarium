@@ -1,0 +1,6 @@
+[action]
+segment = "patro-1"
+title = "Disney jmenuje hráče obchodními jednateli"
+owners = ["walt-disney"]
+gives = ["jednatele-disney", "kontrakt"]
+text = "Při první interakci. Úkol: naverbovat herce a režiséra a nabízet postavám DisneyPlus. Vydá kontrakt pro 2 herce."

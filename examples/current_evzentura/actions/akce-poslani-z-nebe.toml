@@ -1,0 +1,7 @@
+[action]
+segment = "patro-3"
+title = "V nebi nás pošlou pryč"
+owners = ["gabriel", "rorschach"]
+needs = ["rorschach-vi-o-nicote", "gabriel-vi-o-pekle"]
+gives = ["poslani-z-nebe"]
+text = "Přijdeme, hledáme řešení, oni nás pošlou pryč, patro se uzamyká. Jak se odemkne patro 4, dokument neříká."

@@ -1,0 +1,14 @@
+[person]
+name = "Isaac Newton"
+role = "npc"
+played_by = "org-ondra"
+segment = "patro-4"
+color = "#16a085"
+
+[person.sheet]
+poznamky = """
+má Diferenciální počet - tají ho nebo ho nabízí zadarmo?
+má Teorii gravitace - ta nějak vystihuje analogii mezi Nicotou a černými děrami
+když dostane „Stark Technology“ + „Utanapištim technology“, vyrobí z ní skafandr proti Nicotě
+když je zatčený Sherlockem Holmesem, nemůže dělat nic
+"""

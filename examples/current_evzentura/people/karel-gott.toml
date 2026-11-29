@@ -1,0 +1,17 @@
+[person]
+name = "Karel Gott"
+role = "npc"
+played_by = "org-evzen"
+segment = "patro-5"
+color = "#c0392b"
+
+[person.sheet]
+poznamky = """
+Kdykoli k němu přijdou hráči, vystupuje jako Karel Gott. Když ho poprosí, aby něco zazpíval, hodí dvěma 6-stěnými kostkami. Součet kostek rozhoduje, co Karel Gott zpívá a na jakou postavu se transformuje.
+  Noční Král (součet = 7): Z Karla Gotta je Noční Král a představuje další hrozbu paralelně s Nicotou. Nějak to negativně ovlivní chod hry, ale vliv nesmí přímo souviset s Nicotou. Karel Gott zůstává Nočním Králem, dokud ho hráči neodstraní pomocí Trojského Koně, pak se stává zase Karlem Gottem.
+  Už pohřbili mě stokrát (součet = 12): Karel Gott vrací do hry jednu postavu, která byla pohlcena Nicotou. Postava má 5 min, než bude znovu pohlcena Nicotou.
+  James Bond (součet = ???): Pokud hráči mají „Úspěšný konkurz na Jamese Bonda“, Karel Gott se stává Jamesem Bondem a může některé aktivní postavě ukrást item, který postava za nějakých okolností vydává, a vydat ho hráčům
+  Být stále mlád (součet = ???): Karel Gott má kámen mudrců a je stále mlád. Pomocí kamene mudrců se dá jakýkoli materiál proměnit ve zlato (určeno pro měď Ea Nasira)
+  Mám zlatej důl (součet = ???): Karel Gott dá hráčům „hromadu zlata“ (určeno jako platidlo, potenciálně se dá použít i jako materiál na loď)
+když něco dostane, tak to „rozhodně nečekal“
+"""

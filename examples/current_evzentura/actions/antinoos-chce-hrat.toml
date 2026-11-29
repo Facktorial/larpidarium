@@ -1,0 +1,6 @@
+[action]
+segment = "patro-3"
+title = "Antinoos chce hrát v Nolanově filmu"
+owners = ["antinoos"]
+needs = ["cesta-do-nebe", "nolan-chysta-film"]
+text = "Když se dozví, že Nolan o něm točí film. Co z toho plyne, dokument neříká."

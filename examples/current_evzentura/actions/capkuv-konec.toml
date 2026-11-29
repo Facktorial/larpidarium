@@ -1,0 +1,7 @@
+[action]
+segment = "patro-5"
+title = "Karel Čapek neví, jak příběh zakončit"
+owners = ["karel-capek"]
+needs = ["patro-5-odemceno"]
+gives = ["konec-capek"]
+text = "Podobný konec jako u Války s mloky; ptá se na pomoc čtenáře."

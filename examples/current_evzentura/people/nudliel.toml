@@ -1,0 +1,15 @@
+[person]
+name = "Nudliel"
+role = "npc"
+played_by = "org-ondra"
+segment = "patro-3"
+color = "#16a085"
+
+[person.sheet]
+poznamky = """
+věští z písmenkové polévky
+nabízí „odpověď“, nikoli „řešení“ - to, co Atrej hledá
+jeho věštba bude obsahovat forshadowing na Lucifemme
+jeho věštba bude naznačovat, že boj s Nicotou prohrajeme?
+bude věštit jedině tehdy, když dostane „Diův zákon“?
+"""

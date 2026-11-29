@@ -1,0 +1,6 @@
+[action]
+segment = "patro-1"
+title = "Atreyu dostane odpověď"
+owners = ["atreyu"]
+needs = ["odpoved"]
+text = "Hledá odpověď, ne řešení; zná ji až vědma v patře 3. Hráči musí hrát hodně rychle, než Atreyu zmizí v Nicotě. Co tím hráči získají, dokument neříká."

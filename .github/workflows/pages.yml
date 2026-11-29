@@ -1,5 +1,5 @@
 # Publishes the examples on GitHub Pages: lost-abbey at /larpidarium/, the Evžentura of
-# 29 November at /larpidarium/evzentura/29_11/, the interactive guide (a game,
+# 29 November at /larpidarium/evzentura/29_11/, the current one at /larpidarium/evzentura/current/, the interactive guide (a game,
 # examples/guide) at /larpidarium/guide/ and the text guide at /larpidarium/about/.
 name: pages
 
@@ -27,6 +27,7 @@ jobs:
         run: |
           cargo run --release --locked -- build examples/lost-abbey --out site
           cargo run --release --locked -- build examples/Evzentura_29_11 --out site/evzentura/29_11
+          cargo run --release --locked -- build examples/current_evzentura --out site/evzentura/current
           cargo run --release --locked -- build examples/guide --out site/guide
           # /about/ is a short URL for the text guide the site already has (with its menu).
           mkdir -p site/about

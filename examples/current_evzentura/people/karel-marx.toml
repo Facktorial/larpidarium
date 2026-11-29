@@ -1,0 +1,16 @@
+[person]
+name = "Karel Marx"
+role = "npc"
+played_by = "org-dalibor"
+segment = "patro-5"
+color = "#d35400"
+
+[person.sheet]
+poznamky = """
+je tu pohřben, chodíme navštívit jeho hrob, za návštěvu jeho hrobu se platí
+  neobrací se kvůli tomu v hrobě? negeneruje tím energii?
+    „revolutions per minute“
+při každé návštěvě se zeptá, jestli máme „red flagy“
+  když máme méně než 3 „red flagy“, dá nám další
+  když máme aspoň 3 „red flagy“, zažehne revoluci a znárodní nám náhodně vybranou polovinu itemů
+"""

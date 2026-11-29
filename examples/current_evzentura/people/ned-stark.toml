@@ -1,0 +1,14 @@
+[person]
+name = "Ned Stark"
+role = "npc"
+played_by = "org-tadeas"
+segment = "patro-1"
+color = "#27ae60"
+
+[person.sheet]
+poznamky = """
+hledí k obzoru, mluví o tom, že se blíží zima
+zaměňuje zimu v GoT s Nicotou z Nekonečného Příběhu
+v čele Zimy/Nicoty prý přijde Noční Král a přinese zkázu všemu
+když přijde řeč na Nedův odkaz, co zanechá světu po své smrti, Ned Stark vydá „Stark Technology“, ať si ho hráči nechají a dají ho tomu, kdo ho využije
+"""

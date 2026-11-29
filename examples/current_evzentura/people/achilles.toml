@@ -1,0 +1,15 @@
+[person]
+name = "Achilles"
+role = "npc"
+played_by = "org-dalibor"
+segment = "patro-4"
+color = "#d35400"
+
+[person.sheet]
+poznamky = """
+Vyčítá Odysseovi Trojskou válku, že on umřel, zatímco Odysseus žije. Pokud dostane item „Odysseova omluva“, vydá XXX.
+Lituje, že za života chtěl být slavným válečníkem. Teď by radši žil skromný a dlouhý život a ani v pekle mu to není umožněno kvůli Nicotě.
+Je oblečen v ženských šatech, protože si myslí, že se tím ukryje před Nicotou
+Závodí se želvou a pořád nemůže vyhrát. Když dostane „Diferenciální počet“, želvu předběhne a vydá YYY.
+Žaluje Sherlocku Holmesovi, že byl zavražděn Paridem. Když dostane odpověď, že Paris byl v minulé adventuře zabit Romeem, je spokojen a posílá nějaké požehnání Romeovi (který čte knihu). Je to forshadowing na komunikaci mezi oběma světy.
+"""

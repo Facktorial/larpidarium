@@ -1,0 +1,7 @@
+[action]
+segment = "patro-1"
+title = "Nicota pohltí koně"
+owners = ["atreyu"]
+needs = ["patro-2-odemceno"]
+gives = ["kun-pohlcen"]
+text = "Když se odemkne druhé patro. Hodně dramatická scéna, kterou musí zaznamenat všechny týmy."

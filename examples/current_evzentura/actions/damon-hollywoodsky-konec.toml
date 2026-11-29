@@ -1,0 +1,7 @@
+[action]
+segment = "patro-5"
+title = "Matt Damon se dostane domů: Šťastný Hollywoodský konec"
+owners = ["matt-damon"]
+needs = ["patro-5-odemceno"]
+gives = ["hollywoodsky-konec"]
+text = "Když hráči zajistí, aby nebyl pohlcen Nicotou, než odemknou 5. patro."

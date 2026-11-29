@@ -11,6 +11,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Example `current_evzentura`: the current Evžentura from the author's Google document, at
+  `/larpidarium/evzentura/current/`. The document, lore and questions live in a private repo with a
+  fetch script and a keeper agent.
 - Interactive guide written as a game (`examples/guide`, on GitHub Pages at `/larpidarium/guide/`):
   chapters are stations, parts of the app are rooms, each step's rule is in its detail.
 - Text guide (`guide.html`, **Návod** in the menu of every page; on GitHub Pages at

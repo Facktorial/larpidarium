@@ -1,0 +1,14 @@
+[person]
+name = "Matt Damon"
+role = "npc"
+played_by = "org-ondra"
+segment = "patro-1"
+color = "#16a085"
+
+[person.sheet]
+poznamky = """
+přišel do pekla, aby se seznámil s Odysseem
+primárně se chce dostat domů (= do 5. patra)
+  když hráči zajistí, aby nebyl pohlcen Nicotou, než odemknou 5. patro, dostanou „Šťastný Hollywoodský konec“, s pomocí kterého mohou vrátit do hry jednu postavu, kterou předtím pohltila Nicota, dle vlastního výběru
+přijme každou roli, co mu hráči nabídnou, protože je to pro něj poslední příležitost zahrát si velkou roli
+"""

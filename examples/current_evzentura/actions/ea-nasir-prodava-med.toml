@@ -1,0 +1,7 @@
+[action]
+segment = "patro-4"
+title = "Ea Nasir prodává měď"
+owners = ["ea-nasir"]
+needs = ["patro-4-odemceno"]
+gives = ["med"]
+text = "Extrémně pohrdlivě, vždycky nevýhodně pro hráče. Za co, dokument neříká."

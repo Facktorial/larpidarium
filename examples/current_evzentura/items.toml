@@ -1,0 +1,247 @@
+# Itemy jen z dokumentu. `starting = true` s poznámkou „zdroj v dokumentu není“ znamená, že item
+# je potřeba, ale dokument neříká, odkud ho hráči vezmou.
+
+[[category]]
+id = "maso"
+color = "#b03a2e"
+
+[[category]]
+id = "artefakt"
+color = "#b7950b"
+
+[[category]]
+id = "vlajka"
+color = "#e74c3c"
+
+[[category]]
+id = "proti-nicote"
+color = "#5d6d7e"
+
+[[category]]
+id = "film"
+color = "#af7ac5"
+
+# Patro 1
+
+[[item]]
+id = "kontrakt"
+name = "Kontrakt pro 2 herce"
+category = "film"
+text = "Vydá Disney; podepíšou ho Damon a Pattison."
+
+[[item]]
+id = "podepsany-kontrakt"
+name = "Podepsaný kontrakt"
+category = "film"
+text = "Damon a Pattison podepíšou kontrakt; s ním hráči jdou za Átrejem."
+
+[[item]]
+id = "auryn"
+name = "Auryn"
+category = "artefakt"
+text = "Átrej ho předá, když uzná, že jsou hráči více hodni úkolu než on, a otevře další patro. K čemu Auryn dál slouží, dokument neříká."
+
+[[item]]
+id = "disneyplus"
+name = "Účet DisneyPlus"
+category = "film"
+text = "Hráči mají jako obchodní jednatelé nabízet postavám DisneyPlus. Disney může legálně zabít postavu, která má účet DisneyPlus; hráči po něm tuhle schopnost převezmou, i když je pohlcen Nicotou. Jak ji aktivují, dokument neříká."
+
+[[item]]
+id = "stark-technology"
+name = "Stark Technology"
+category = "proti-nicote"
+text = "Ned Stark ji vydá, ať si ji hráči nechají a dají ji tomu, kdo ji využije. Newton z ní (s Utanapištim technology) vyrobí skafandr."
+
+[[item]]
+id = "hollywoodsky-konec"
+name = "Šťastný Hollywoodský konec"
+category = "proti-nicote"
+text = "Když hráči zajistí, aby Matt Damon nebyl pohlcen Nicotou, než odemknou 5. patro. Vrátí do hry jednu postavu, kterou předtím pohltila Nicota, dle vlastního výběru."
+
+# Patro 2
+
+[[item]]
+id = "jatra"
+name = "Játra"
+category = "maso"
+owners = ["prometheus"]
+text = "Prométheus slouží jako neomezený zdroj jater."
+
+[[item]]
+id = "tygr-a-beranek"
+name = "Tygr a Beránek"
+text = "Blake je umí stvořit jen oba současně; tygr pokaždé sežere beránka."
+
+[[item]]
+id = "beranek"
+name = "Beránek"
+text = "Když tygr dostane játra (nebo jiné maso), sní je a beránka nechá být. Hráči si ho mohou nechat."
+
+[[item]]
+id = "pandorina-skrinka"
+name = "Pandořina skříňka"
+category = "artefakt"
+owners = ["pandorra"]
+starting = true
+text = "Je v ní MefiKarlův přístroj. Pandorra říká, že je zamčená a že ji nesmíme otevírat. V dalším patře ji už nemá, někdo jí ji ukradl; později se ještě někde mihne, nakonec se ukáže, že ji sebral Karel. Alternativa: pohlcené postavy jsou teleportovány do skříňky a skříňka umožňuje kontakt s nimi."
+
+[[item]]
+id = "trojsky-kun"
+name = "Virus Trojský kůň"
+category = "artefakt"
+text = "Odysseův plán, jak porazit anděly. Odstraní Nočního krále (Karel Gott se stane zase Karlem Gottem)."
+
+[[item]]
+id = "inspirace-od-odyssea"
+name = "Inspirace od Odyssea"
+category = "film"
+text = "K čemu je, dokument neříká."
+
+[[item]]
+id = "odysseova-omluva"
+name = "Odysseova omluva"
+text = "Když ji dostane Achilles, vydá XXX."
+
+# Patro 3
+
+[[item]]
+id = "plechovka-argus"
+name = "Plechovka Argus"
+owners = ["antinoos"]
+starting = true
+text = "Lísá se k hráčům, protože z nich cítí Odyssea."
+
+[[item]]
+id = "diuv-zakon"
+name = "Diův zákon"
+starting = true
+text = "Antinoos ho využil, aby ho nebešťané museli hostit. Nudliel bude možná věštit jedině tehdy, když ho dostane. Zdroj v dokumentu není."
+
+[[item]]
+id = "obrazek-zadku"
+name = "Obrázek zadku od Zadkiela"
+owners = ["zadkiel"]
+starting = true
+text = "Antinoos se s ním možná nakonec smíří."
+
+# Patro 4
+
+[[item]]
+id = "med"
+name = "Měď (hodně nekvalitní)"
+owners = ["ea-nasir"]
+text = "Ea Nasir je jediný dodavatel materiálů. Loď s jeho mědí se potopí do Nicoty."
+
+[[item]]
+id = "medeny-klic"
+name = "Měděný klíč k Pandořině skříňce"
+category = "artefakt"
+text = "Poskytne Ea Nasir (jeho měď je stejně zkažená jako všechno ve skříňce), popřípadě poskytuje jen měď a klíč vyrobí Utanapištim."
+
+[[item]]
+id = "utanapistim-technology"
+name = "Utanapištim technology"
+category = "proti-nicote"
+text = "Utanapištim umí poskytnout svoji technologii, aby z ní někdo později udělal skafandr."
+
+[[item]]
+id = "skafandr"
+name = "Skafandr proti Nicotě"
+category = "proti-nicote"
+text = "Nasadí se postavě, kterou chtějí uchránit před Nicotou? (Jak s ní pak komunikovat?) Nebo ho použijí hráči, když chtějí vstoupit do prostoru, který už pohltila Nicota (např. sauna, kde bude něco speciálního)?"
+
+[[item]]
+id = "diferencialni-pocet"
+name = "Diferenciální počet"
+owners = ["isaac-newton"]
+starting = true
+text = "Newton ho ukradl. Tají ho, nebo ho nabízí zadarmo? Když ho dostane Achilles, předběhne želvu."
+
+[[item]]
+id = "teorie-gravitace"
+name = "Teorie gravitace"
+owners = ["isaac-newton"]
+starting = true
+text = "Nějak vystihuje analogii mezi Nicotou a černými děrami. K čemu je ve hře, dokument neříká."
+
+[[item]]
+id = "xxx"
+name = "XXX (od Achilla za omluvu)"
+text = "V dokumentu jen „vydá XXX“."
+
+[[item]]
+id = "yyy"
+name = "YYY (od Achilla za předběhnutí želvy)"
+text = "V dokumentu jen „vydá YYY“."
+
+# Patro 5
+
+[[item]]
+id = "red-flag"
+name = "Red flag"
+category = "vlajka"
+text = "Postava A chce postavu B, ale B nechce A. Když hráči dají A red flag jménem B, A přestane chtít B. Když je na red flag aplikován greenwashing, stane se z něj green flag."
+
+[[item]]
+id = "green-flag"
+name = "Green flag"
+category = "vlajka"
+text = "Když hráči dají postavě B green flag jménem postavy A, B začne chtít A."
+
+[[item]]
+id = "greenwashing"
+name = "Greenwashing"
+category = "vlajka"
+text = "Z red flagu udělá green flag. Zdroj v dokumentu není."
+starting = true
+
+[[item]]
+id = "konkurz-james-bond"
+name = "Úspěšný konkurz na Jamese Bonda"
+category = "film"
+starting = true
+text = "Potřeba, aby se Karel Gott stal Jamesem Bondem. Zdroj v dokumentu není."
+
+[[item]]
+id = "zlato-z-medi"
+name = "Zlato (kámen mudrců, určeno pro měď Ea Nasira)"
+text = "Kámen mudrců Karla Gotta promění jakýkoli materiál ve zlato. U Utanapištima: když měď předtím zušlechtí (pomocí kamene mudrců?), naloděné postavy odjedou a přežijí."
+
+[[item]]
+id = "hromada-zlata"
+name = "Hromada zlata"
+text = "Určeno jako platidlo, potenciálně se dá použít i jako materiál na loď."
+
+# Mechaniky bez konkrétního zdroje
+
+[[item]]
+id = "komunikacni-item"
+name = "Komunikační item"
+text = "Odemkne u postavy schopnost komunikovat s další postavou bezprostředně. Ve fázi 1 bonus, ve fázi 2 zásadní pro vznik larpu. Zdroj v dokumentu není."
+
+[[item]]
+id = "vadna-komunikace"
+name = "Vadná komunikace"
+text = "Umožní postavě komunikovat s jinými postavami, ale třeba jako Pokémon. Zdroj v dokumentu není."
+
+[[item]]
+id = "item-za-pomoc"
+name = "Item za pomoc jinému týmu"
+text = "Některá postava může za kooperaci dávat bonusové itemy, jinak si týmy pomáhat nebudou. Která postava a co item dělá, dokument neříká."
+
+[[item]]
+id = "item-za-ztratu-hrace"
+name = "Bonusový item za „ztrátu hráče“"
+text = "Mohou hráči přecházet mezi týmy? Mohl by být bonusový item za ztrátu hráče, zatímco hráč jen přešel k jinému týmu. Otázka v dokumentu."
+
+[[item]]
+id = "time-travel"
+name = "Time travel"
+category = "proti-nicote"
+text = "Přesun v čase těsně před chvíli, kdy některou postavu pohltila Nicota; postava se vrátí do hry. Při každém použití jen jedna postava. Zdroj v dokumentu není."
+
+[[item]]
+id = "hypnoza"
+name = "Hypnóza"
+text = "Zhypnotizovaná postava řekne, co jinak říct nechce, a vydá i to, co nechce vydat, ale ne nic, co sama nemá. Zdroj v dokumentu není."
