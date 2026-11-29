@@ -154,6 +154,8 @@ pub struct Finding {
     pub file: String,
     /// Affected node, when the problem is in an action file.
     pub node: Option<String>,
+    /// Kind of problem: `cycle`, `missing`, `causality`, `unused` or `other`.
+    pub topic: &'static str,
 }
 
 /// A reachable ending.
@@ -715,6 +717,7 @@ fn finding(d: &Diagnostic) -> Finding {
             .strip_prefix("actions/")
             .and_then(|f| f.strip_suffix(".toml"))
             .map(str::to_owned),
+        topic: d.topic.name(),
     }
 }
 

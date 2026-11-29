@@ -4,7 +4,7 @@ use std::fs;
 use std::path::Path;
 
 use larp_model::model::Node;
-use larp_model::{Checked, Diagnostic, Game, Playthroughs, Severity, SourceFile};
+use larp_model::{Checked, Diagnostic, Game, Playthroughs, Severity, SourceFile, Topic};
 use miette::{
     IntoDiagnostic, LabeledSpan, MietteDiagnostic, NamedSource, Report, Result, WrapErr, miette,
 };
@@ -64,7 +64,15 @@ pub(crate) struct Loaded {
 pub(crate) fn load_game(dir: &Path) -> Result<Loaded> {
     let files = read_game_dir(dir)?;
     let checked = load_with_images(dir, &files);
-    for diagnostic in &checked.diagnostics {
+    // Grouped by kind (cycles, missing steps, wrong order, unused items, the rest).
+    let mut sorted: Vec<&Diagnostic> = checked.diagnostics.iter().collect();
+    sorted.sort_by_key(|d| (d.topic, std::cmp::Reverse(d.severity)));
+    let mut topic = None;
+    for diagnostic in sorted {
+        if topic != Some(diagnostic.topic) {
+            topic = Some(diagnostic.topic);
+            eprintln!("── {} ──", topic_title(diagnostic.topic));
+        }
         eprintln!("{:?}", to_report(diagnostic, &files));
     }
     let errors = checked.count(Severity::Error);
@@ -149,6 +157,16 @@ pub(crate) fn read_game_dir(dir: &Path) -> Result<Vec<SourceFile>> {
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
     Ok(files)
+}
+
+fn topic_title(topic: Topic) -> &'static str {
+    match topic {
+        Topic::Cycle => "Cycles: actions that wait for each other",
+        Topic::Missing => "Missing steps",
+        Topic::Causality => "Wrong order and logic",
+        Topic::Unused => "Unused items",
+        Topic::Other => "Other",
+    }
 }
 
 fn to_report(d: &Diagnostic, files: &[SourceFile]) -> Report {

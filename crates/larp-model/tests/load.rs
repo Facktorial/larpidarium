@@ -138,24 +138,25 @@ fn needed_but_never_given_is_an_error() {
 }
 
 #[test]
-fn given_but_never_needed_is_a_warning_unless_ending() {
-    let action = "[action]\ntitle = \"x\"\ngives = [\"secret\"]\n";
-    let info = "[[info]]\nid = \"secret\"\nname = \"Secret\"\n";
+fn item_given_but_never_needed_is_a_warning_unless_ending() {
+    let action = "[action]\ntitle = \"x\"\ngives = [\"coin\"]\n";
+    let item = "[[item]]\nid = \"coin\"\nname = \"Coin\"\n";
     let checked = run(&[
         ("game.toml", GAME),
-        ("info.toml", info),
+        ("items.toml", item),
         ("actions/x.toml", action),
     ]);
     assert!(checked.game.is_some(), "warnings must not block the game");
     assert_eq!(
         messages(&checked, Severity::Warning),
-        ["`secret` is never needed by any action"]
+        ["`coin` is never needed by any action"]
     );
+    assert_eq!(checked.diagnostics[0].topic, larp_model::Topic::Unused);
 
-    let ending = format!("{info}ending = true\n");
+    let ending = format!("{item}ending = true\n");
     let checked = run(&[
         ("game.toml", GAME),
-        ("info.toml", &ending),
+        ("items.toml", &ending),
         ("actions/x.toml", action),
     ]);
     assert!(checked.diagnostics.is_empty(), "{:?}", checked.diagnostics);
@@ -173,8 +174,406 @@ fn loop_of_actions_is_a_warning() {
         ("actions/hatch.toml", hen),
     ]);
     let warnings = messages(&checked, Severity::Warning);
-    assert_eq!(warnings.len(), 2, "{warnings:?}");
-    assert!(warnings.iter().all(|w| w.contains("can never happen")));
+    assert_eq!(
+        warnings.len(),
+        1,
+        "one warning for the whole cycle: {warnings:?}"
+    );
+    assert!(
+        warnings[0].contains("“Lay” waits for `hen` from “Hatch”"),
+        "{warnings:?}"
+    );
+    assert!(
+        warnings[0].contains("“Hatch” waits for `egg` from “Lay”"),
+        "{warnings:?}"
+    );
+    assert_eq!(checked.diagnostics[0].topic, larp_model::Topic::Cycle);
+}
+
+#[test]
+fn info_nobody_knows_is_reported() {
+    // Not given, not starting, nobody owns it: it floats outside the game.
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("info.toml", "[[info]]\nid = \"lore\"\nname = \"Lore\"\n"),
+    ]);
+    assert_eq!(
+        messages(&checked, Severity::Warning),
+        ["`lore` is not used by any action"]
+    );
+}
+
+#[test]
+fn a_cycle_names_what_is_stuck_behind_it_and_nothing_twice() {
+    let info = format!(
+        "{}\n{}\n{}",
+        infos(&["egg", "hen", "omelette"]),
+        ending("win"),
+        ending("lose")
+    );
+    let lay = "[action]\ntitle = \"Lay\"\nneeds = [\"hen\"]\ngives = [\"egg\"]\n";
+    let hatch = "[action]\ntitle = \"Hatch\"\nneeds = [\"egg\"]\ngives = [\"hen\"]\n";
+    let cook = "[action]\ntitle = \"Cook\"\nneeds = [\"egg\"]\ngives = [\"omelette\"]\n";
+    let dine = "[decision]\ntitle = \"Dinner\"\n\n[[decision.option]]\nlabel = \"Omelette\"\nneeds = [\"omelette\"]\ngives = [\"win\"]\n\n[[decision.option]]\nlabel = \"Hungry\"\ngives = [\"lose\"]\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("info.toml", &info),
+        ("actions/lay.toml", lay),
+        ("actions/hatch.toml", hatch),
+        ("actions/cook.toml", cook),
+        ("actions/dinner.toml", dine),
+    ]);
+    let cycle: Vec<&larp_model::Diagnostic> = checked
+        .diagnostics
+        .iter()
+        .filter(|d| d.topic == larp_model::Topic::Cycle)
+        .collect();
+    assert_eq!(cycle.len(), 1, "{:?}", checked.diagnostics);
+    let m = &cycle[0].message;
+    assert!(
+        m.contains("never happen either: “Cook”, option “Dinner → Omelette”"),
+        "{m}"
+    );
+    assert!(cycle[0].span.is_some(), "points at the line");
+    // Neither Cook nor the option is reported again by the simulation.
+    assert!(
+        !checked
+            .diagnostics
+            .iter()
+            .any(|d| d.message.contains("can never")),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
+fn an_action_needing_only_what_it_gives_is_a_cycle_of_one() {
+    let info = format!("{}\n{}", infos(&["proof"]), ending("win"));
+    let act = "[action]\ntitle = \"Prove\"\nneeds = [\"proof\"]\ngives = [\"proof\", \"win\"]\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("info.toml", &info),
+        ("actions/prove.toml", act),
+    ]);
+    assert!(
+        checked
+            .diagnostics
+            .iter()
+            .any(|d| d.topic == larp_model::Topic::Cycle
+                && d.message.contains("“Prove” waits for `proof` from “Prove”")),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
+fn info_nobody_needs_is_not_reported() {
+    // Info is knowledge: said by someone, given by an action or lying around, needed by no one.
+    let info = "[[info]]\nid = \"winter\"\nname = \"Winter is coming\"\nowners = [\"ann\"]\nstarting = true\n\n[[info]]\nid = \"lore\"\nname = \"Lore\"\nowners = [\"ann\"]\n\n[[info]]\nid = \"news\"\nname = \"News\"\n";
+    let action = "[action]\ntitle = \"Tell\"\ngives = [\"news\"]\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        (
+            "people/ann.toml",
+            "[person]\nname = \"Ann\"\nrole = \"npc\"\n",
+        ),
+        ("info.toml", info),
+        ("actions/tell.toml", action),
+    ]);
+    assert!(checked.diagnostics.is_empty(), "{:?}", checked.diagnostics);
+}
+
+const FLOORS: &str = "[[segment]]\nid = \"f1\"\nname = \"Floor 1\"\n\n[[segment]]\nid = \"f2\"\nname = \"Floor 2\"\n\n[[segment]]\nid = \"f3\"\nname = \"Floor 3\"\n";
+
+fn action(segment: &str, title: &str, needs: &[&str], gives: &[&str]) -> String {
+    let list = |l: &[&str]| {
+        l.iter()
+            .map(|x| format!("\"{x}\""))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    format!(
+        "[action]\nsegment = \"{segment}\"\ntitle = \"{title}\"\nneeds = [{}]\ngives = [{}]\n",
+        list(needs),
+        list(gives)
+    )
+}
+
+fn infos(ids: &[&str]) -> String {
+    ids.iter()
+        .map(|id| format!("[[info]]\nid = \"{id}\"\nname = \"{id}\"\n"))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[test]
+fn needing_what_only_a_later_segment_gives_is_bad_causality() {
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("segments.toml", FLOORS),
+        (
+            "info.toml",
+            &format!("{}\n{}", infos(&["sorry"]), ending("win")),
+        ),
+        (
+            "actions/apology.toml",
+            &action("f1", "Apologize", &["sorry"], &["win"]),
+        ),
+        (
+            "actions/blame.toml",
+            &action("f3", "Blame", &[], &["sorry"]),
+        ),
+    ]);
+    let d = checked
+        .diagnostics
+        .iter()
+        .find(|d| d.message.contains("only a later segment gives it"))
+        .expect("causality warning");
+    assert_eq!(d.file, "actions/apology.toml");
+    assert!(
+        d.message.contains("`sorry` is needed in Floor 1")
+            && d.message.contains("“Blame” (Floor 3)"),
+        "{}",
+        d.message
+    );
+    assert_eq!(d.topic, larp_model::Topic::Causality);
+    // The same thing given on the same floor as well: fine.
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("segments.toml", FLOORS),
+        (
+            "info.toml",
+            &format!("{}\n{}", infos(&["sorry"]), ending("win")),
+        ),
+        (
+            "actions/apology.toml",
+            &action("f1", "Apologize", &["sorry"], &["win"]),
+        ),
+        (
+            "actions/blame.toml",
+            &action("f3", "Blame", &[], &["sorry"]),
+        ),
+        (
+            "actions/early.toml",
+            &action("f1", "Early blame", &[], &["sorry"]),
+        ),
+    ]);
+    assert!(
+        !checked
+            .diagnostics
+            .iter()
+            .any(|d| d.topic == larp_model::Topic::Causality),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
+fn actions_of_a_segment_that_skip_its_opening_are_reported() {
+    let floors = FLOORS.replace(
+        "name = \"Floor 2\"",
+        "name = \"Floor 2\"\nopened_by = \"open-2\"",
+    );
+    let files = |late_needs: &[&str]| {
+        vec![
+            ("game.toml".to_owned(), GAME.to_owned()),
+            ("segments.toml".to_owned(), floors.clone()),
+            (
+                "info.toml".to_owned(),
+                format!("{}\n{}", infos(&["open-2", "key"]), ending("win")),
+            ),
+            (
+                "actions/door.toml".to_owned(),
+                action("f1", "Door", &[], &["open-2"]),
+            ),
+            (
+                "actions/find-key.toml".to_owned(),
+                action("f2", "Key", &["open-2"], &["key"]),
+            ),
+            (
+                "actions/finish.toml".to_owned(),
+                action("f2", "Win", late_needs, &["win"]),
+            ),
+        ]
+    };
+    let run_owned = |f: Vec<(String, String)>| {
+        let refs: Vec<(&str, &str)> = f.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        run(&refs)
+    };
+    // "Win" needs the key, which needs the opening: it waits for the floor. Fine.
+    let checked = run_owned(files(&["key"]));
+    assert!(checked.diagnostics.is_empty(), "{:?}", checked.diagnostics);
+    // "Win" needs nothing: it can happen before Floor 2 opens.
+    let checked = run_owned(files(&[]));
+    let d = checked
+        .diagnostics
+        .iter()
+        .find(|d| d.message.contains("opens with"))
+        .expect("gate warning");
+    assert!(
+        d.message.contains("Floor 2 opens with `open-2`") && d.message.contains("“Win”"),
+        "{}",
+        d.message
+    );
+    assert!(!d.message.contains("“Key”"), "{}", d.message);
+    assert_eq!(d.file, "segments.toml");
+}
+
+#[test]
+fn a_segment_opened_by_something_given_in_it_is_bad_causality() {
+    let floors = FLOORS.replace(
+        "name = \"Floor 2\"",
+        "name = \"Floor 2\"\nopened_by = \"open-2\"",
+    );
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("segments.toml", &floors),
+        (
+            "info.toml",
+            &format!("{}\n{}", infos(&["open-2"]), ending("win")),
+        ),
+        ("actions/door.toml", &action("f2", "Door", &[], &["open-2"])),
+        (
+            "actions/finish.toml",
+            &action("f2", "Win", &["open-2"], &["win"]),
+        ),
+    ]);
+    assert!(
+        checked
+            .diagnostics
+            .iter()
+            .any(|d| d.message.contains("given only in it or later (by “Door”)")),
+        "{:?}",
+        checked.diagnostics
+    );
+    assert!(
+        !checked
+            .diagnostics
+            .iter()
+            .any(|d| d.message.contains("can happen without it")),
+        "the action that opens it is not also an early action: {:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
+fn a_character_acting_only_after_being_removed_is_reported() {
+    let people = [
+        (
+            "people/horse.toml",
+            "[person]\nname = \"Horse\"\nrole = \"npc\"\n",
+        ),
+        (
+            "people/boy.toml",
+            "[person]\nname = \"Boy\"\nrole = \"npc\"\n",
+        ),
+    ];
+    let info = format!(
+        "[[info]]\nid = \"swallowed\"\nname = \"Swallowed\"\nremoves = [\"horse\"]\n\n{}",
+        ending("win")
+    );
+    let swallow =
+        "[action]\ntitle = \"Nothing comes\"\nowners = [\"boy\"]\ngives = [\"swallowed\"]\n";
+    let neigh = |needs: &str| {
+        format!(
+            "[action]\ntitle = \"Neigh\"\nowners = [\"horse\"]\nneeds = [{needs}]\ngives = [\"win\"]\n"
+        )
+    };
+    let late = neigh("\"swallowed\"");
+    let checked = run(&[
+        ("game.toml", GAME),
+        people[0],
+        people[1],
+        ("info.toml", &info),
+        ("actions/swallow.toml", swallow),
+        ("actions/neigh.toml", &late),
+    ]);
+    let d = checked
+        .diagnostics
+        .iter()
+        .find(|d| d.message.contains("out of the game"))
+        .expect("removal warning");
+    assert_eq!(
+        d.message,
+        "“Neigh” can only happen after `swallowed`, which takes Horse out of the game"
+    );
+    // Before it (needing nothing): fine.
+    let early = neigh("");
+    let checked = run(&[
+        ("game.toml", GAME),
+        people[0],
+        people[1],
+        ("info.toml", &info),
+        ("actions/swallow.toml", swallow),
+        ("actions/neigh.toml", &early),
+    ]);
+    assert!(
+        !checked
+            .diagnostics
+            .iter()
+            .any(|d| d.message.contains("out of the game")),
+        "{:?}",
+        checked.diagnostics
+    );
+    // A shared action someone still in the game can do: fine.
+    let shared = late.replace("owners = [\"horse\"]", "owners = [\"horse\", \"boy\"]");
+    let checked = run(&[
+        ("game.toml", GAME),
+        people[0],
+        people[1],
+        ("info.toml", &info),
+        ("actions/swallow.toml", swallow),
+        ("actions/neigh.toml", &shared),
+    ]);
+    assert!(
+        !checked
+            .diagnostics
+            .iter()
+            .any(|d| d.message.contains("out of the game")),
+        "{:?}",
+        checked.diagnostics
+    );
+    // An unknown removed character is an error.
+    let bad = info.replace("removes = [\"horse\"]", "removes = [\"pony\"]");
+    let checked = run(&[("game.toml", GAME), people[0], ("info.toml", &bad)]);
+    assert!(
+        messages(&checked, Severity::Error)
+            .iter()
+            .any(|m| m.contains("pony")),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
+fn a_starting_thing_nobody_has_that_appears_mid_game_is_a_missing_step() {
+    let info = format!(
+        "[[info]]\nid = \"open-3\"\nname = \"Floor 3 open\"\nstarting = true\n\n[[info]]\nid = \"map\"\nname = \"Map\"\nstarting = true\n\n{}",
+        ending("win")
+    );
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("segments.toml", FLOORS),
+        ("info.toml", &info),
+        ("actions/look.toml", &action("f1", "Look", &["map"], &[])),
+        (
+            "actions/finish.toml",
+            &action("f3", "Win", &["open-3"], &["win"]),
+        ),
+    ]);
+    let missing: Vec<&str> = checked
+        .diagnostics
+        .iter()
+        .filter(|d| d.topic == larp_model::Topic::Missing)
+        .map(|d| d.message.as_str())
+        .collect();
+    assert_eq!(
+        missing,
+        [
+            "`open-3` is first needed in Floor 3, but it is `starting` and nobody has it: where does it come from?"
+        ],
+        "the map is needed on the first floor, so lying around at the start is fine"
+    );
 }
 
 #[test]
@@ -336,14 +735,15 @@ fn stuck_playthrough_is_a_warning() {
 
 #[test]
 fn option_that_can_never_be_chosen_is_a_warning() {
-    let decision = "[decision]\ntitle = \"Door\"\n\n[[decision.option]]\nlabel = \"Open\"\nneeds = [\"never\"]\n\n[[decision.option]]\nlabel = \"Knock\"\n";
-    let info = "[[info]]\nid = \"never\"\nname = \"Never\"\n";
-    let other = "[action]\ntitle = \"Make\"\nneeds = [\"never\"]\ngives = [\"never\"]\n";
+    // The torch and its ash are never there together: not a cycle, the simulation finds it.
+    let decision = "[decision]\ntitle = \"Door\"\n\n[[decision.option]]\nlabel = \"Open\"\nneeds = [\"torch\", \"ash\"]\n\n[[decision.option]]\nlabel = \"Knock\"\n";
+    let items = "[[item]]\nid = \"torch\"\nname = \"Torch\"\nstarting = true\n\n[[item]]\nid = \"ash\"\nname = \"Ash\"\n";
+    let other = "[action]\ntitle = \"Burn\"\nuses = [\"torch\"]\ngives = [\"ash\"]\n";
     let checked = run(&[
         ("game.toml", GAME),
-        ("info.toml", info),
+        ("items.toml", items),
         ("actions/door.toml", decision),
-        ("actions/make.toml", other),
+        ("actions/burn.toml", other),
     ]);
     let warnings = messages(&checked, Severity::Warning);
     assert!(

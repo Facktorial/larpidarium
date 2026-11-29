@@ -52,6 +52,15 @@
             "minimum": 1,
             "type": "integer"
           },
+          "removes": {
+            "description": "Ids of characters it takes out of the game when given (they die, are swallowed).",
+            "items": {
+              "description": "Id of characters it takes out of the game when given (they die, are swallowed).",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
           "starting": {
             "description": "Exists when the game starts.",
             "type": "boolean"

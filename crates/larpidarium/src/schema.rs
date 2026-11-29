@@ -239,6 +239,7 @@ fn thing(kind: &str) -> Value {
             "quantity": { "type": "integer", "minimum": 1, "description": "How many props (default 1)." },
             "location": reference("the room where it lies, or where its prop waits"),
             "handout": text("Text printed on a handout card for players (handouts)."),
+            "removes": refs("characters it takes out of the game when given (they die, are swallowed)"),
         }),
     )
 }
@@ -343,6 +344,7 @@ pub(crate) fn schemas() -> Vec<Schema> {
                     "segment": list_of(&object(&["id", "name"], &json!({
                         "id": id("the segment"), "name": text("Display name."), "color": color(),
                         "text": text("Notes for organizers."), "group": text("Group shown together in the viewer."),
+                        "opened_by": reference("the item or info that opens this segment (e.g. patro-4-odemceno)"),
                     })), "[[segment]]: world time, in order."),
                 }),
             ),

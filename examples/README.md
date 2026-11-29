@@ -17,10 +17,9 @@ Planted issues are marked with `# PLANTED ISSUE` comments in the files:
 | ----------------------------- | --------------------------------------------- | ----- |
 | Unknown file                  | `notes.toml`                                  | warning |
 | Item nobody needs or gives    | `items.toml` → `silver-chalice`               | warning |
-| Info given but never needed   | `actions/ghost-appears.toml` → `ghost-chain`  | warning |
 | Player without own decision, whereabouts, goals | `people/brother-tomas.toml`   | warning |
 | Stuck playthrough             | `actions/crypt-door.toml` → option "Odejít"   | warning |
-| Loop (actions wait on each other) | `actions/forge-key.toml`, `take-imprint.toml` | warning |
+| Cycle (actions wait on each other) | `actions/forge-key.toml`, `take-imprint.toml` | warning |
 | Option that can never be chosen | `actions/hugo-verdict.toml` → "Zatknout padělatele" | warning |
 | Unreachable ending (broken only) | `actions/pilgrimage.toml`                 | error |
 

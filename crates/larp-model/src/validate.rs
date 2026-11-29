@@ -8,9 +8,11 @@ use toml::Spanned;
 
 use crate::model::{ALL_SEGMENTS, Game, GameKind, Node, Person, Ref, Role, Thing};
 use crate::playthrough::{self, Playthroughs};
-use crate::{Diagnostic, Id, Severity};
+use crate::{Diagnostic, Id, Severity, Topic};
 
 mod blocks;
+mod causality;
+pub(crate) use causality::Explained;
 mod counters;
 mod knowledge;
 mod lives;
@@ -140,7 +142,9 @@ pub(crate) fn validate(game: &Game, diags: &mut Vec<Diagnostic>) -> Option<Playt
         }
     }
 
+    check_state_refs(game, &registry, diags);
     check_flow(game, &steps, diags);
+    let explained = causality::check(game, diags);
     check_colors(game, diags);
     check_people(game, diags);
     check_relations(game, diags);
@@ -163,7 +167,7 @@ pub(crate) fn validate(game: &Game, diags: &mut Vec<Diagnostic>) -> Option<Playt
     if diags.iter().any(|d| d.severity == Severity::Error) {
         None
     } else {
-        Some(playthrough::check(game, diags))
+        Some(playthrough::check(game, &explained, diags))
     }
 }
 
@@ -729,6 +733,37 @@ fn check_refs(
     }
 }
 
+/// `removes` of items and info, `opened_by` of segments.
+fn check_state_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<Diagnostic>) {
+    for thing in game.items.iter().chain(&game.info) {
+        let file = if game.items.iter().any(|i| i.id == thing.id) {
+            "items.toml"
+        } else {
+            "info.toml"
+        };
+        check_refs(
+            &thing.removes,
+            file,
+            &[Kind::Person],
+            "removed character",
+            registry,
+            diags,
+        );
+    }
+    for segment in &game.segments {
+        if let Some(gate) = &segment.opened_by {
+            check_refs(
+                std::slice::from_ref(gate),
+                "segments.toml",
+                THING,
+                "`opened_by`",
+                registry,
+                diags,
+            );
+        }
+    }
+}
+
 fn check_flow(game: &Game, steps: &[Step<'_>], diags: &mut Vec<Diagnostic>) {
     let given: HashSet<&Id> = steps
         .iter()
@@ -762,12 +797,15 @@ fn check_flow(game: &Game, steps: &[Step<'_>], diags: &mut Vec<Diagnostic>) {
                             Some(r.span()),
                             format!("`{id}` is needed here, but nothing gives it"),
                         )
+                        .about(Topic::Missing)
                         .with_help(format!(
                             "add `{id}` to `gives` of some action, or set `starting = true` in {file}"
                         )),
                     );
                 }
             }
+        } else if file == "info.toml" && (available || !thing.owners.is_empty()) {
+            // Info is knowledge: it may just be said or shown, with no action needing it.
         } else if available && !needed.contains(id) && !thing.ending {
             diags.push(
                 Diagnostic::warning(
@@ -775,14 +813,18 @@ fn check_flow(game: &Game, steps: &[Step<'_>], diags: &mut Vec<Diagnostic>) {
                     Some(thing.id.span()),
                     format!("`{id}` is never needed by any action"),
                 )
-                .with_help("add it to some `needs`, or set `ending = true` if it is an outcome"),
+                .with_help("add it to some `needs`, or set `ending = true` if it is an outcome")
+                .about(Topic::Unused),
             );
         } else if !available && !needed.contains(id) {
-            diags.push(Diagnostic::warning(
-                file,
-                Some(thing.id.span()),
-                format!("`{id}` is not used by any action"),
-            ));
+            diags.push(
+                Diagnostic::warning(
+                    file,
+                    Some(thing.id.span()),
+                    format!("`{id}` is not used by any action"),
+                )
+                .about(Topic::Unused),
+            );
         }
     }
 }

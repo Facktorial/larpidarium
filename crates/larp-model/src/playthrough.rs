@@ -23,7 +23,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::model::{Bound, Counter, Game, Node, Ref};
-use crate::{Diagnostic, Id};
+use crate::{Diagnostic, Id, Topic};
 
 /// Upper bound on explored game states.
 pub const MAX_STATES: usize = 10_000;
@@ -348,7 +348,14 @@ impl<'a> Sim<'a> {
 }
 
 /// Simulates `game` and reports unreachable endings, stuck playthroughs and dead options.
-pub(crate) fn check(game: &Game, diags: &mut Vec<Diagnostic>) -> Playthroughs {
+///
+/// Actions whose files are in `explained` are not reported as never happening: an earlier check
+/// already said why.
+pub(crate) fn check(
+    game: &Game,
+    explained: &crate::validate::Explained,
+    diags: &mut Vec<Diagnostic>,
+) -> Playthroughs {
     let sim = Sim::new(game);
     let has_endings = sim.ending.iter().any(|&e| e);
 
@@ -409,6 +416,22 @@ pub(crate) fn check(game: &Game, diags: &mut Vec<Diagnostic>) -> Playthroughs {
         }
     }
 
+    // Actions an earlier check already explained count as reported.
+    for (node, file) in sim.node_files.iter().enumerate() {
+        if explained.files.contains(file) {
+            happened[node] = true;
+        }
+    }
+    for (d, dec) in sim.decisions.iter().enumerate() {
+        for o in 0..dec.options.len() {
+            if explained
+                .options
+                .contains(&(sim.node_files[dec.node].clone(), o))
+            {
+                taken.insert((d, o));
+            }
+        }
+    }
     report(game, &sim, &result, &taken, &happened, &stuck_paths, diags);
     result
 }
@@ -464,7 +487,8 @@ fn report(
                 None,
                 format!("a playthrough gets stuck without reaching any ending, {route}"),
             )
-            .with_help("give the players a way forward from that state, or add an ending there"),
+            .with_help("give the players a way forward from that state, or add an ending there")
+            .about(Topic::Missing),
         );
     }
 
@@ -481,7 +505,8 @@ fn report(
                 )
                 .with_help(
                     "something it needs is never present at the same time, is used up first, or a counter it requires is never in range",
-                ),
+                )
+                .about(Topic::Causality),
             );
         }
     }
@@ -497,7 +522,8 @@ fn report(
                     .with_help(format!(
                         "when “{}” is decided, what this option needs is never all present (or a counter it requires is out of range)",
                         sim.node_titles[dec.node]
-                    )),
+                    ))
+                    .about(Topic::Causality),
                 );
             }
         }

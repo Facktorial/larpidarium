@@ -353,6 +353,9 @@ pub struct Segment {
     pub text: String,
     /// Display group, e.g. "Cyklus 1": segments with the same group are shown together.
     pub group: Option<String>,
+    /// Item or info that opens the segment, such as "patro-4-odemceno": `check` warns about
+    /// actions of the segment that can happen without it.
+    pub opened_by: Option<Ref>,
 }
 
 impl Person {
@@ -876,6 +879,10 @@ pub struct Thing {
     pub location: Option<Ref>,
     /// Text printed on a handout card for players (a letter, a note, a document).
     pub handout: Option<String>,
+    /// Characters it takes out of the game when given (they die, the Nothing swallows them):
+    /// `check` warns about their actions that can only happen after it.
+    #[serde(default)]
+    pub removes: Vec<Ref>,
 }
 
 impl Thing {

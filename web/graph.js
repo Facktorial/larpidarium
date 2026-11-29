@@ -74,7 +74,8 @@
       startsHere: 'Na začátku tu je', role: 'Role', playedBy: 'Hraje', life: 'Život', acts: 'Kde jedná',
       actions: 'Akce', holds: 'Má u sebe', wholeGame: 'celou hru', outside: 'mimo cyklus', givenBy: 'Kdo dává',
       neededBy: 'Kdo potřebuje', usedBy: 'Kdo spotřebuje', startsAt: 'Na začátku u', group: 'Skupina',
-      present: 'Přítomné postavy', links: 'Přechody', severity: 'Závažnost', message: 'Problém', file: 'Soubor',
+      present: 'Přítomné postavy', links: 'Přechody', severity: 'Závažnost', message: 'Problém', file: 'Soubor', topic: 'Druh',
+      topics: { cycle: 'Kruh: akce čekají na sebe', missing: 'Chybí krok', causality: 'Špatné pořadí a logika', unused: 'Nevyužité itemy', other: 'Ostatní' },
       help: 'Rada', noPlayers: 'Hra nemá players.toml: přidejte hráče a u postav `played_by`.', idle: 'nehraje',
       noRows: 'Nic tu není.', error: 'chyba', warning: 'varování', dies: '† umírá',
       collapse: 'Sbalit', columns: 'Kroky ve sloupcích', ring: 'Kruh příběhu', expand: 'Rozbalit cyklus',
@@ -133,7 +134,8 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       startsHere: 'Here at the start', role: 'Role', playedBy: 'Played by', life: 'Life', acts: 'Acts in',
       actions: 'Actions', holds: 'Carries', wholeGame: 'whole game', outside: 'outside the cycle', givenBy: 'Given by',
       neededBy: 'Needed by', usedBy: 'Used up by', startsAt: 'At start with', group: 'Group',
-      present: 'Characters present', links: 'Links', severity: 'Severity', message: 'Problem', file: 'File',
+      present: 'Characters present', links: 'Links', severity: 'Severity', message: 'Problem', file: 'File', topic: 'Kind',
+      topics: { cycle: 'Cycle: actions wait for each other', missing: 'Missing step', causality: 'Wrong order and logic', unused: 'Unused items', other: 'Other' },
       help: 'Help', noPlayers: 'The game has no players.toml: add players and `played_by` on characters.', idle: 'idle',
       noRows: 'Nothing here.', error: 'error', warning: 'warning', dies: '† dies',
       collapse: 'Collapse', columns: 'Steps in columns', ring: 'Story circle', expand: 'Expand cycle',
@@ -1156,11 +1158,22 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   }
 
   // ---------- game health ----------
+  // Problems grouped by kind, the kinds in this order; errors first within a kind.
+  const TOPIC_ORDER = ['cycle', 'missing', 'causality', 'unused', 'other'];
+  const topicRank = (f) => { const i = TOPIC_ORDER.indexOf(f.topic); return i < 0 ? TOPIC_ORDER.length : i; };
+  const findingsSorted = [...G.findings].sort((a, b) => topicRank(a) - topicRank(b)
+    || (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1));
   function renderHealth() {
     const box = $('health');
     box.replaceChildren();
     if (!G.findings.length) box.append(el('div', 'ok', t.healthy));
-    for (const f of G.findings) {
+    let topic = null;
+    for (const f of findingsSorted) {
+      if (f.topic !== topic) {
+        topic = f.topic;
+        const n = G.findings.filter((x) => x.topic === topic).length;
+        box.append(el('div', 'label', `${t.topics[topic] ?? topic} (${n})`));
+      }
       const item = el('div', `finding ${f.severity}`);
       item.append(el('div', null, `${f.severity === 'error' ? '✖' : '⚠'} ${f.message}`));
       if (f.help) item.append(el('div', 'help', f.help));
@@ -2506,7 +2519,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   }
 
   function problemsTable() {
-    return dataTable(G.findings, [
+    return dataTable(findingsSorted, [
+      { label: t.topic, cell: (f) => t.topics[f.topic] ?? f.topic, sort: topicRank },
       { label: t.severity, cell: (f) => (f.severity === 'error' ? `✖ ${t.error}` : `⚠ ${t.warning}`) },
       { label: t.message, cell: (f) => {
         if (!f.node || !byId.get(f.node)) return f.message;

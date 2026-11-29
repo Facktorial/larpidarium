@@ -11,6 +11,37 @@ pub enum Severity {
     Error,
 }
 
+/// What kind of problem a [`Diagnostic`] is, so problems can be grouped.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
+pub enum Topic {
+    /// Actions that wait for each other, so none of them can happen.
+    Cycle,
+    /// Something the story needs comes from nowhere: no action gives it, or nobody has it.
+    Missing,
+    /// Things happen in the wrong order: needed before it exists, a floor used before it opens,
+    /// a character acting after leaving the game.
+    Causality,
+    /// Items in the game that no action needs or uses.
+    Unused,
+    /// Everything else: format, references, sheets, layout.
+    #[default]
+    Other,
+}
+
+impl Topic {
+    /// Stable lowercase name, for the viewer.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Cycle => "cycle",
+            Self::Missing => "missing",
+            Self::Causality => "causality",
+            Self::Unused => "unused",
+            Self::Other => "other",
+        }
+    }
+}
+
 /// One problem in a game folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
@@ -24,6 +55,8 @@ pub struct Diagnostic {
     pub message: String,
     /// How to fix it, when there is an obvious fix.
     pub help: Option<String>,
+    /// What kind of problem it is.
+    pub topic: Topic,
 }
 
 impl Diagnostic {
@@ -38,6 +71,7 @@ impl Diagnostic {
             span,
             message: message.into(),
             help: None,
+            topic: Topic::Other,
         }
     }
 
@@ -50,6 +84,11 @@ impl Diagnostic {
             severity: Severity::Warning,
             ..Self::error(file, span, message)
         }
+    }
+
+    pub(crate) fn about(mut self, topic: Topic) -> Self {
+        self.topic = topic;
+        self
     }
 
     pub(crate) fn with_help(mut self, help: impl Into<String>) -> Self {

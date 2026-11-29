@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- More helpful warnings for unfinished games, grouped by kind in `check` and in Problémy:
+  - new: actions that wait for each other in a cycle (one warning naming the links and what is
+    stuck behind them); something needed in a segment that only a later one gives; `starting`
+    things nobody has that first appear mid-game;
+  - new keys: `opened_by` on a segment (warns about its actions that can happen before it opens)
+    and `removes` on an item or info (warns about a character acting only after leaving the game);
+  - info nobody needs is no longer reported: it may just be knowledge.
 - GitHub Pages shows lost-abbey at `/larpidarium/` (was the Evžentura example) and the Evžentura
   of 29 November at `/larpidarium/evzentura/29_11/`.
 

@@ -10,7 +10,7 @@ pub mod text;
 pub mod time;
 mod validate;
 
-pub use diagnostic::{Diagnostic, Severity};
+pub use diagnostic::{Diagnostic, Severity, Topic};
 pub use id::{Id, IdError};
 pub use load::{Checked, SourceFile, load};
 pub use model::Game;

@@ -5,7 +5,8 @@ owners = ["zalozka-problemy", "ty"]
 needs = ["rozhodnuti"]
 gives = ["hra-bez-chyb"]
 text = """
-Záložka Problémy: soubor, problém a rada. Varování u rozepsané hry jsou seznam toho, co ještě vymyslet.
+Záložka Problémy: druh, soubor, problém a rada. Nahoře kruhy, chybějící kroky
+a špatné pořadí; u rozepsané hry je to seznam toho, co ještě vymyslet.
 V terminálu: larpidarium check moje-hra.
 """
 brief = "Projdi záložku Problémy a oprav chyby."

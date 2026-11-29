@@ -114,9 +114,14 @@ text  = "Večer prvního dne."     # optional, for organizers
 group = "Cyklus 1"               # optional: segments with the same group belong together
 
 [[segment]]
-id   = "night"
-name = "II. Krypta"
+id        = "night"
+name      = "II. Krypta"
+opened_by = "crypt-open"         # optional: the item or info that opens this segment
 ```
+
+`opened_by` names what opens a segment (an Evžentura floor: `patro-4-odemceno`). `check` then
+warns about actions of the segment that can happen without it, and when it is given only in the
+segment itself or later.
 
 ```toml
 # actions/read-letter.toml
@@ -324,9 +329,12 @@ starting = true                # exists at game start, no action needs to give i
 text     = "Velký železný klíč od krypty."
 ```
 
-Item keys: `id`, `name` (required), `category`, `owners`, `starting`, `ending`, `text`, and for
-preparing the game `prop`, `quantity`, `location`, `handout`.
+Item keys: `id`, `name` (required), `category`, `owners`, `starting`, `ending`, `text`, `removes`,
+and for preparing the game `prop`, `quantity`, `location`, `handout`.
 `ending = true` marks an outcome of the game, so nothing has to need it.
+`removes = ["kun"]` (usually on an info such as "Nicota pohltila koně") takes those characters out
+of the game once it is given; `check` warns about their actions that can only happen after it.
+Info does not have to be needed by anything: it may just be knowledge someone says or shows.
 
 ```toml
 [[item]]
@@ -644,8 +652,13 @@ node editor in `serve` can set both.
 | The same id used twice                                         | error   |
 | Item or info needed, but no action gives it and not `starting` | error   |
 | Color not in `#rrggbb` form                                    | error   |
-| Item or info given but never needed (and not `ending`)         | warning |
-| Item or info not used by any action                            | warning |
+| Item (not info) given but never needed, and not `ending`       | warning |
+| Item not used by any action; info nobody gives, owns or needs  | warning |
+| Actions that wait for each other in a cycle (and what waits for them) | warning |
+| Something needed in a segment that only a later segment gives  | warning |
+| Action of a segment that can happen before its `opened_by`; `opened_by` given only in it or later | warning |
+| Action of a character that can only happen after a `removes` takes them out | warning |
+| `starting` thing nobody has (no `owners`, `location`) first needed after the first segment | warning |
 | Ending that no playthrough can reach                            | error   |
 | Playthrough that gets stuck without any ending                  | warning |
 | Action that never happens / option never chosen in any playthrough | warning |
@@ -670,4 +683,5 @@ node editor in `serve` can set both.
 | Counter that no action or option changes                        | warning |
 | Unknown counter in `change`/`require`, or an id that is not a counter | error |
 
-Warnings don't stop the game from being generated; errors do.
+Warnings don't stop the game from being generated; errors do. `check` and the viewer group
+problems by kind: cycles, missing steps, wrong order and logic, unused items, and the rest.
