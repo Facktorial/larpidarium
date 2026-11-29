@@ -18,7 +18,8 @@ cargo run -p larpidarium -- serve target/abbey --open
 ```
 
 Examples: `lost-abbey` (a small LARP, warning-free), `evzentura` (kind Evžentura, organizers play
-characters per floor), `kolobeh` (hero cycles and lives), `flawed-abbey` and `broken-abbey`
+characters per floor), `Evzentura_29_11` (the Evžentura of 29 November, made only from its notes
+`EVŽENTURA_29_11.md`; its warnings are what the notes leave open), `kolobeh` (hero cycles and lives), `flawed-abbey` and `broken-abbey`
 (planted warnings and errors).
 
 ## Start a new game

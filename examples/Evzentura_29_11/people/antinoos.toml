@@ -1,0 +1,17 @@
+[person]
+name = "Antinoos"
+role = "npc"
+played_by = "org-evzen"
+segment = "patro-3"
+color = "#c0392b"
+
+[person.sheet]
+poznamky = """
+má plechovku Arguse, která se lísá k hráčům, protože z nich cítí Odyssea
+  podezřívá hráče, že jsou spiknutí s Odysseem (co udělá, když nezapírají?). Chce Odyssea zabít.
+je v Nebi
+  využil Diův zákon, že prostě přišel a nebešťané ho musí hostit a nemůžou ho vyhodit
+  uchází se o Gabriela? nebo o jiného anděla?
+  možná se nakonec smíří s obrázkem zadku od Zadkiela
+když se dozví, že Nolan o něm točí film, chce v tom filmu hrát
+"""

@@ -24,6 +24,8 @@ mechanismus = "mechanismus"
 pandorra = "pandorra"
 ned = "ned"
 damon = "damon"
+# Czech "dokument" (examples/Evzentura_29_11)
+dokument = "dokument"
 # Czech words without diacritics from examples/kolobeh
 archiv = "archiv"
 byt = "byt"

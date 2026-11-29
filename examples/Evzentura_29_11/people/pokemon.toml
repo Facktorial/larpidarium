@@ -1,0 +1,11 @@
+[person]
+name = "Pokémon?"
+role = "npc"
+played_by = "org-ondra"
+segment = "patro-2"
+color = "#16a085"
+
+[person.sheet]
+poznamky = """
+V tabulce rozmístění s otazníkem. Jinak se v dokumentu Pokémon objevuje jen u vadné komunikace: „Umožní postavě komunikovat s jinými postavami, ale třeba jako Pokémon.“
+"""

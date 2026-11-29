@@ -1,0 +1,7 @@
+[action]
+segment = "patro-1"
+title = "Damon a Pattison podepíšou kontrakt"
+owners = ["matt-damon", "robert-pattison"]
+uses = ["kontrakt"]
+gives = ["podepsany-kontrakt"]
+text = "Damon přijme každou roli, co mu hráči nabídnou; Pattison aktivně shání další roli."

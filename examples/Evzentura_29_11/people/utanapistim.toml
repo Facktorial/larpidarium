@@ -1,0 +1,17 @@
+[person]
+name = "Utanapištim / Ziusudra / Atrachasís"
+role = "npc"
+played_by = "org-fak"
+segment = "patro-4"
+color = "#2980b9"
+
+[person.sheet]
+poznamky = """
+starší obdoba Noema
+ví o nicotě, věděl o ní dlouho, staví loď, která dokáže nicotě vzdorovat a umožní mu přežít (jemu + 3 dalším postavám)
+Potřebuje materiál (jakýkoli) na dokončení lodi.
+  Jediný dodavatel materiálů je Ea Nasir.
+  když dokončí loď s mědí od Ea Nasira, archa se potopí do Nicoty a s ní i všichni na palubě
+  když předtím měď zušlechtí (pomocí kamene mudrců?), naloděné postavy odjedou, přežijí, ale s hráči dál neinteragují
+umí poskytnout svoji technologii, aby z ní někdo později udělal skafandr
+"""

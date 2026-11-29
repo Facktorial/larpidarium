@@ -1,0 +1,7 @@
+[action]
+segment = "patro-2"
+title = "Odysseus vydá Inspiraci od Odyssea"
+owners = ["odysseus"]
+needs = ["nolan-chysta-film"]
+gives = ["inspirace-od-odyssea"]
+text = "Když se dozví, že Nolan o něm chystá film, je potěšen."

@@ -1,0 +1,15 @@
+[person]
+name = "Odysseus"
+role = "npc"
+played_by = "org-tadeas"
+segment = "patro-2"
+color = "#27ae60"
+
+[person.sheet]
+poznamky = """
+přišel do pekla, aby se zeptal MefiKarla na cestu
+Když se dozví, že MefiKarel v pekle není (to se může dovědět nejdřív ve 4. patře), všimne si taky, že do pekla přišel Gabriel a že asi bude mela. Ale má plán, jak anděly porazit. Vydá „Virus Trojský kůň“.
+  Totéž může vydat, pokud se dozví o jiném přímém nebezpečí, např. o tom, že je aktivován „Noční král“. Ale o MefiKarlovi by mu hráči měli říct sami o sobě.
+když se dozví, že Nolan o něm chystá film, je potěšen a vydá „Inspirace od Odyssea“
+Když se dozví, že Achilles mu vyčítá Trojskou válku, vydá „Odysseova omluva“
+"""

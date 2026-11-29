@@ -1,0 +1,14 @@
+[person]
+name = "Deadpool (nápověda po telefonu)"
+role = "npc"
+played_by = "org-evzen"
+segment = "all"
+color = "#c0392b"
+hints = true
+
+[person.sheet]
+poznamky = """
+zase ji může zprostředkovat Deadpool
+Deadpool nebude postava v adventuře, bude mimo hru
+nápověda se bude předávat přes telefon - Evžen bude umístěn u sprchy a hráči musí přes sprchu zavolat Deadpoolovi, aby dostali nápovědu
+"""

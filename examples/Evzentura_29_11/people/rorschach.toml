@@ -1,0 +1,15 @@
+[person]
+name = "Rorschach"
+role = "npc"
+played_by = "org-fak"
+segment = "patro-3"
+color = "#2980b9"
+
+[person.sheet]
+poznamky = """
+prozrazuje, že v pekle dřív vládl MefiKarel (kdyby si to hráči nepamatovali)
+prozrazuje, že MefiKarel z pekla odešel a potlouká se na zemi
+musí se od hráčů dovědět, že v pekle je Nicota
+  pak vydá něco, co je zásadní pro postup dál
+  dojde mu, že Nicota je důsledkem MefiKarlovy nepřítomnosti. Rozhodne se přivést Karla.
+"""

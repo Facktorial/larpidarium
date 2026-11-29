@@ -1,0 +1,7 @@
+# Evžentura (verze 29. 11.): přepis dokumentu EVŽENTURA_29_11.md bez domýšlení.
+# Co v dokumentu chybí (přechody, zdroje itemů, k čemu itemy jsou), hlásí `check` jako varování;
+# itemy, které jsou potřeba, ale dokument neříká odkud, mají `starting = true` a poznámku.
+[game]
+title = "Evžentura 29. 11."
+language = "cs"
+kind = "evzentura"

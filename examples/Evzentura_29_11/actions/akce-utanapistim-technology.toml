@@ -1,0 +1,6 @@
+[action]
+segment = "patro-4"
+title = "Utanapištim poskytne svoji technologii"
+owners = ["utanapistim"]
+needs = ["patro-4-odemceno"]
+gives = ["utanapistim-technology"]

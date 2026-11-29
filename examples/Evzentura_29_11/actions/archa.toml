@@ -1,0 +1,20 @@
+[decision]
+segment = "patro-4"
+title = "Utanapištim dokončí loď"
+owners = ["utanapistim"]
+text = "Potřebuje materiál (jakýkoli) na dokončení lodi; jediný dodavatel materiálů je Ea Nasir. Loď umožní přežít jemu + 3 dalším postavám."
+
+[[decision.option]]
+label = "S mědí od Ea Nasira: archa se potopí"
+needs = ["patro-4-odemceno", "med"]
+gives = ["archa-potopena"]
+
+[[decision.option]]
+label = "Se zušlechtěnou mědí (kámen mudrců?): naloděné postavy odjedou"
+needs = ["patro-4-odemceno", "zlato-z-medi"]
+gives = ["archa-odplula"]
+
+[[decision.option]]
+label = "S hromadou zlata jako materiálem (potenciálně)"
+needs = ["patro-4-odemceno", "hromada-zlata"]
+gives = ["archa-odplula"]

@@ -1,0 +1,8 @@
+[action]
+segment = "patro-4"
+title = "Newton vyrobí skafandr proti Nicotě"
+owners = ["isaac-newton"]
+needs = ["patro-4-odemceno"]
+uses = ["stark-technology", "utanapistim-technology"]
+gives = ["skafandr"]
+text = "Když dostane Stark Technology + Utanapištim technology. Když je zatčený Sherlockem, nemůže dělat nic."

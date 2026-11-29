@@ -1,0 +1,7 @@
+[action]
+segment = "patro-2"
+title = "Blake stvoří Tygra a Beránka"
+owners = ["william-blake"]
+needs = ["patro-2-odemceno"]
+gives = ["tygr-a-beranek"]
+text = "Vždycky jen obojí současně. Tygr chce sníst Beránka."

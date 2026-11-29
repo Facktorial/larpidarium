@@ -1,0 +1,7 @@
+[action]
+segment = "patro-2"
+title = "Odysseus vydá Odysseovu omluvu"
+owners = ["odysseus"]
+needs = ["achilles-vycita"]
+gives = ["odysseova-omluva"]
+text = "Když se dozví, že Achilles mu vyčítá Trojskou válku. Pozn.: Achilles je až v patře 4."

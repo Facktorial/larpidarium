@@ -1,0 +1,16 @@
+[person]
+name = "Krb"
+role = "npc"
+played_by = "org-dalibor"
+segment = "all"
+color = "#d35400"
+
+[person.sheet]
+whereabouts = "V tabulce v patře 1; dostupný celou hru."
+poznamky = """
+zase ničí všechno, co dostane
+jako jediný odolává Nicotě (je dostupný v průběhu celé hry), protože Nicotu dokáže spálit
+Jára Cimrman umí Nicotu přesměrovat do Krbu a tím ji zpomalit (nebo zastavit?)
+(zápis ze schůze) Účastníci si musí myslet, že krb je chce napálit. Ve skutečnosti jim bude chtít pomoct.
+(zápis ze schůze) Krb vypadá podezřele, že nám chce zase uškodit. Ve skutečnosti nám chce tentokrát pomoct, ale nikdo mu to nevěří.
+"""

@@ -659,7 +659,7 @@ mod tests {
     #[test]
     fn every_key_in_the_examples_is_in_a_schema() {
         let mut checked = 0;
-        for game in ["lost-abbey", "kolobeh", "evzentura"] {
+        for game in ["lost-abbey", "kolobeh", "evzentura", "Evzentura_29_11"] {
             let dir = repo().join("examples").join(game);
             let files = crate::check::read_game_dir(&dir).unwrap();
             for f in files {

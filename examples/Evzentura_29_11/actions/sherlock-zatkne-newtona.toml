@@ -1,0 +1,7 @@
+[action]
+segment = "patro-4"
+title = "Sherlock zatkne Newtona"
+owners = ["sherlock-holmes", "isaac-newton"]
+needs = ["sherlockuv-pripad"]
+gives = ["newton-zatcen"]
+text = "Dokument jen říká, že zatčený Newton nemůže dělat nic; zda a kdy k zatčení dojde, neříká."

@@ -1,0 +1,7 @@
+[action]
+segment = "patro-4"
+title = "Achilles předběhne želvu"
+owners = ["achilles"]
+uses = ["diferencialni-pocet"]
+gives = ["yyy"]
+text = "Když dostane Diferenciální počet, želvu předběhne a vydá YYY."

@@ -1,0 +1,7 @@
+[action]
+segment = "patro-3"
+title = "Nudliel věští z písmenkové polévky"
+owners = ["nudliel"]
+needs = ["cesta-do-nebe", "diuv-zakon"]
+gives = ["odpoved"]
+text = "Bude věštit jedině tehdy, když dostane Diův zákon?"

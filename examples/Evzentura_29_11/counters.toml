@@ -1,0 +1,5 @@
+[[counter]]
+id = "red-flagy"
+name = "Red flagy"
+max = 10
+text = "Kolik red flagů hráči mají, když přijdou k hrobu Karla Marxe."

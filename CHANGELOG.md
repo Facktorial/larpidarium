@@ -4,8 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## Unreleased
 
+### Changed
+
+- GitHub Pages shows lost-abbey at `/larpidarium/` (was the Evžentura example) and the Evžentura
+  of 29 November at `/larpidarium/evzentura/29_11/`.
+
 ### Added
 
+- Example `Evzentura_29_11`: the Evžentura of 29 November, made only from its notes.
 - Newspaper pictures (`image`, `caption`; files in `images/`) on the page and in the PDF, and an
   editor on the newspaper page under `serve` (edit, add, reorder and delete articles and issues,
   upload pictures).

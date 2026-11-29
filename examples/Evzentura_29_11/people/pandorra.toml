@@ -1,0 +1,15 @@
+[person]
+name = "Pandorra"
+role = "npc"
+played_by = "org-dalibor"
+segment = "patro-2"
+color = "#d35400"
+
+[person.sheet]
+poznamky = """
+má Pandořinu skříňku, ve které je MefiKarlův přístroj
+  nejdřív říká, že je skříňka zamčená a že ji nesmíme otevírat - působí to, jako že naším cílem bude sehnat klíč a sebrat jí krabičku
+  když se dostaneme do dalšího patra, tak skříňku už nemá, někdo jí ji ukradl
+  později se Pandořina skříňka ještě někde mihne (už bez Pandory), nakonec se ukáže, že ji sebral Karel
+Alternativa: Z postav pohlcených Nicotou se stávají „lži a manipulace“, tj. jsou teleportovány do Pandořiny skříňky. Pandořina skříňka by potom umožňovala kontakt s pohlcenými postavami. Případně by mohla být potřeba potom při obnovování pekla (přičemž ten samotný obnovovací item bude něco jiného).
+"""

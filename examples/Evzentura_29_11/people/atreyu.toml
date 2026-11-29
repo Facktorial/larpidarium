@@ -1,0 +1,17 @@
+[person]
+name = "Atreyu (a ten jeho kůň)"
+role = "npc"
+played_by = "org-evzen"
+segment = "patro-1"
+color = "#c0392b"
+
+[person.sheet]
+poznamky = """
+hledají lék proti Nicotě (respektive proti nemoci Dětské Císařovny)
+možná už ví, že potřebuje najít někoho, kdo umí vytvářet příběhy? Když hráči dají dohromady Disneyho s Damonem a Pattisonem, tak Atrey uzná, že jsou hráči více hodni tohoto úkolu než on, předá jim Auryn a otevře další patro.
+když se odemkne druhé patro, Nicota přichází, pohltí koně, Atreyu udělá hodně dramatickou scénu, kterou musí zaznamenat všechny týmy
+když je kůň pohlcen Nicotou, postava Atreyu pořád funguje jako předtím, kůň byl úplně zbytečný
+hledá „odpověď“, ne „řešení“ - najde u vědmy
+hráči budou myslet, že chce způsob, jak bojovat proti Nicotě. Takové způsoby budou dostupné už od patra 2. Ale odpověď zná až vědma v patře 3
+hráči budou muset hrát hodně rychle, aby tuhle dějovou linii splnili, než Atreyu zmizí v Nicotě
+"""

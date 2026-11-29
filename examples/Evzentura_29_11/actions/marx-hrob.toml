@@ -1,0 +1,18 @@
+[decision]
+segment = "patro-5"
+title = "Návštěva hrobu Karla Marxe"
+owners = ["karel-marx"]
+text = "Za návštěvu hrobu se platí (čím, dokument neříká). Při každé návštěvě se zeptá, jestli máme red flagy. Pozn.: v grafu se rozhodnutí bere jen jednou, proto se ke 3 red flagům nedojde."
+
+[[decision.option]]
+label = "Méně než 3 red flagy: dá další"
+needs = ["patro-5-odemceno"]
+require = { red-flagy = { at_most = 2 } }
+change = { red-flagy = 1 }
+gives = ["red-flag"]
+
+[[decision.option]]
+label = "Aspoň 3 red flagy: revoluce"
+needs = ["patro-5-odemceno"]
+require = { red-flagy = { at_least = 3 } }
+gives = ["revoluce"]

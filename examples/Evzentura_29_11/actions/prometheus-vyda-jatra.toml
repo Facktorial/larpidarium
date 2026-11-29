@@ -1,0 +1,7 @@
+[action]
+segment = "patro-2"
+title = "Prométheus vydá játra"
+owners = ["prometheus"]
+needs = ["patro-2-odemceno"]
+gives = ["jatra"]
+text = "Neomezený zdroj jater."

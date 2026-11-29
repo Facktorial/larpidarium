@@ -1,0 +1,11 @@
+[person]
+name = "Karel IV"
+role = "npc"
+played_by = "org-klatra"
+segment = "patro-5"
+color = "#8e44ad"
+
+[person.sheet]
+poznamky = """
+V dokumentu nemá popis, jen místo v tabulce rozmístění.
+"""

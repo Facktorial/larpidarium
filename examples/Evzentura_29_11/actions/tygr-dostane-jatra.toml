@@ -1,0 +1,7 @@
+[action]
+segment = "patro-2"
+title = "Hráči dají tygrovi játra"
+owners = ["william-blake"]
+uses = ["jatra", "tygr-a-beranek"]
+gives = ["beranek"]
+text = "Tygr sní maso a beránka nechá být, hráči si beránka mohou nechat."

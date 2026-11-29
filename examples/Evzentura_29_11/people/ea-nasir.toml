@@ -1,0 +1,17 @@
+[person]
+name = "Ea Nasir"
+role = "npc"
+played_by = "org-evzen"
+segment = "patro-4"
+color = "#c0392b"
+
+[person.sheet]
+poznamky = """
+mezopotámský obchodník s mědí, známý díky nejstarší dochované stížnosti od zákazníka
+bude hráčům dodávat měď, ale hodně nekvalitní měď
+  Pokud by se zavedly měděné peníze v adventuře, mohl by je rozmnožovat tím, že je roztaví, měď v nich něčím ošidí, a znova z nich vyrazí nové mince. Ale pozor, aby to nebyla hlavní interakce, Ea Nasir není známý tím, že by byl penězokaz.
+bude se k hráčům chovat extrémně pohrdlivě, on je něco víc než oni
+může obchodovat i s dalším zbožím, ale vždycky tak, aby to pro hráče bylo nevýhodné
+umí poskytnout měděný klíč k Pandořině skříňce (protože jeho měď je stejně zkažená jako všechno ve skříňce)
+  popřípadě poskytuje jenom měď a klíč vyrobí Utanapištim
+"""
