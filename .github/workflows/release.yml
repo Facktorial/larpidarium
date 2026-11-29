@@ -23,11 +23,14 @@ jobs:
         run: |
           version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="larpidarium") | .version')"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "tag $GITHUB_REF_NAME does not match the workspace version $version" >&2
-            exit 1
+          # A dry run (no tag) only builds; a tag must match the version and have release notes.
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+              echo "tag $GITHUB_REF_NAME does not match the workspace version $version" >&2
+              exit 1
+            fi
+            scripts/release-notes.sh "$version" > /dev/null
           fi
-          scripts/release-notes.sh "$version" > /dev/null
 
   build:
     needs: check
