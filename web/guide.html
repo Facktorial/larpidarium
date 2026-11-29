@@ -86,20 +86,20 @@
 
     <h2 id="spusteni">Spuštění a nová hra</h2>
     <p>Nová hra je složka s jediným povinným souborem <code>game.toml</code>. Nejsnáz ji založíš příkazem
-      <code>new</code>: postupně se zeptá na název, složku (navrhne ji podle názvu), jazyk, druh hry, počet částí
+      <code>new</code>: postupně se zeptá na název, složku (navrhne <code>examples/&lt;název&gt;</code>), jazyk, druh hry, počet částí
       (dějství, pater, stanovišť) a organizátory. Enter vezme odpověď v hranatých závorkách. Nakonec nabídne napovídání
       ve VS Code a rovnou otevře prohlížeč.</p>
 <pre><code>cargo larpidarium new     # ve složce repozitáře, bez instalace
 larpidarium new           # po cargo install --path crates/larpidarium</code></pre>
     <p>Totéž ručně:</p>
-<pre><code>mkdir -p ~/hry/moje-hra
-cat &gt; ~/hry/moje-hra/game.toml &lt;&lt;'TOML'
+<pre><code>mkdir -p examples/moje-hra
+cat &gt; examples/moje-hra/game.toml &lt;&lt;'TOML'
 [game]
 title = "Moje hra"
 language = "cs"        # cs | en
 # kind = "evzentura"   # larp (výchozí) | evzentura | adventura
 TOML
-larpidarium serve ~/hry/moje-hra --open   # otevře http://localhost:7878</code></pre>
+cargo larpidarium serve examples/moje-hra --open   # otevře http://localhost:7878</code></pre>
     <p>Postavy přidáš v prohlížeči tlačítkem <span class="btn">+ Postava</span> (každá je soubor <code>people/&lt;id&gt;.toml</code>).</p>
     <p>Druhý den spusť stejný příkaz <code>serve</code> znovu: všechno je uložené v souborech složky.
       Server zastavíš klávesami <kbd>Ctrl</kbd>+<kbd>C</kbd>. Bez instalace použij místo <code>larpidarium</code>

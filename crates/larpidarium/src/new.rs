@@ -181,11 +181,14 @@ impl<R: BufRead, W: Write> Questions<'_, R, W> {
         let dir = if let Some(d) = dir {
             d.to_path_buf()
         } else {
-            let mut default = slug(&title);
-            if default.is_empty() {
-                "moje-hra".clone_into(&mut default);
+            let mut name = slug(&title);
+            if name.is_empty() {
+                "moje-hra".clone_into(&mut name);
             }
-            PathBuf::from(self.text("Folder to create it in", &default)?)
+            let cwd = std::env::current_dir().into_diagnostic()?;
+            let manifest = std::env::var_os("CARGO_MANIFEST_DIR").map(PathBuf::from);
+            let default = default_folder(&name, &cwd, manifest.as_deref());
+            PathBuf::from(self.text("Folder to create it in", &default.to_string_lossy())?)
         };
         if dir.join("game.toml").exists() {
             return Err(miette!("{} already has a game.toml", dir.display()));
@@ -246,6 +249,26 @@ impl<R: BufRead, W: Write> Questions<'_, R, W> {
                 organizers,
             },
         ))
+    }
+}
+
+/// Where a new game goes by default: `examples/<name>` of the larpidarium repository when run
+/// from inside it (or through `cargo run`, which sets `CARGO_MANIFEST_DIR`), shown relative to
+/// the current folder; otherwise `<name>` in the current folder.
+fn default_folder(name: &str, cwd: &Path, manifest: Option<&Path>) -> PathBuf {
+    let is_repo = |d: &Path| d.join("examples").is_dir() && d.join("Cargo.toml").is_file();
+    let root = manifest
+        .and_then(|m| m.ancestors().find(|d| is_repo(d)))
+        .or_else(|| cwd.ancestors().find(|d| is_repo(d)));
+    match root {
+        Some(root) => {
+            let folder = root.join("examples").join(name);
+            folder
+                .strip_prefix(cwd)
+                .map(Path::to_path_buf)
+                .unwrap_or(folder)
+        }
+        None => PathBuf::from(name),
     }
 }
 
@@ -413,18 +436,39 @@ mod tests {
             ask: true,
         };
         let (dir, c) = q.config(None, &Answers::default()).unwrap();
-        assert_eq!(dir, PathBuf::from("evzentura-2027"));
+        assert!(
+            dir.ends_with("examples/evzentura-2027"),
+            "{}",
+            dir.display()
+        );
         assert_eq!(
             (c.title.as_str(), c.kind.as_str(), c.segments),
             ("Evžentura 2027", "evzentura", 5)
         );
         let asked = String::from_utf8(out).unwrap();
         let name = asked.find("Name of the game").unwrap();
-        let folder = asked
-            .find("Folder to create it in [evzentura-2027]")
-            .unwrap();
+        let folder = asked.find("Folder to create it in [").unwrap();
         let kind = asked.find("Kind of game").unwrap();
         assert!(name < folder && folder < kind, "{asked}");
+    }
+
+    #[test]
+    fn the_default_folder_is_in_the_examples_of_the_repository() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let repo = repo.canonicalize().unwrap();
+        assert_eq!(
+            default_folder("hra", &repo, None),
+            PathBuf::from("examples/hra")
+        );
+        let sub = repo.join("crates");
+        assert_eq!(default_folder("hra", &sub, None), repo.join("examples/hra"));
+        let manifest = repo.join("crates/larpidarium");
+        let outside = std::env::temp_dir();
+        assert_eq!(
+            default_folder("hra", &outside, Some(&manifest)),
+            repo.join("examples/hra")
+        );
+        assert_eq!(default_folder("hra", &outside, None), PathBuf::from("hra"));
     }
 
     #[test]
