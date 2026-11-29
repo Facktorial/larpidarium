@@ -5,6 +5,7 @@ game folder, calls the pure crates, and writes `dist/`.
 
 | Command                  | Does                                                    | Phase |
 | ------------------------ | ------------------------------------------------------- | ----- |
+| `larpidarium new [DIR]`  | Create a game folder, asking for title, language, kind, parts, organizers (`--yes`) | ✅ |
 | `larpidarium check DIR`  | Validate a game folder and print errors                 | ✅    |
 | `larpidarium schema DIR` | Editor autocomplete: JSON Schemas + `.taplo.toml` in the game | ✅    |
 | `larpidarium build DIR`  | Write the static site to `dist/` (`--open`, `--out`)    | ✅    |

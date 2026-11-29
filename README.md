@@ -47,6 +47,7 @@ action gives what another needs, they are connected. **Decisions** are actions w
 
 ```sh
 larpidarium check  my-game/          # validate, show errors with file and line   (works)
+larpidarium new    my-game/          # create a game, asking for its settings     (works)
 larpidarium serve  my-game/          # edit in the browser, live reload           (works)
 larpidarium build  my-game/ --open   # static site in dist/, works offline        (works)
 larpidarium pdf    my-game/          # player and organizer PDFs, packing list  (works)

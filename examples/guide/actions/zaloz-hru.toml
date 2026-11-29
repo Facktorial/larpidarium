@@ -5,9 +5,7 @@ owners = ["terminal", "ty"]
 gives = ["hra-je-slozka"]
 text = """
 Nejdřív program: cargo install --path crates/larpidarium (ve složce repozitáře).
-mkdir moje-hra a v ní game.toml:
-[game]
-title = "Moje hra"
-language = "cs"
+Pak larpidarium new moje-hra: zeptá se na název, jazyk, druh hry, části
+a organizátory (Enter = výchozí) a založí složku s game.toml.
 """
-brief = "Vytvoř složku hry se souborem game.toml."
+brief = "Založ hru příkazem larpidarium new."

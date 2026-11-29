@@ -85,7 +85,11 @@
       <a href="https://facktorial.github.io/larpidarium/evzentura/29_11/">Evžentura 29. 11.</a> (patra a organizátoři).</p>
 
     <h2 id="spusteni">Spuštění a nová hra</h2>
-    <p>Nová hra je složka s jediným povinným souborem <code>game.toml</code>:</p>
+    <p>Nová hra je složka s jediným povinným souborem <code>game.toml</code>. Nejsnáz ji založíš příkazem
+      <code>new</code>: zeptá se na název, jazyk, druh hry, počet částí (dějství, pater, stanovišť) a organizátory.
+      Enter vezme výchozí hodnotu v hranatých závorkách. Nakonec nabídne napovídání ve VS Code a rovnou otevře prohlížeč.</p>
+<pre><code>larpidarium new ~/hry/moje-hra</code></pre>
+    <p>Totéž ručně:</p>
 <pre><code>mkdir -p ~/hry/moje-hra
 cat &gt; ~/hry/moje-hra/game.toml &lt;&lt;'TOML'
 [game]
