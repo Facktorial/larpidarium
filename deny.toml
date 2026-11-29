@@ -30,6 +30,8 @@ ignore = true
 
 # The Mozilla CA certificates that ureq (the Claude API client) uses for HTTPS. CDLA-Permissive
 # is a permissive license for data; allowed for this crate only.
+# The Mozilla CA list in webpki-roots (used by ureq for the Claude API) is CDLA-Permissive-2.0,
+# a permissive data license; accepted for this one crate (decided 2026-11-29).
 [[licenses.exceptions]]
 allow = ["CDLA-Permissive-2.0"]
 crate = "webpki-roots"
