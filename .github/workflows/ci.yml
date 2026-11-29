@@ -68,6 +68,7 @@ jobs:
           restore-keys: tectonic-
       - shell: bash # -eo pipefail: a failed `pdf` fails the step despite `tee`
         run: |
+          mkdir -p target/pdf
           for game in lost-abbey kolobeh; do
             cargo run --locked -q -- pdf examples/$game --out target/pdf/$game | tee target/pdf-$game.log
             if grep -q "no glyph" target/pdf-$game.log; then exit 1; fi
