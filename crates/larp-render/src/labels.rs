@@ -152,6 +152,9 @@ const LABELS: &[(&str, &str, &str)] = &[
     ("org_decision", "Rozhodnutí", "Decision"),
     ("org_none", "Nic na starosti.", "Nothing to run."),
     ("org_no_segment", "Mimo segmenty", "Outside segments"),
+    ("org_plays", "Hraješ", "You play"),
+    ("org_everywhere", "celou hru", "the whole game"),
+    ("org_hints", "dává nápovědy", "gives hints"),
     ("org_info", "informace", "info"),
 ];
 

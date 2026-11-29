@@ -1,10 +1,11 @@
 [person]
 name = "FSM (?)"
 role = "npc"
+played_by = "org-klatra"
+segment = "patro-3"
 color = "#27ae60"
 
 [person.sheet]
-whereabouts = "Patro 3 (nebe)"
 poznamky = """
 primárně troll postava
 interakce s Nudlielem - požaduje, aby Nudliel používal místo písmenek špagety, popř. aby do polévky dodal masové koule

@@ -2,10 +2,3 @@
 name = "Klátra"
 role = "organizer"
 color = "#27ae60"
-goals = [
-  "Christopher Nolan (Patro 1)",
-  "Walt Disney (Patro 2)",
-  "FSM (?) (Patro 3 (nebe))",
-  "Sherlock Holmes (Patro 4)",
-  "Karel IV (Patro 5)",
-]

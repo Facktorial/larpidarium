@@ -1,10 +1,11 @@
 [person]
 name = "Sherlock Holmes"
 role = "npc"
+played_by = "org-klatra"
+segment = "patro-4"
 color = "#27ae60"
 
 [person.sheet]
-whereabouts = "Patro 4"
 poznamky = """
 vyšetřuje tu případ; záhadou je, o jaký případ jde
 zdá se, že chce mluvit s obětí, která skončila v pekle

@@ -1,10 +1,11 @@
 [person]
 name = "Nudliel"
 role = "npc"
+played_by = "org-ondra"
+segment = "patro-3"
 color = "#16a085"
 
 [person.sheet]
-whereabouts = "Patro 3 (nebe)"
 poznamky = """
 věští z písmenkové polévky
 nabízí „odpověď“, nikoli „řešení“ - to, co Atrej hledá

@@ -1,10 +1,11 @@
 [person]
 name = "Atreyu (a ten jeho kůň)"
 role = "npc"
+played_by = "org-evzen"
+segment = "patro-1"
 color = "#c0392b"
 
 [person.sheet]
-whereabouts = "Patro 1"
 poznamky = """
 jsou v prvním patře, bojují proti Nicotě, jako v Nekonečném příběhu
 Atreyu slouží primárně jako zdroj informací o Nicotě a mechanismech okolo

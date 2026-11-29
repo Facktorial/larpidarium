@@ -658,12 +658,7 @@ fn with_life(game: &Game, id: &Id, p: &larp_model::model::Person, view: PersonVi
         played_by: p
             .played_by
             .as_ref()
-            .map(|r| {
-                game.players
-                    .iter()
-                    .find(|pl| pl.id.get_ref() == r.get_ref())
-                    .map_or_else(|| r.get_ref().to_string(), |pl| pl.name.clone())
-            })
+            .map(|r| game.player_name(r.get_ref()))
             .unwrap_or_default(),
         enters: p
             .enters

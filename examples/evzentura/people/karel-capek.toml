@@ -1,10 +1,11 @@
 [person]
 name = "Karel Čapek"
 role = "npc"
+played_by = "org-tadeas"
+segment = "patro-5"
 color = "#8e44ad"
 
 [person.sheet]
-whereabouts = "Patro 5"
 poznamky = """
 končí se u Karla Čapka, podobný konec jako u Války s mloky, autor neví, jak zakončit příběh, ptá se na pomoc čtenáře
 """

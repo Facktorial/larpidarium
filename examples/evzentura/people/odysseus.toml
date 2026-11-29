@@ -1,10 +1,11 @@
 [person]
 name = "Odysseus"
 role = "npc"
+played_by = "org-evzen"
+segment = "patro-2"
 color = "#c0392b"
 
 [person.sheet]
-whereabouts = "Patro 2"
 poznamky = """
 přišel do pekla, aby se zeptal Háda na cestu
 """

@@ -42,6 +42,18 @@
 {\itshape\textcolor{muted}{ {{- t[s.schedule.role] if s.schedule.role else (t.faction_kind if s.schedule.kind == "faction" else t.room) -}} }}\par
 {%- set l = s.schedule.load %}
 
+{%- if s.schedule.played_by %}
+{\itshape\textcolor{muted}{ {{- t.played_by }}: {{ s.schedule.played_by -}} }}\par
+{%- endif %}
+{%- if s.schedule.plays %}
+\orgpart{ {{- t.org_plays -}} }
+\begin{itemize}[nosep]
+{%- for c in s.schedule.plays %}
+\item \textbf{ {{- c.name -}} }{% if c.everywhere %} · {{ t.org_everywhere }}{% elif c.segment %} · {{ c.segment }}{% endif %}{% if c.hints %} · {{ t.org_hints }}{% endif %}
+{%- endfor %}
+\end{itemize}
+{%- endif %}
+
 \orgpart{ {{- t.org_load -}} }
 {{ l.total }} {{ t.org_total }}, {{ l.decisions }} {{ t.org_decisions }}{% if l.peak %} · {{ t.org_peak }}: {{ l.peak[0] }} ({{ l.peak[1] }}){% endif %}\par
 {%- if l.per_segment %}

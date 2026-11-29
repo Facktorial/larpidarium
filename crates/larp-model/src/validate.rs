@@ -1,12 +1,12 @@
 //! Checks that need the whole game: references, duplicate ids, plot holes, colors.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt;
 use std::ops::Range;
 
 use toml::Spanned;
 
-use crate::model::{Game, Node, Ref, Role, Thing};
+use crate::model::{ALL_SEGMENTS, Game, GameKind, Node, Person, Ref, Role, Thing};
 use crate::playthrough::{self, Playthroughs};
 use crate::{Diagnostic, Id, Severity};
 
@@ -109,6 +109,7 @@ pub(crate) fn validate(game: &Game, diags: &mut Vec<Diagnostic>) -> Option<Playt
         check_refs(step.gives, &step.file, THING, "gift", &registry, diags);
     }
     check_person_refs(game, &registry, diags);
+    check_casting(game, diags);
     check_thing_refs(game, &registry, diags);
 
     check_cycle_refs(game, &registry, diags);
@@ -191,8 +192,14 @@ fn check_people(game: &Game, diags: &mut Vec<Diagnostic>) {
                     .with_help("players enjoy a game more when some choices are theirs"),
             );
         }
-        for key in ["backstory", "whereabouts"] {
-            if person.sheet.get(key).is_none_or(|v| v.trim().is_empty()) {
+        // In an adventure the team plays as themselves; sheets are optional.
+        let sheet_keys: &[&str] = if game.meta.kind == GameKind::Adventura {
+            &[]
+        } else {
+            &["backstory", "whereabouts"]
+        };
+        for key in sheet_keys {
+            if person.sheet.get(*key).is_none_or(|v| v.trim().is_empty()) {
                 diags.push(
                     Diagnostic::warning(
                         &file,
@@ -205,7 +212,7 @@ fn check_people(game: &Game, diags: &mut Vec<Diagnostic>) {
                 );
             }
         }
-        if person.goals.is_empty() {
+        if person.goals.is_empty() && game.meta.kind != GameKind::Adventura {
             diags.push(Diagnostic::warning(&file, None, "player has no goals"));
         }
     }
@@ -304,7 +311,35 @@ fn check_person_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec
             diags,
         );
         let player: Vec<Ref> = person.played_by.iter().cloned().collect();
-        check_refs(&player, &file, &[Kind::Player], "player", registry, diags);
+        check_refs(
+            &player,
+            &file,
+            &[Kind::Player, Kind::Person],
+            "player",
+            registry,
+            diags,
+        );
+        if let Some(by) = &person.played_by
+            && by.get_ref() == id
+        {
+            diags.push(Diagnostic::error(
+                &file,
+                Some(by.span()),
+                "a person cannot play themselves",
+            ));
+        } else if let Some(by) = &person.played_by
+            && let Some(who) = game.people.get(by.get_ref())
+            && who.role != Role::Organizer
+        {
+            diags.push(
+                Diagnostic::error(
+                    &file,
+                    Some(by.span()),
+                    format!("is played by “{}”, who is not an organizer", who.name),
+                )
+                .with_help("`played_by` names a player from players.toml or an organizer"),
+            );
+        }
         let dies_in = person.dies.as_ref().and_then(|d| match d.get_ref() {
             crate::model::Death::Segment(id) => Some(Spanned::new(d.span(), id.clone())),
             crate::model::Death::Step(_) => None,
@@ -315,6 +350,13 @@ fn check_person_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec
             .cloned()
             .chain(dies_in)
             .chain(person.phases.iter().filter_map(|p| p.segment.clone()))
+            .chain(
+                person
+                    .segment
+                    .iter()
+                    .filter(|s| s.get_ref().as_str() != ALL_SEGMENTS)
+                    .cloned(),
+            )
             .collect();
         check_refs(
             &segments,
@@ -324,6 +366,69 @@ fn check_person_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec
             registry,
             diags,
         );
+    }
+}
+
+/// Organizers who play characters: no organizer plays two characters in the same segment, and
+/// in an Evžentura every non-player character has a floor and someone who plays it.
+fn check_casting(game: &Game, diags: &mut Vec<Diagnostic>) {
+    if let Some(s) = game
+        .segments
+        .iter()
+        .find(|s| s.id.get_ref().as_str() == ALL_SEGMENTS)
+    {
+        diags.push(
+            Diagnostic::error(
+                "segments.toml",
+                Some(s.id.span()),
+                "the segment id `all` is reserved: a person's `segment = \"all\"` means every segment",
+            )
+            .with_help("rename the segment"),
+        );
+    }
+    let mut seen: BTreeMap<(&Id, &Id), &Person> = BTreeMap::new();
+    for (id, person) in &game.people {
+        let file = person_file(id);
+        if let (Some(by), Some(seg)) = (&person.played_by, &person.segment)
+            && seg.get_ref().as_str() != ALL_SEGMENTS
+            && game
+                .people
+                .get(by.get_ref())
+                .is_some_and(|o| o.role == Role::Organizer)
+            && let Some(other) = seen.insert((by.get_ref(), seg.get_ref()), person)
+        {
+            let segment = game
+                .segments
+                .iter()
+                .find(|s| s.id.get_ref() == seg.get_ref())
+                .map_or_else(|| seg.get_ref().to_string(), |s| s.name.clone());
+            diags.push(
+                Diagnostic::warning(
+                    &file,
+                    Some(seg.span()),
+                    format!(
+                        "{} already plays “{}” in “{segment}”",
+                        game.player_name(by.get_ref()),
+                        other.name
+                    ),
+                )
+                .with_help("an organizer plays one character per segment"),
+            );
+        }
+        if game.meta.kind == GameKind::Evzentura && person.role == Role::Npc {
+            if person.segment.is_none() {
+                diags.push(
+                    Diagnostic::warning(&file, None, "character has no floor (`segment`)")
+                        .with_help("in an Evžentura every character stands for a place on a floor; use `segment = \"all\"` for one open the whole game"),
+                );
+            }
+            if person.played_by.is_none() && !person.hints {
+                diags.push(
+                    Diagnostic::warning(&file, None, "no organizer plays this character")
+                        .with_help("add `played_by = \"<organizer id>\"`"),
+                );
+            }
+        }
     }
 }
 

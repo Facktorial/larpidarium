@@ -10,10 +10,20 @@ use std::fs;
 use std::path::Path;
 
 use larp_model::SourceFile;
+use larp_model::model::GameKind;
 use serde::Serialize;
 
 /// Rules every writer that writes files gets, and the reply format.
 const COMMON: &str = include_str!("../writers/_common.md");
+
+/// What writers are told about each kind of game; a LARP needs nothing extra.
+fn kind_rules(kind: GameKind) -> &'static str {
+    match kind {
+        GameKind::Larp => "",
+        GameKind::Evzentura => include_str!("../writers/_kind-evzentura.md"),
+        GameKind::Adventura => include_str!("../writers/_kind-adventura.md"),
+    }
+}
 
 /// The format reference given to writers.
 const FORMAT: &str = include_str!("../../../docs/format.md");
@@ -167,6 +177,8 @@ pub(crate) struct PromptInput<'a> {
     pub(crate) chat: &'a str,
     /// What the author asks for now.
     pub(crate) request: &'a str,
+    /// The kind of game (`kind` in `game.toml`).
+    pub(crate) kind: GameKind,
 }
 
 /// Fence for files in the prompt. Four backticks, so a line of three inside a game text cannot
@@ -207,6 +219,10 @@ pub(crate) fn prompt_parts(input: &PromptInput<'_>) -> (String, String) {
                  The author's request is at the end. Answer in English. Don't give files."
             );
         }
+    }
+    let rules = kind_rules(input.kind).trim();
+    if !rules.is_empty() {
+        let _ = writeln!(out, "\n{rules}");
     }
     let _ = writeln!(
         out,
@@ -371,6 +387,7 @@ mod tests {
             draft: &draft,
             chat: "## author\n\nhi",
             request: "Přidej tajemství.",
+            kind: GameKind::Larp,
         });
         let order = [
             "# You are: Plot",
@@ -401,6 +418,7 @@ mod tests {
             draft: &[],
             chat: "",
             request: "?",
+            kind: GameKind::Larp,
         });
         assert!(p.contains("Don't give files."));
         assert!(!p.contains("Give **complete files**"));
@@ -409,6 +427,31 @@ mod tests {
 
     fn plot() -> Writer {
         parse("plot", BUILT_IN[0].1, false).unwrap()
+    }
+
+    #[test]
+    fn writers_are_told_the_rules_of_the_kind_of_game() {
+        let w = plot();
+        let ask = |kind| {
+            prompt_parts(&PromptInput {
+                writer: &w,
+                game: &[],
+                draft: &[],
+                chat: "",
+                request: "Ahoj",
+                kind,
+            })
+            .0
+        };
+        let evzentura = ask(GameKind::Evzentura);
+        assert!(
+            evzentura.contains("## This game is an Evžentura"),
+            "{evzentura}"
+        );
+        assert!(evzentura.find("Evžentura") < evzentura.find("## The larpidarium format"));
+        assert!(ask(GameKind::Adventura).contains("## This game is an adventure"));
+        let larp = ask(GameKind::Larp);
+        assert!(!larp.contains("## This game is"), "{larp}");
     }
 
     #[test]
@@ -428,6 +471,7 @@ mod tests {
             draft: &draft,
             chat: "<!-- turn: author -->\nAhoj",
             request: "Přidej tajemství.",
+            kind: GameKind::Larp,
         });
         assert!(prefix.starts_with("# You are: Plot"));
         assert!(prefix.contains("<format>"));
@@ -455,6 +499,7 @@ mod tests {
             draft: &[],
             chat: "",
             request: "Jedna",
+            kind: GameKind::Larp,
         });
         let draft = [("a.toml".to_owned(), "a = 1\n".to_owned())];
         let second = prompt_parts(&PromptInput {
@@ -463,6 +508,7 @@ mod tests {
             draft: &draft,
             chat: "<!-- turn: plot -->\nOdpověď",
             request: "Dvě",
+            kind: GameKind::Larp,
         });
         assert_eq!(first.0, second.0);
         assert_ne!(first.1, second.1);
@@ -477,6 +523,7 @@ mod tests {
             draft: &[],
             chat: " \n\n ",
             request: "  Ahoj  ",
+            kind: GameKind::Larp,
         });
         assert_eq!(suffix, "## The author's request\n\nAhoj\n");
     }

@@ -1,10 +1,11 @@
 [person]
 name = "Achilles"
 role = "npc"
+played_by = "org-dalibor"
+segment = "patro-4"
 color = "#d35400"
 
 [person.sheet]
-whereabouts = "Patro 4"
 poznamky = """
 vyčítá Odysseovi Trojskou válku, že on umřel, zatímco Odysseus žije
 lituje, že za života chtěl být slavným válečníkem, teď by radši žil skromný a dlouhý život

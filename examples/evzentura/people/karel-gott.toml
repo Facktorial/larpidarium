@@ -1,10 +1,11 @@
 [person]
 name = "Karel Gott"
 role = "npc"
+played_by = "org-evzen"
+segment = "patro-5"
 color = "#c0392b"
 
 [person.sheet]
-whereabouts = "Patro 5"
 poznamky = """
 dějové linie budou odkazovat na texty jeho písniček
 má písničku Noční Král => spojit s Nočním Králem z GoT? Zima se blíží stejně jako nicota?

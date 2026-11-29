@@ -1,6 +1,8 @@
 [person]
 name = "Gabriel"
 role = "npc"
+played_by = "org-tadeas"
+segment = "patro-3"
 color = "#8e44ad"
 
 [person.sheet]

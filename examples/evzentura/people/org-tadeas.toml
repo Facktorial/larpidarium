@@ -2,9 +2,3 @@
 name = "Tadeáš"
 role = "organizer"
 color = "#8e44ad"
-goals = [
-  "Ned Stark (Patro 1)",
-  "Pandorra (Patro 2)",
-  "Gabriel (Patro 3 (nebe), Patro 4 (?))",
-  "Karel Čapek (Patro 5)",
-]

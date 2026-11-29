@@ -1,10 +1,11 @@
 [person]
 name = "Pandorra"
 role = "npc"
+played_by = "org-tadeas"
+segment = "patro-2"
 color = "#8e44ad"
 
 [person.sheet]
-whereabouts = "Patro 2"
 poznamky = """
 má Pandořinu skříňku, ve které je MefiKarlův přístroj
 nejdřív říká, že je skříňka zamčená a že ji nesmíme otevírat - působí to, jako že naším cílem bude sehnat klíč a sebrat jí krabičku

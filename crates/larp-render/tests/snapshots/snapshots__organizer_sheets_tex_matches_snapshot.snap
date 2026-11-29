@@ -32,6 +32,11 @@ expression: "organizer_sheets_tex(&g, &refs, None).unwrap()"
 {\sffamily\footnotesize\textcolor{muted}{\MakeUppercase{Řád \& Kříž · Rozpis}}}\par\vspace{2pt}
 {\fontsize{24}{28}\selectfont\bfseries Organizátor\_ka\par}\vspace{2pt}
 {\itshape\textcolor{muted}{organizátor}}\par
+\orgpart{Hraješ}
+\begin{itemize}[nosep]
+\item \textbf{Krb \{věčný\} 100 \%} · celou hru · dává nápovědy
+\item \textbf{Duch \& spol\_ečník} · Ráno 50 \%
+\end{itemize}
 
 \orgpart{Vytížení}
 1 akcí, 0 rozhodnutí · nejvíc: Noc\_1 (1)\par
@@ -55,6 +60,26 @@ Org: schovej svíci \& čekej.\par
 {\small\color{muted}\itshape Hráči čtou: Hledáš světlo.\par}
 \flowline{Potřebuje}{Klíč \{starý\} {\color{muted}\textit{od Anna <Nováková> \#1}}}\flowline{Dává}{Svíce}
 \end{itemize}
+
+\clearpage\ifodd\value{page}\else\hbox{}\thispagestyle{empty}\clearpage\fi\setcounter{page}{1}
+
+\definecolor{accent}{HTML}{3E5C7A}
+\pagestyle{plain}
+{\color{accent}\rule{\linewidth}{4pt}}\par\vspace{6pt}
+{\sffamily\footnotesize\textcolor{muted}{\MakeUppercase{Řád \& Kříž · Rozpis}}}\par\vspace{2pt}
+{\fontsize{24}{28}\selectfont\bfseries Duch \& spol\_ečník\par}\vspace{2pt}
+{\itshape\textcolor{muted}{cizí postava}}\par
+{\itshape\textcolor{muted}{Hraje: Organizátor\_ka}}\par
+
+\orgpart{Vytížení}
+0 akcí, 0 rozhodnutí\par
+\vspace{4pt}{\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|c|c| }\hline
+Noc\_1 & Ráno 50 \%\\\hline
+0 & 0\\\hline
+\end{tabular}\end{adjustbox}}\par
+
+\orgpart{Průběh}
+{\itshape\textcolor{muted}{Nic na starosti.}}\par
 
 \clearpage\ifodd\value{page}\else\hbox{}\thispagestyle{empty}\clearpage\fi\setcounter{page}{1}
 

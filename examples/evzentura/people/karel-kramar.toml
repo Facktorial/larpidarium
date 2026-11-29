@@ -1,10 +1,11 @@
 [person]
 name = "Karel Kramář (?)"
 role = "npc"
+played_by = "org-ondra"
+segment = "patro-5"
 color = "#16a085"
 
 [person.sheet]
-whereabouts = "Patro 5"
 poznamky = """
 přirovnává Nicotu k bolševikům
 nesnáší Karla Marxe

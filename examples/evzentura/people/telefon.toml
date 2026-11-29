@@ -1,0 +1,11 @@
+[person]
+name = "Telefon ve sprše"
+role = "npc"
+segment = "all"
+hints = true
+
+[person.sheet]
+poznamky = """
+Dává nápovědy zvenku hry. V téhle Evžentuře to není postava, kterou hraje organizátor, ale telefon
+ve skutečné sprše.
+"""

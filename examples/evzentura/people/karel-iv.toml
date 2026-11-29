@@ -1,10 +1,11 @@
 [person]
 name = "Karel IV"
 role = "npc"
+played_by = "org-klatra"
+segment = "patro-5"
 color = "#27ae60"
 
 [person.sheet]
-whereabouts = "Patro 5"
 poznamky = """
 V poznámkách jen v tabulce rozmístění.
 """

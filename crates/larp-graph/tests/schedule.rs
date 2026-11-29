@@ -527,3 +527,81 @@ fn prepare_keeps_different_items_that_share_a_name_and_drops_repeats() {
     ids.sort();
     assert_eq!(ids, ["key-a", "key-b"]);
 }
+
+#[test]
+fn an_organizer_sheet_lists_the_characters_they_play_by_segment() {
+    let g = game(&[
+        (
+            "game.toml",
+            "[game]\ntitle = \"T\"\nlanguage = \"cs\"\nkind = \"evzentura\"\n",
+        ),
+        (
+            "segments.toml",
+            "[[segment]]\nid = \"p1\"\nname = \"Patro 1\"\n\n[[segment]]\nid = \"p2\"\nname = \"Patro 2\"\n",
+        ),
+        (
+            "people/org.toml",
+            "[person]\nname = \"Evžen\"\nrole = \"organizer\"\n",
+        ),
+        (
+            "people/b.toml",
+            "[person]\nname = \"Blake\"\nrole = \"npc\"\nplayed_by = \"org\"\nsegment = \"p2\"\n",
+        ),
+        (
+            "people/a.toml",
+            "[person]\nname = \"Atreyu\"\nrole = \"npc\"\nplayed_by = \"org\"\nsegment = \"p1\"\n",
+        ),
+        (
+            "people/k.toml",
+            "[person]\nname = \"Krb\"\nrole = \"npc\"\nplayed_by = \"org\"\nsegment = \"all\"\nhints = true\n",
+        ),
+        (
+            "people/x.toml",
+            "[person]\nname = \"Bez patra\"\nrole = \"npc\"\nplayed_by = \"org\"\n",
+        ),
+    ]);
+    let org = sheet(&g, "org");
+    let shown: Vec<(&str, &str, bool, bool)> = org
+        .plays
+        .iter()
+        .map(|p| (p.name.as_str(), p.segment.as_str(), p.everywhere, p.hints))
+        .collect();
+    assert_eq!(
+        shown,
+        vec![
+            ("Krb", "", true, true),
+            ("Atreyu", "Patro 1", false, false),
+            ("Blake", "Patro 2", false, false),
+            ("Bez patra", "", false, false),
+        ]
+    );
+    assert_eq!(org.played_by, "");
+    assert_eq!(sheet(&g, "a").played_by, "Evžen");
+    assert_eq!(sheet(&g, "a").plays, vec![]);
+}
+
+#[test]
+fn graph_data_carries_the_kind_and_the_casting() {
+    let g = game(&[
+        (
+            "game.toml",
+            "[game]\ntitle = \"T\"\nlanguage = \"cs\"\nkind = \"adventura\"\n",
+        ),
+        (
+            "people/org.toml",
+            "[person]\nname = \"Evžen\"\nrole = \"organizer\"\n",
+        ),
+        (
+            "people/k.toml",
+            "[person]\nname = \"Krb\"\nrole = \"npc\"\nplayed_by = \"org\"\nsegment = \"all\"\nhints = true\n",
+        ),
+    ]);
+    let data = larp_graph::build(&g, &[], None);
+    assert_eq!(data.kind, "adventura");
+    let krb = data.owners.iter().find(|o| o.id == "k").unwrap();
+    assert_eq!(krb.segment.as_deref(), Some("all"));
+    assert!(krb.hints);
+    assert_eq!(krb.played_by.as_deref(), Some("org"));
+    let org = data.owners.iter().find(|o| o.id == "org").unwrap();
+    assert_eq!((org.segment.as_deref(), org.hints), (None, false));
+}

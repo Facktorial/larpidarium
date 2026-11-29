@@ -140,12 +140,7 @@ pub fn profile(game: &Game, id: &Id) -> Option<Profile> {
         played_by: p
             .played_by
             .as_ref()
-            .map(|r| {
-                game.players
-                    .iter()
-                    .find(|x| x.id.get_ref() == r.get_ref())
-                    .map_or_else(|| r.get_ref().to_string(), |x| x.name.clone())
-            })
+            .map(|r| game.player_name(r.get_ref()))
             .unwrap_or_default(),
         factions: p.factions.iter().map(|f| name(f.get_ref())).collect(),
         goals: p.goals.clone(),

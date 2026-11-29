@@ -1,10 +1,11 @@
 [person]
 name = "Isaac Newton (?)"
 role = "npc"
+played_by = "org-ondra"
+segment = "patro-4"
 color = "#16a085"
 
 [person.sheet]
-whereabouts = "Patro 4"
 poznamky = """
 má Diferenciální počet - tají ho nebo ho nabízí zadarmo?
 má Teorii gravitace - ta nějak vystihuje analogii mezi Nicotou a černými děrami

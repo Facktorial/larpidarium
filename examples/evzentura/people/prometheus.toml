@@ -1,10 +1,11 @@
 [person]
 name = "Prométheus"
 role = "npc"
+played_by = "org-dalibor"
+segment = "patro-2"
 color = "#d35400"
 
 [person.sheet]
-whereabouts = "Patro 2"
 poznamky = """
 slouží jako neomezený zdroj „jater“
 něco s ohněm - dá nám oheň, nebo je tu za trest, že ho dal lidem dřív?

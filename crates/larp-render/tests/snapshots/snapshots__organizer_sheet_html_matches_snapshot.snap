@@ -45,6 +45,8 @@ expression: "organizer_sheet_html(&g, &s[0], None).unwrap()"
   <p class="game">Řád &amp; Kříž · Rozpis</p>
   <h1>Organizátor_ka</h1>
   <p class="role">organizátor</p>
+  <h2>Hraješ</h2>
+  <ul><li><b>Krb {věčný} 100 %</b> · celou hru · dává nápovědy</li><li><b>Duch &amp; spol_ečník</b> · Ráno 50 %</li></ul>
 
   <h2>Vytížení</h2>
   <p>1 akcí, 0 rozhodnutí · nejvíc: Noc_1 (1)</p>

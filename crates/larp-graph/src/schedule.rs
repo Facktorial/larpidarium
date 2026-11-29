@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use larp_model::model::{Node, Ref, Role, Thing};
+use larp_model::model::{ALL_SEGMENTS, Node, Ref, Role, Thing};
 use larp_model::{Game, Id};
 use serde::Serialize;
 
@@ -108,6 +108,82 @@ pub struct Schedule {
     pub prepare: Vec<ItemRef>,
     /// The owner's nodes by world segment.
     pub blocks: Vec<ScheduleBlock>,
+    /// For an organizer: the characters they play, in segment order.
+    pub plays: Vec<Played>,
+    /// For a character played by an organizer or a player: their name.
+    pub played_by: String,
+}
+
+/// A character an organizer plays (an Evžentura has one per floor).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Played {
+    /// Character name.
+    pub name: String,
+    /// Segment name; empty when the character has no segment or is there the whole game.
+    pub segment: String,
+    /// The character is there for the whole game (`segment = "all"`).
+    pub everywhere: bool,
+    /// The character gives hints.
+    pub hints: bool,
+}
+
+/// The name of whoever plays `owner`, or empty.
+fn played_by(game: &Game, owner: &Id) -> String {
+    game.people
+        .get(owner)
+        .and_then(|p| p.played_by.as_ref())
+        .map(|r| game.player_name(r.get_ref()))
+        .unwrap_or_default()
+}
+
+/// The characters `organizer` plays: those reachable the whole game first, then by segment
+/// order, then those without a segment.
+fn plays(game: &Game, organizer: &Id) -> Vec<Played> {
+    let order = |p: &larp_model::model::Person| match &p.segment {
+        Some(s) if s.get_ref().as_str() == ALL_SEGMENTS => 0,
+        Some(s) => game
+            .segments
+            .iter()
+            .position(|x| x.id.get_ref() == s.get_ref())
+            .map_or(usize::MAX - 1, |i| i + 1),
+        None => usize::MAX,
+    };
+    let mut mine: Vec<&larp_model::model::Person> = game
+        .people
+        .values()
+        .filter(|p| {
+            p.played_by
+                .as_ref()
+                .is_some_and(|b| b.get_ref() == organizer)
+        })
+        .collect();
+    mine.sort_by_key(|p| order(p));
+    mine.into_iter()
+        .map(|p| {
+            let everywhere = p
+                .segment
+                .as_ref()
+                .is_some_and(|s| s.get_ref().as_str() == ALL_SEGMENTS);
+            Played {
+                name: p.name.clone(),
+                segment: if everywhere {
+                    String::new()
+                } else {
+                    p.segment
+                        .as_ref()
+                        .map(|s| {
+                            game.segments
+                                .iter()
+                                .find(|x| x.id.get_ref() == s.get_ref())
+                                .map_or_else(|| s.get_ref().to_string(), |x| x.name.clone())
+                        })
+                        .unwrap_or_default()
+                },
+                everywhere,
+                hints: p.hints,
+            }
+        })
+        .collect()
 }
 
 /// Owners that get an organizer sheet: organizers, non-player characters, rooms and factions, by id.
@@ -234,6 +310,8 @@ pub fn schedule(game: &Game, owner: &Id) -> Schedule {
         load: load(game, &nodes),
         prepare: prepare(game, owner, &nodes, &item),
         blocks,
+        plays: plays(game, owner),
+        played_by: played_by(game, owner),
     }
 }
 

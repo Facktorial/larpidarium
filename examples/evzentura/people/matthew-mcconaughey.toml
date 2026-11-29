@@ -1,10 +1,11 @@
 [person]
 name = "Matthew McConaughey (?)"
 role = "npc"
+played_by = "org-fak"
+segment = "patro-1"
 color = "#2980b9"
 
 [person.sheet]
-whereabouts = "Patro 1"
 poznamky = """
 V poznámkách jen v tabulce rozmístění (s otazníkem). Disney ho chce naverbovat.
 """

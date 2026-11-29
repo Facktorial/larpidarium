@@ -5,6 +5,14 @@
     "game": {
       "additionalProperties": false,
       "properties": {
+        "kind": {
+          "description": "Kind of game: changes words, checks and the writers' hints (default larp).",
+          "enum": [
+            "larp",
+            "evzentura",
+            "adventura"
+          ]
+        },
         "language": {
           "description": "Language of the sheets.",
           "enum": [

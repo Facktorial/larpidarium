@@ -36,7 +36,22 @@ All files can also be edited from the browser with `larpidarium serve` (see belo
 [game]
 title    = "Ztracené opatství"
 language = "cs"            # "cs" or "en": labels on sheets and pages
+kind     = "larp"          # optional: "larp" (default), "evzentura" or "adventura"
 ```
+
+`kind` says what sort of game this is:
+
+- **larp**: player characters with sheets; everything below applies.
+- **evzentura**: participants move through floors (segments) and meet characters, each standing
+  for a place; organizers play several characters, one per floor (see *Casting* below). The viewer
+  calls segments *Patra* (floors); `check` warns about a character without a floor or without an
+  organizer who plays it.
+- **adventura**: a team goes through stations (segments) solving puzzles. The viewer calls segments
+  *Stanoviště* (stations); player characters need no `backstory`, `whereabouts` or `goals`.
+
+The AI writers on the writing page are told the rules of the kind. These rules are built into
+larpidarium (`crates/larpidarium/writers/_kind-*.md`); a game's own `writers/` folder cannot
+replace them.
 
 ## Actions and decisions
 
@@ -168,7 +183,25 @@ with = "novice-marta"
 text = "Bojíš se, co ví."
 ```
 
-Players need `backstory`, `whereabouts` and `goals`; `check` warns when one is missing.
+Players need `backstory`, `whereabouts` and `goals`; `check` warns when one is missing (not in an
+`adventura`).
+
+### Casting
+
+```toml
+# people/atreyu.toml (an Evžentura)
+[person]
+name      = "Atreyu"
+role      = "npc"
+played_by = "org-evzen"   # an organizer (a person with role = "organizer") or a player
+segment   = "patro-1"     # where the character is; "all" = reachable the whole game
+# hints   = true          # gives hints from outside the game (may be a prop nobody plays)
+```
+
+An organizer's sheet lists the characters they play, the whole-game ones first and then floor by
+floor; a character's sheet says who plays it. `check` warns when one organizer plays two characters
+in the same segment, and reports an error when `played_by` names a person who is not an organizer.
+The segment id `all` is reserved.
 
 Relationships between two player characters should go both ways: when one has a
 `[[person.relation]]` about the other and the other has none back, `check` warns (relationships
@@ -564,6 +597,10 @@ node editor in `serve` can set both.
 | Action that never happens / option never chosen in any playthrough | warning |
 | Player with no action, or no decision of their own              | warning |
 | Player sheet missing `backstory`, `whereabouts` or `goals`      | warning |
+| `played_by` names a person who is not an organizer, or the person itself | error |
+| An organizer plays two characters in the same segment          | warning |
+| Evžentura character without `segment` or organizer             | warning |
+| A segment with the reserved id `all`                           | error   |
 | Unknown file in the game folder                                | warning |
 | One-sided relationship between player characters               | warning |
 | Faction without members                                        | warning |

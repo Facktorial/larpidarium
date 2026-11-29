@@ -1,10 +1,11 @@
 [person]
 name = "William Blake"
 role = "npc"
+played_by = "org-fak"
+segment = "patro-2"
 color = "#2980b9"
 
 [person.sheet]
-whereabouts = "Patro 2"
 poznamky = """
 umí stvořit tygra a beránka, ale vždycky jen obojí současně, což má za důsledek, že tygr pokaždé sežere beránka a Blake je z toho smutný
 když hráči přinesou „játra“ (od Prométhea), nebo jiné maso, tygr sní to maso a beránka nechá být, hráči si beránka mohou nechat

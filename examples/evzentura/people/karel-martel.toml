@@ -1,10 +1,11 @@
 [person]
 name = "Karel Martel (?)"
 role = "npc"
+played_by = "org-fak"
+segment = "patro-5"
 color = "#2980b9"
 
 [person.sheet]
-whereabouts = "Patro 5"
 poznamky = """
 Martel znamená „kladivo“
 zabavuje půdu, aby ji mohl rozdat vojákům

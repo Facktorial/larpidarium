@@ -13,6 +13,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   `writers/`.
 - The writing page asks Claude directly when it can: through the `claude` command (Claude Code
   login) or the Claude API with `ANTHROPIC_API_KEY`, with Sonnet 5.5 or Opus 5.5.
+- Game kinds: `kind = "larp" | "evzentura" | "adventura"` in `game.toml` changes what the viewer
+  calls segments (floors, stations), which checks apply, and what the AI writers are told. People
+  can be played by an organizer (`played_by`), sit in a segment (`segment`, or `"all"` for the whole
+  game) and give hints (`hints = true`); organizer sheets list the characters they play per floor.
+  The Evžentura example uses them.
 - Rounds on the writing page: several writers and critics take turns on one draft (up to three
   times over), each building on the turns before; stop between turns, or go through them by copy
   and paste. With the `claude` command every writer can look things up in `world/`.

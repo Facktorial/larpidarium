@@ -1,10 +1,11 @@
 [person]
 name = "Zadkiel"
 role = "npc"
+played_by = "org-dalibor"
+segment = "patro-3"
 color = "#d35400"
 
 [person.sheet]
-whereabouts = "Patro 3 (nebe)"
 poznamky = """
 V poznámkách: obrázek zadku od Zadkiela (pro Antinoa).
 """

@@ -1,10 +1,11 @@
 [person]
 name = "Ned Stark"
 role = "npc"
+played_by = "org-tadeas"
+segment = "patro-1"
 color = "#8e44ad"
 
 [person.sheet]
-whereabouts = "Patro 1"
 poznamky = """
 je v prvním patře, mluví o tom, že se blíží zima, respektive Nicota
 možná vpašovat narážku na nějakou blbost, co udělal v první knížce?

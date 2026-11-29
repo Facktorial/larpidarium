@@ -150,7 +150,29 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         'Click a person or item: highlight its storyline.',
     },
   };
-  const t = TEXT[G.language] || TEXT.en;
+  // Words for segments by game kind: an Evžentura has floors, an adventure has stations.
+  const KIND_WORDS = {
+    evzentura: {
+      cs: { segments: 'Patra', noSegment: 'Bez patra', segment: 'Patro', crossing: 'přechod mezi patry',
+        newSegment: '+ Patro', editSegment: 'Upravit patro', tabSegments: 'Patra', balIdle: 'Patra bez akce',
+        noPlayers: 'V Evžentuře hrají postavy organizátoři: kdo koho hraje, ukazuje sloupec Hraje v Postavách a listy organizátorů.' },
+      en: { segments: 'Floors', noSegment: 'No floor', segment: 'Floor', crossing: 'crosses floors',
+        newSegment: '+ Floor', editSegment: 'Edit floor', tabSegments: 'Floors', balIdle: 'Floors with nothing to do',
+        noPlayers: 'In an Evžentura organizers play the characters: the Played by column in Characters and the organizer sheets show who plays whom.' },
+    },
+    adventura: {
+      cs: { segments: 'Stanoviště', noSegment: 'Bez stanoviště', segment: 'Stanoviště', crossing: 'přechod mezi stanovišti',
+        newSegment: '+ Stanoviště', editSegment: 'Upravit stanoviště', tabSegments: 'Stanoviště', balIdle: 'Stanoviště bez akce' },
+      en: { segments: 'Stations', noSegment: 'No station', segment: 'Station', crossing: 'crosses stations',
+        newSegment: '+ Station', editSegment: 'Edit station', tabSegments: 'Stations', balIdle: 'Stations with nothing to do' },
+    },
+  };
+  const HINTS = { cs: 'dává nápovědy', en: 'gives hints' };
+  const t = {
+    ...(TEXT[G.language] || TEXT.en),
+    ...(KIND_WORDS[G.kind]?.[G.language] ?? {}),
+    hintsGiver: HINTS[G.language] ?? HINTS.en,
+  };
 
   const owners = new Map(G.owners.map((o) => [o.id, o]));
   const segments = new Map(G.segments.map((s) => [s.id, s]));
@@ -1652,14 +1674,18 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   // ---------- summary tables (tabs) ----------
   const segIndex = new Map(G.segments.map((s, i) => [s.id, i]));
   const segName = (id) => segments.get(id)?.name ?? (id || t.noSegment);
-  const playerName = (id) => G.players.find((p) => p.id === id)?.name ?? id;
+  // `played_by` names a player, or an organizer (in an Evžentura).
+  const playerName = (id) => G.players.find((p) => p.id === id)?.name ?? owners.get(id)?.name ?? id;
   const people = G.owners.filter((o) => o.kind === 'person');
   const rooms = G.owners.filter((o) => o.kind === 'room');
   const factions = G.owners.filter((o) => o.kind === 'faction');
   /** Index range of segments a character lives in. */
   const lifeRange = (o) => [o.enters ? segIndex.get(o.enters) ?? 0 : 0,
     o.dies ? segIndex.get(o.dies) ?? G.segments.length - 1 : G.segments.length - 1];
-  const hasLives = G.players.length > 0 || people.some((o) => o.enters || o.dies || o.played_by);
+  // Lives (enters, dies, players taking turns) are a LARP thing; an organizer playing a character
+  // in an Evžentura is shown only in the "Played by" column.
+  const hasLives = G.players.length > 0 || people.some((o) => o.enters || o.dies);
+  const hasCasting = hasLives || people.some((o) => o.played_by);
   const nodeThings = (n, key) => [...n[key], ...n.options.flatMap((o) => o[key])];
 
   /** A clickable chip that shows a node in the graph. */
@@ -1781,8 +1807,14 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       }, sort: (o) => o.name },
       { label: t.role, cell: (o) => [t[o.role], o.outside_cycle ? t.outside : null].filter(Boolean).join(' · ') },
       ...(factions.length ? [{ label: t.factions, cell: (o) => o.factions.map(ownerName).join(', '), sort: (o) => o.factions.join() }] : []),
+      ...(people.some((o) => o.segment || o.hints) ? [{
+        label: t.segment,
+        cell: (o) => [o.segment === 'all' ? t.wholeGame : o.segment ? segName(o.segment) : '', o.hints ? t.hintsGiver : '']
+          .filter(Boolean).join(' · '),
+        sort: (o) => (o.segment === 'all' ? -1 : segIndex.get(o.segment) ?? 1e9),
+      }] : []),
+      ...(hasCasting ? [{ label: t.playedBy, cell: (o) => (o.played_by ? playerName(o.played_by) : '') }] : []),
       ...(hasLives ? [
-        { label: t.playedBy, cell: (o) => (o.played_by ? playerName(o.played_by) : '') },
         { label: t.life, cell: lifeText, sort: (o) => lifeRange(o)[0] * 1000 + lifeRange(o)[1] },
       ] : []),
       { label: t.acts, cell: (o) => [...new Set(nodes.filter((n) => n.owners.some((oid) => involves(oid, o.id))).map(segKey))]

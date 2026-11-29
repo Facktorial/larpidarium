@@ -1,10 +1,11 @@
 [person]
 name = "Walt Disney"
 role = "npc"
+played_by = "org-klatra"
+segment = "patro-2"
 color = "#27ae60"
 
 [person.sheet]
-whereabouts = "Patro 2"
 poznamky = """
 může legálně zabít postavu, která má účet DisneyPlus
 symbol korporátů a kapitalismu

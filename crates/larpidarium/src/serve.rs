@@ -706,6 +706,10 @@ fn prepare(
         draft: &draft,
         chat: &chat,
         request: &b.request,
+        // A game that does not load (say, a TOML error being fixed) gets the LARP rules.
+        kind: shown(&larp_model::load(&game))
+            .map(|g| g.meta.kind)
+            .unwrap_or_default(),
     });
     Ok(Prepared {
         writer,
@@ -1493,6 +1497,19 @@ mod tests {
     fn prompt_of(r: &Response) -> String {
         assert_eq!(r.status, 200, "{}", text(r));
         json(r)["prompt"].as_str().unwrap().to_owned()
+    }
+
+    #[test]
+    fn the_prompt_carries_the_rules_of_the_games_kind() {
+        let dir = game_dir("prompt-kind");
+        let body = serde_json::json!({ "writer": "plot", "request": "Ahoj" }).to_string();
+        assert!(!prompt_of(&post(&dir, "/api/prompt", &body)).contains("## This game is"));
+        let game = fs::read_to_string(dir.join("game.toml")).unwrap();
+        let game = game.replacen("[game]\n", "[game]\nkind = \"evzentura\"\n", 1);
+        fs::write(dir.join("game.toml"), game).unwrap();
+        let p = prompt_of(&post(&dir, "/api/prompt", &body));
+        assert!(p.contains("## This game is an Evžentura"), "{}", &p[..400]);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

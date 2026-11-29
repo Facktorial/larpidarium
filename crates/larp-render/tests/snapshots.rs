@@ -11,7 +11,7 @@ use larp_render::{
     organizer_sheet_html, organizer_sheets_tex, player_sheet_html, player_sheets_tex,
 };
 
-/// Two players in a two-step cycle, an organizer and a room. Texts are Czech and contain
+/// Two players in a two-step cycle, an organizer who plays two characters, and a room. Texts are Czech and contain
 /// characters that HTML and LaTeX must escape.
 fn game() -> Game {
     let files = [
@@ -42,6 +42,14 @@ fn game() -> Game {
         (
             "people/org.toml",
             "[person]\nname = \"Organizátor_ka\"\nrole = \"organizer\"\ncolor = \"#2e86c1\"\n",
+        ),
+        (
+            "people/duch.toml",
+            "[person]\nname = \"Duch & spol_ečník\"\nrole = \"npc\"\nplayed_by = \"org\"\nsegment = \"rano\"\n",
+        ),
+        (
+            "people/krb.toml",
+            "[person]\nname = \"Krb {věčný} 100 %\"\nrole = \"npc\"\nplayed_by = \"org\"\nsegment = \"all\"\nhints = true\n",
         ),
         ("rooms.toml", "[[room]]\nid = \"kaple\"\nname = \"Kaple\"\n"),
         (
@@ -117,9 +125,18 @@ fn organizer_sheet_html_matches_snapshot() {
 }
 
 #[test]
+fn a_played_character_sheet_says_who_plays_it() {
+    let g = game();
+    let s = schedules(&g, &["duch"]);
+    let html = organizer_sheet_html(&g, &s[0], None).unwrap();
+    assert!(html.contains("Hraje: Organizátor_ka"), "{html}");
+    assert!(html.contains("Duch &amp; spol_ečník"), "{html}");
+}
+
+#[test]
 fn organizer_sheets_tex_matches_snapshot() {
     let g = game();
-    let s = schedules(&g, &["org", "kaple"]);
+    let s = schedules(&g, &["org", "duch", "kaple"]);
     let refs: Vec<&Schedule> = s.iter().collect();
     insta::assert_snapshot!(organizer_sheets_tex(&g, &refs, None).unwrap());
 }

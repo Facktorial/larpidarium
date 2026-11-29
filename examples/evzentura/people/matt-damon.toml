@@ -1,10 +1,11 @@
 [person]
 name = "Matt Damon"
 role = "npc"
+played_by = "org-ondra"
+segment = "patro-1"
 color = "#16a085"
 
 [person.sheet]
-whereabouts = "Patro 1"
 poznamky = """
 V poznámkách jen v tabulce rozmístění. Disney ho chce naverbovat.
 """

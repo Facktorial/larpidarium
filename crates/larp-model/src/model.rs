@@ -88,6 +88,36 @@ pub enum Language {
     En,
 }
 
+/// What kind of game this is. It changes the words the viewer uses for segments, which
+/// checks apply, and what the AI writers are told.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GameKind {
+    /// A LARP: player characters with sheets (the default).
+    #[default]
+    Larp,
+    /// An Evžentura: organizers play several characters, one per floor (segment), and every
+    /// character stands for a place.
+    Evzentura,
+    /// An adventure: a team goes through stations (segments) solving puzzles, with hints.
+    Adventura,
+}
+
+impl GameKind {
+    /// `"larp"`, `"evzentura"` or `"adventura"`, as written in `game.toml`.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Larp => "larp",
+            Self::Evzentura => "evzentura",
+            Self::Adventura => "adventura",
+        }
+    }
+}
+
+/// The value of a person's `segment` that means "in every segment, for the whole game".
+pub const ALL_SEGMENTS: &str = "all";
+
 /// The `[game]` table of `game.toml`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -96,6 +126,9 @@ pub struct GameMeta {
     pub title: String,
     /// Language of the texts.
     pub language: Language,
+    /// What kind of game this is; `larp` when not given.
+    #[serde(default)]
+    pub kind: GameKind,
     /// Names of the steps every cycle goes through (e.g. the 8 steps of the story circle).
     #[serde(default)]
     pub steps: Vec<String>,
@@ -564,8 +597,15 @@ pub struct Person {
     /// Factions the person belongs to (`factions.toml`).
     #[serde(default)]
     pub factions: Vec<Ref>,
-    /// The player (from `players.toml`) who plays this character.
+    /// Who plays this character: a player from `players.toml`, or an organizer (a person with
+    /// `role = "organizer"`), as in an Evžentura.
     pub played_by: Option<Ref>,
+    /// The segment where this character is (an Evžentura floor), or [`ALL_SEGMENTS`] for a
+    /// character that stays reachable the whole game.
+    pub segment: Option<Ref>,
+    /// The character gives hints from outside the game (it can also be a prop, such as a phone).
+    #[serde(default)]
+    pub hints: bool,
     /// First segment of the character's life; without it, the character exists from the start.
     pub enters: Option<Ref>,
     /// The character's life starts when this person dies (reincarnation); replaces `enters`.
@@ -627,6 +667,18 @@ pub struct Faction {
 }
 
 impl Game {
+    /// The name of whoever `played_by` names: a player from `players.toml` or an organizer.
+    /// Falls back to the id when it names neither.
+    #[must_use]
+    pub fn player_name(&self, id: &Id) -> String {
+        self.players
+            .iter()
+            .find(|p| p.id.get_ref() == id)
+            .map(|p| p.name.clone())
+            .or_else(|| self.people.get(id).map(|p| p.name.clone()))
+            .unwrap_or_else(|| id.to_string())
+    }
+
     /// True when `owners` names `who` directly, or names a faction `who` belongs to.
     ///
     /// Use it wherever "does this person own that action or item" is asked, so faction

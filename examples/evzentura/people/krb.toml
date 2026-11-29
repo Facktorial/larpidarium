@@ -1,6 +1,8 @@
 [person]
 name = "Krb"
 role = "npc"
+played_by = "org-dalibor"
+segment = "all"
 color = "#d35400"
 
 [person.sheet]

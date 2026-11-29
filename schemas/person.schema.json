@@ -52,6 +52,10 @@
           },
           "type": "array"
         },
+        "hints": {
+          "description": "Gives hints from outside the game (can be a prop).",
+          "type": "boolean"
+        },
         "name": {
           "description": "Display name.",
           "type": "string"
@@ -104,7 +108,7 @@
           "type": "array"
         },
         "played_by": {
-          "description": "Id of the player (players.toml) who plays this character.",
+          "description": "Id of who plays this character: a player (players.toml) or an organizer.",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
           "type": "string"
         },
@@ -145,6 +149,11 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "segment": {
+          "description": "Id of the segment where the character is (an Evžentura floor), or \"all\" for the whole game.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
         },
         "sheet": {
           "additionalProperties": {

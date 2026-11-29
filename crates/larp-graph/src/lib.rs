@@ -36,6 +36,8 @@ pub struct GraphData {
     pub title: String,
     /// `"cs"` or `"en"`.
     pub language: &'static str,
+    /// `"larp"`, `"evzentura"` or `"adventura"`.
+    pub kind: &'static str,
     /// Segments in display order.
     pub segments: Vec<SegmentView>,
     /// Item category ids, for the editor.
@@ -314,8 +316,12 @@ pub struct OwnerView {
     pub role: Option<&'static str>,
     /// `#rrggbb`.
     pub color: String,
-    /// Player id who plays this character.
+    /// Who plays this character: a player id or an organizer's person id.
     pub played_by: Option<String>,
+    /// The person's segment (an Evžentura floor), or `"all"`.
+    pub segment: Option<String>,
+    /// The person gives hints.
+    pub hints: bool,
     /// Segment id of the first segment of the character's life.
     pub enters: Option<String>,
     /// Segment id in which the character dies.
@@ -575,6 +581,14 @@ fn attach_raw(data: &mut GraphData, raw: &Game) {
     }
 }
 
+/// `"cs"` or `"en"`.
+fn language_code(game: &Game) -> &'static str {
+    match game.meta.language {
+        larp_model::model::Language::Cs => "cs",
+        larp_model::model::Language::En => "en",
+    }
+}
+
 /// [`build`] on a game whose links are already expanded.
 fn build_shown(
     game: &Game,
@@ -604,10 +618,8 @@ fn build_shown(
 
     GraphData {
         title: game.meta.title.clone(),
-        language: match game.meta.language {
-            larp_model::model::Language::Cs => "cs",
-            larp_model::model::Language::En => "en",
-        },
+        language: language_code(game),
+        kind: game.meta.kind.as_str(),
         segments: game
             .segments
             .iter()
@@ -987,6 +999,8 @@ fn owners(game: &Game) -> Vec<OwnerView> {
             .as_ref()
             .map_or(DEFAULT_COLOR.to_owned(), |c| safe_color(c.get_ref())),
         played_by: p.played_by.as_ref().map(|r| r.get_ref().to_string()),
+        segment: p.segment.as_ref().map(|r| r.get_ref().to_string()),
+        hints: p.hints,
         enters: p.enters.as_ref().map(|r| r.get_ref().to_string()),
         dies: match p.death() {
             Some(Death::Segment(s)) => Some(s.to_string()),
@@ -1022,6 +1036,8 @@ fn owners(game: &Game) -> Vec<OwnerView> {
             .as_ref()
             .map_or(DEFAULT_COLOR.to_owned(), |c| safe_color(c.get_ref())),
         played_by: None,
+        segment: None,
+        hints: false,
         enters: None,
         dies: None,
         dies_step: None,
@@ -1044,6 +1060,8 @@ fn owners(game: &Game) -> Vec<OwnerView> {
             .as_ref()
             .map_or(DEFAULT_COLOR.to_owned(), |c| safe_color(c.get_ref())),
         played_by: None,
+        segment: None,
+        hints: false,
         enters: None,
         dies: None,
         dies_step: None,

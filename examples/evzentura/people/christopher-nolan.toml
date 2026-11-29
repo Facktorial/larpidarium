@@ -1,10 +1,11 @@
 [person]
 name = "Christopher Nolan"
 role = "npc"
+played_by = "org-klatra"
+segment = "patro-1"
 color = "#27ae60"
 
 [person.sheet]
-whereabouts = "Patro 1"
 poznamky = """
 přišel do pekla, aby natočil film
 interakce s Odysseem (věděl, že ho tu potká?)

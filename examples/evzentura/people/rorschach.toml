@@ -1,10 +1,11 @@
 [person]
 name = "Rorschach"
 role = "npc"
+played_by = "org-fak"
+segment = "patro-3"
 color = "#2980b9"
 
 [person.sheet]
-whereabouts = "Patro 3 (nebe)"
 poznamky = """
 prozrazuje, že v pekle dřív vládl MefiKarel (kdyby si to hráči nepamatovali)
 prozrazuje, že MefiKarel z pekla odešel a potlouká se na zemi
