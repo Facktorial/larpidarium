@@ -13,8 +13,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 - **Přechody** tab in an Evžentura or adventure: for each floor (station) the way in, the action
   that leads to the next one or to an ending, the steps to it, and ⚠ where no action leads on.
-- `larpidarium new [folder]` creates a game, asking for title, language, kind, number of parts
-  and organizers (Enter takes the default; flags and `--yes` skip the questions).
+- `larpidarium new` creates a game, asking one by one for its name, folder, language, kind,
+  number of parts and organizers (Enter takes the default; flags and `--yes` skip the questions).
+  In the repository, `cargo larpidarium <command>` runs it without installing.
 - Release workflow: a tag `v<version>` builds Linux, macOS and Windows archives and publishes a
   GitHub release with the changelog section as notes (`just release-prep`, `docs/releasing.md`).
 - **+ Postava** under `serve`: add, edit (✎ in the legend) and delete people in the browser (name,

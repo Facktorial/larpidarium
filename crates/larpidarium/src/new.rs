@@ -55,14 +55,10 @@ pub(crate) fn run(answers: &Answers) -> Result<()> {
         ask,
     };
 
-    let dir = match &answers.dir {
-        Some(d) => d.clone(),
-        None => PathBuf::from(q.text("Folder of the new game", "moje-hra")?),
-    };
-    if dir.join("game.toml").exists() {
-        return Err(miette!("{} already has a game.toml", dir.display()));
+    if ask {
+        writeln!(q.out, "New game. Enter takes the answer in [brackets].\n").into_diagnostic()?;
     }
-    let config = q.config(&dir, answers)?;
+    let (dir, config) = q.config(answers.dir.as_deref(), answers)?;
     create(&dir, &config)?;
     writeln!(q.out, "\n✔ created {}", dir.display()).into_diagnostic()?;
 
@@ -70,12 +66,18 @@ pub(crate) fn run(answers: &Answers) -> Result<()> {
         crate::schema::run(&dir)?;
     }
     let shown = dir.display();
+    // `cargo run` (and so the `cargo larpidarium` alias) sets CARGO for the program.
+    let program = if std::env::var_os("CARGO").is_some() {
+        "cargo larpidarium"
+    } else {
+        "larpidarium"
+    };
     if q.yes_no("Open it in the browser now (larpidarium serve)?", ask)? {
         return crate::serve::run(&dir, 7878, true);
     }
     writeln!(
         q.out,
-        "\nNext: larpidarium serve {shown} --open\n      then + Postava, + Segment, + Předmět / info, + Akce in the Editing panel."
+        "\nNext: {program} serve {shown} --open\n      then + Postava, + Segment, + Předmět / info, + Akce in the Editing panel."
     )
     .into_diagnostic()?;
     Ok(())
@@ -165,16 +167,29 @@ impl<R: BufRead, W: Write> Questions<'_, R, W> {
         }
     }
 
-    fn config(&mut self, dir: &Path, answers: &Answers) -> Result<Config> {
+    /// Asks, in order: name, folder (unless given), language, kind, parts, organizers.
+    fn config(&mut self, dir: Option<&Path>, answers: &Answers) -> Result<(PathBuf, Config)> {
         let folder = dir
-            .file_name()
+            .and_then(Path::file_name)
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         let title = match &answers.title {
             Some(t) if t.trim().is_empty() => return Err(miette!("--title must not be empty")),
             Some(t) => t.trim().to_owned(),
-            None => self.text("Title", &default_title(&folder))?,
+            None => self.text("Name of the game", &default_title(&folder))?,
         };
+        let dir = if let Some(d) = dir {
+            d.to_path_buf()
+        } else {
+            let mut default = slug(&title);
+            if default.is_empty() {
+                "moje-hra".clone_into(&mut default);
+            }
+            PathBuf::from(self.text("Folder to create it in", &default)?)
+        };
+        if dir.join("game.toml").exists() {
+            return Err(miette!("{} already has a game.toml", dir.display()));
+        }
         let language = match &answers.language {
             Some(l) => check_choice(l, &["cs", "en"], "--language")?,
             None => self.choice("Language of the game (cs, en)", &["cs", "en"], "cs")?,
@@ -221,13 +236,16 @@ impl<R: BufRead, W: Write> Questions<'_, R, W> {
                 }
             },
         };
-        Ok(Config {
-            title,
-            language,
-            kind,
-            segments,
-            organizers,
-        })
+        Ok((
+            dir,
+            Config {
+                title,
+                language,
+                kind,
+                segments,
+                organizers,
+            },
+        ))
     }
 }
 
@@ -382,7 +400,31 @@ mod tests {
             out: &mut out,
             ask: true,
         };
-        q.config(Path::new("moje-hra"), answers).unwrap()
+        q.config(Some(Path::new("moje-hra")), answers).unwrap().1
+    }
+
+    #[test]
+    fn without_a_folder_the_name_comes_first_and_gives_the_folder() {
+        let mut input = "Evžentura 2027\n\nen\nevzentura\n\n\n".as_bytes();
+        let mut out = Vec::new();
+        let mut q = Questions {
+            input: &mut input,
+            out: &mut out,
+            ask: true,
+        };
+        let (dir, c) = q.config(None, &Answers::default()).unwrap();
+        assert_eq!(dir, PathBuf::from("evzentura-2027"));
+        assert_eq!(
+            (c.title.as_str(), c.kind.as_str(), c.segments),
+            ("Evžentura 2027", "evzentura", 5)
+        );
+        let asked = String::from_utf8(out).unwrap();
+        let name = asked.find("Name of the game").unwrap();
+        let folder = asked
+            .find("Folder to create it in [evzentura-2027]")
+            .unwrap();
+        let kind = asked.find("Kind of game").unwrap();
+        assert!(name < folder && folder < kind, "{asked}");
     }
 
     #[test]
@@ -437,7 +479,7 @@ mod tests {
             out: &mut out,
             ask: false,
         };
-        assert!(q.config(Path::new("x"), &bad).is_err());
+        assert!(q.config(Some(Path::new("x")), &bad).is_err());
     }
 
     #[test]
@@ -538,7 +580,7 @@ mod tests {
                 ..Answers::default()
             },
         ] {
-            assert!(q.config(Path::new("x"), &bad).is_err(), "{bad:?}");
+            assert!(q.config(Some(Path::new("x")), &bad).is_err(), "{bad:?}");
         }
         let c = ask("\n\n\n\n!!!\nAnn, ann\nAnn, Bob\n", &Answers::default());
         assert_eq!(c.organizers, ["Ann", "Bob"]);

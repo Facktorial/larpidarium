@@ -86,9 +86,11 @@
 
     <h2 id="spusteni">Spuštění a nová hra</h2>
     <p>Nová hra je složka s jediným povinným souborem <code>game.toml</code>. Nejsnáz ji založíš příkazem
-      <code>new</code>: zeptá se na název, jazyk, druh hry, počet částí (dějství, pater, stanovišť) a organizátory.
-      Enter vezme výchozí hodnotu v hranatých závorkách. Nakonec nabídne napovídání ve VS Code a rovnou otevře prohlížeč.</p>
-<pre><code>larpidarium new ~/hry/moje-hra</code></pre>
+      <code>new</code>: postupně se zeptá na název, složku (navrhne ji podle názvu), jazyk, druh hry, počet částí
+      (dějství, pater, stanovišť) a organizátory. Enter vezme odpověď v hranatých závorkách. Nakonec nabídne napovídání
+      ve VS Code a rovnou otevře prohlížeč.</p>
+<pre><code>cargo larpidarium new     # ve složce repozitáře, bez instalace
+larpidarium new           # po cargo install --path crates/larpidarium</code></pre>
     <p>Totéž ručně:</p>
 <pre><code>mkdir -p ~/hry/moje-hra
 cat &gt; ~/hry/moje-hra/game.toml &lt;&lt;'TOML'

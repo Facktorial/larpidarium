@@ -25,26 +25,31 @@ characters per floor), `Evzentura_29_11` (the Evžentura of 29 November, made on
 ## Start a new game
 
 A game is a folder; only `game.toml` is required. Keep it outside this repository (or in
-`target/` to try things). The `new` command creates it and asks for the settings; Enter takes the
-default shown in brackets:
+`target/` to try things). The `new` command asks the questions one by one and creates it; Enter
+takes the answer in brackets. In this repository `cargo larpidarium` runs the program without
+installing it (an alias in `.cargo/config.toml`):
 
 ```sh
-cargo run -p larpidarium -- new ~/hry/moje-hra
+cargo larpidarium new
 ```
 
 ```text
-Title [Moje hra]: Evžentura 2027
+New game. Enter takes the answer in [brackets].
+
+Name of the game [Moje hra]: Evžentura 2027
+Folder to create it in [evzentura-2027]: ~/hry/evzentura-2027
 Language of the game (cs, en) [cs]:
 Kind of game [larp]: evzentura
 How many parts (Patro 1, Patro 2, …; 0 = none) [5]: 3
 Organizers, separated by commas (empty = none): Evžen, Klátra
-✔ created ~/hry/moje-hra
+✔ created ~/hry/evzentura-2027
 Set up autocomplete for VS Code (Even Better TOML)? (Y/n):
 Open it in the browser now (larpidarium serve)? (Y/n):
 ```
 
 It writes `game.toml`, `segments.toml` (the parts) and `people/org-<name>.toml` for each
-organizer. Flags answer questions in advance (`--title`, `--language`, `--kind`, `--segments`,
+organizer. A folder on the command line (`cargo larpidarium new ~/hry/x`) skips that question;
+flags answer others in advance (`--title`, `--language`, `--kind`, `--segments`,
 `--organizers`); `--yes` takes the defaults for the rest without asking (including the
 autocomplete files, but not opening the browser). It refuses a folder that already has any of
 the files it would write.

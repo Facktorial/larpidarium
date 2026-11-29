@@ -1,0 +1,4 @@
+# `cargo larpidarium <command>` in this repository runs the program without installing it,
+# e.g. `cargo larpidarium new` or `cargo larpidarium serve examples/lost-abbey --open`.
+[alias]
+larpidarium = "run --quiet --package larpidarium --"
