@@ -5,6 +5,7 @@ owners = ["lista-zalozek", "ty"]
 needs = ["detail-uzlu"]
 gives = ["prehled-zalozek"]
 text = """
-Postavy, Místa, Předměty a info, Stanoviště, Problémy, Rovnováha… Zkus záložku Místa v tomhle návodu.
+Postavy, Místa, Předměty a info, Stanoviště, Přechody, Problémy… Zkus záložku Přechody:
+ukáže, jak se dostaneš na další stanoviště tohohle návodu.
 """
 brief = "Přepni pár záložek nad grafem."

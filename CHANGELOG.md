@@ -11,6 +11,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- **Přechody** tab in an Evžentura or adventure: for each floor (station) the way in, the action
+  that leads to the next one or to an ending, the steps to it, and ⚠ where no action leads on.
 - `larpidarium new [folder]` creates a game, asking for title, language, kind, number of parts
   and organizers (Enter takes the default; flags and `--yes` skip the questions).
 - Release workflow: a tag `v<version>` builds Linux, macOS and Windows archives and publishes a

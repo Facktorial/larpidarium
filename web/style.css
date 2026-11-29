@@ -337,3 +337,11 @@ svg.relations .rel-label { fill: var(--text-color, #ddd); font-size: 12px; }
 .low { background: rgba(230, 126, 34, .22); color: #f5b041; border-radius: 3px; padding: 0 .3em; font-weight: 600; }
 [data-theme="light"] .low { background: #fdebd0; color: #8a4b08; }
 .hint a { color: var(--text-color); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Přechody (floor exits) tab */
+.exits { max-width: 60rem; }
+.exit-card { border: 1px solid var(--border, #8884); border-radius: 8px; padding: .6em 1em; margin: .8em 0; }
+.exit-card h3 { margin: .2em 0 .4em; }
+.exit-line { margin: .3em 0; }
+.exit-list, .exit-steps { margin: .2em 0 .5em 1.2em; padding-left: 1em; }
+.exits .warn { color: var(--warn, #c9853a); }

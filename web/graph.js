@@ -159,16 +159,32 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     evzentura: {
       cs: { segments: 'Patra', noSegment: 'Bez patra', segment: 'Patro', crossing: 'přechod mezi patry',
         newSegment: '+ Patro', editSegment: 'Upravit patro', tabSegments: 'Patra', balIdle: 'Patra bez akce',
+        tabExits: 'Přechody', exitHelp: 'Jak se hráči dostanou do dalšího patra. Vstup je to, co z nižšího patra potřebuje nejvíc akcí patra; přechod dál je akce, která dá vstup některého vyššího patra, nebo konec hry; pod ní akce v patře, které k ní vedou.',
+        exitIn: 'Vstup', exitOut: 'Přechod dál', exitPath: 'Cesta k přechodu', exitNote: 'Poznámka k patru', exitOther: 'Další z nižších pater',
+        exitStart: 'začátek hry', exitNone: '⚠ žádná akce nevede do dalšího patra', exitNoEnd: '⚠ žádná akce nedává konec hry',
+        exitNoIn: '⚠ do patra nevede žádná akce', exitEmpty: '⚠ patro nemá žádnou akci', exitGiven: '⚠ žádná akce to nedává, je jen výchozí', exitEnd: 'konec hry',
         noPlayers: 'V Evžentuře hrají postavy organizátoři: kdo koho hraje, ukazuje sloupec Hraje v Postavách a listy organizátorů.' },
       en: { segments: 'Floors', noSegment: 'No floor', segment: 'Floor', crossing: 'crosses floors',
         newSegment: '+ Floor', editSegment: 'Edit floor', tabSegments: 'Floors', balIdle: 'Floors with nothing to do',
+        tabExits: 'Exits', exitHelp: 'How players get to the next floor. The way in is what most actions of the floor need from a lower floor; the way on is an action that gives the way in of a higher floor, or an ending; below it, the actions on the floor that lead to it.',
+        exitIn: 'Way in', exitOut: 'Way on', exitPath: 'Steps to it', exitNote: 'Note on the floor', exitOther: 'Also from lower floors',
+        exitStart: 'start of the game', exitNone: '⚠ no action leads to the next floor', exitNoEnd: '⚠ no action gives an ending',
+        exitNoIn: '⚠ no action leads to this floor', exitEmpty: '⚠ the floor has no actions', exitGiven: '⚠ no action gives it, only starting', exitEnd: 'ending',
         noPlayers: 'In an Evžentura organizers play the characters: the Played by column in Characters and the organizer sheets show who plays whom.' },
     },
     adventura: {
       cs: { segments: 'Stanoviště', noSegment: 'Bez stanoviště', segment: 'Stanoviště', crossing: 'přechod mezi stanovišti',
-        newSegment: '+ Stanoviště', editSegment: 'Upravit stanoviště', tabSegments: 'Stanoviště', balIdle: 'Stanoviště bez akce' },
+        newSegment: '+ Stanoviště', editSegment: 'Upravit stanoviště', tabSegments: 'Stanoviště', balIdle: 'Stanoviště bez akce',
+        tabExits: 'Přechody', exitHelp: 'Jak se tým dostane na další stanoviště. Vstup je to, co z dřívějších stanovišť potřebuje nejvíc akcí stanoviště; přechod dál je akce, která dá vstup dalšího stanoviště, nebo konec hry; pod ní akce, které k ní vedou.',
+        exitIn: 'Vstup', exitOut: 'Přechod dál', exitPath: 'Cesta k přechodu', exitNote: 'Poznámka ke stanovišti', exitOther: 'Další z dřívějších stanovišť',
+        exitStart: 'začátek hry', exitNone: '⚠ žádná akce nevede na další stanoviště', exitNoEnd: '⚠ žádná akce nedává konec hry',
+        exitNoIn: '⚠ na stanoviště nevede žádná akce', exitEmpty: '⚠ stanoviště nemá žádnou akci', exitGiven: '⚠ žádná akce to nedává, je jen výchozí', exitEnd: 'konec hry' },
       en: { segments: 'Stations', noSegment: 'No station', segment: 'Station', crossing: 'crosses stations',
-        newSegment: '+ Station', editSegment: 'Edit station', tabSegments: 'Stations', balIdle: 'Stations with nothing to do' },
+        newSegment: '+ Station', editSegment: 'Edit station', tabSegments: 'Stations', balIdle: 'Stations with nothing to do',
+        tabExits: 'Exits', exitHelp: 'How the team gets to the next station. The way in is what most actions of the station need from earlier stations; the way on is an action that gives the way in of a later station, or an ending; below it, the actions that lead to it.',
+        exitIn: 'Way in', exitOut: 'Way on', exitPath: 'Steps to it', exitNote: 'Note on the station', exitOther: 'Also from earlier stations',
+        exitStart: 'start of the game', exitNone: '⚠ no action leads to the next station', exitNoEnd: '⚠ no action gives an ending',
+        exitNoIn: '⚠ no action leads to this station', exitEmpty: '⚠ the station has no actions', exitGiven: '⚠ no action gives it, only starting', exitEnd: 'ending' },
     },
   };
   const HINTS = { cs: 'dává nápovědy', en: 'gives hints' };
@@ -2353,6 +2369,142 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     ]);
   }
 
+  /**
+   * Floor exits. A segment's gate is what most of its actions need or use, given by an earlier
+   * segment (or starting and given by nobody: a stand-in for a transition the game does not
+   * describe). A segment's exits are the actions that give a later segment's gate, or an ending;
+   * its steps are the actions in the same segment those depend on.
+   */
+  function segmentExits() {
+    const idx = (n) => segIndex.get(segKey(n));
+    const ownTakes = (x) => [...x.needs, ...x.uses];
+    const takes = (n) => [...nodeThings(n, 'needs'), ...nodeThings(n, 'uses')];
+    const givers = new Map(); // thing → nodes that give it
+    for (const n of nodes) for (const id of nodeThings(n, 'gives')) (givers.get(id) ?? givers.set(id, []).get(id)).push(n);
+    const rows = G.segments.map((seg, i) => {
+      const here = nodes.filter((n) => idx(n) === i);
+      // Things this segment takes from earlier segments (givers without a segment are ignored),
+      // and starting things nobody gives; each with how many of its actions take it.
+      const given = new Map();
+      const startOnly = new Map();
+      for (const n of here) {
+        for (const id of new Set(takes(n))) {
+          const placed = (givers.get(id) ?? []).filter((g) => idx(g) !== undefined);
+          if (placed.length && placed.every((g) => idx(g) < i)) given.set(id, (given.get(id) ?? 0) + 1);
+          else if (!givers.has(id) && things.get(id)?.starting && i > 0) startOnly.set(id, (startOnly.get(id) ?? 0) + 1);
+        }
+      }
+      // The gate: what the most actions take. Several things each taken by one action are no
+      // gate (just items passed along).
+      const gateOf = (pool) => {
+        const most = Math.max(0, ...pool.values());
+        const top = [...pool.keys()].filter((id) => pool.get(id) === most);
+        return most >= 2 || (most === 1 && top.length === 1) ? top : [];
+      };
+      // The pool more actions depend on wins; a tie goes to the things an action gives.
+      const top = (pool) => Math.max(0, ...pool.values());
+      const fromGiven = gateOf(given);
+      const fromStart = gateOf(startOnly);
+      const useStart = fromStart.length && (!fromGiven.length || top(startOnly) > top(given));
+      const gates = i === 0 ? [] : useStart ? fromStart : fromGiven;
+      const others = [...given.keys(), ...startOnly.keys()].filter((id) => !gates.includes(id));
+      return { seg, i, here, gates, others, exits: [], steps: [] };
+    });
+    for (const r of rows) {
+      for (const n of r.here) {
+        const later = rows.filter((o) => o.i > r.i);
+        const leads = (gives) => later.filter((o) => o.gates.some((id) => gives.includes(id))).map((o) => o.i);
+        const ends = (gives) => gives.some((id) => things.get(id)?.ending);
+        // The node itself, or the options of a decision that lead on.
+        const parts = n.options.length ? n.options.map((o, k) => ({ x: o, k, gives: [...n.gives, ...o.gives] })) : [{ x: n, k: null, gives: n.gives }];
+        const going = parts.filter((p) => leads(p.gives).length || ends(p.gives));
+        if (!going.length) continue;
+        r.exits.push({
+          node: n,
+          options: going.filter((p) => p.k !== null).map((p) => p.x.label),
+          to: [...new Set(going.flatMap((p) => leads(p.gives)))].sort((a, b) => a - b),
+          ending: going.some((p) => ends(p.gives)),
+          takes: [...ownTakes(n), ...going.filter((p) => p.k !== null).flatMap((p) => ownTakes(p.x))],
+        });
+      }
+      // Steps: actions in the segment the exits depend on, by shortest distance, furthest first.
+      const depth = new Map();
+      let frontier = r.exits.map((e) => e.takes);
+      for (let d = 1; frontier.length && d < 100; d++) {
+        const next = [];
+        for (const ids of frontier) {
+          for (const id of ids) {
+            for (const g of givers.get(id) ?? []) {
+              if (idx(g) !== r.i || depth.has(g.id) || r.exits.some((e) => e.node === g)) continue;
+              depth.set(g.id, d);
+              next.push(takes(g));
+            }
+          }
+        }
+        frontier = next;
+      }
+      r.steps = r.here.filter((n) => depth.has(n.id)).sort((a, b) => depth.get(b.id) - depth.get(a.id));
+    }
+    return rows;
+  }
+
+  function exitsView() {
+    const wrap = el('div', 'exits');
+    wrap.append(el('p', 'hint', t.exitHelp));
+    const last = G.segments.length - 1;
+    const rows = segmentExits();
+    const endingGiven = rows.some((r) => r.exits.some((e) => e.ending));
+    // A thing with where it comes from: the giving actions, or "no action, starting".
+    const source = (id) => {
+      const s = el('span');
+      s.append(thingSpan(id));
+      const from = nodes.filter((n) => nodeThings(n, 'gives').includes(id));
+      if (from.length) { s.append(' ← '); s.append(joinNodes(from)); } else s.append(el('span', 'warn', ` (${t.exitGiven})`));
+      return s;
+    };
+    const joined = (list) => list.flatMap((x, k) => (k ? ['; ', x] : [x]));
+    for (const r of rows) {
+      const card = el('section', 'exit-card');
+      const h = el('h3');
+      h.append(dot(r.seg.color || '#888888'), ` ${r.seg.name}`);
+      card.append(h);
+      const line = (label, ...content) => {
+        const p = el('p', 'exit-line');
+        p.append(el('b', null, `${label}: `), ...content);
+        card.append(p);
+        return p;
+      };
+      if (r.i === 0) line(t.exitIn, t.exitStart);
+      else if (!r.here.length) line(t.exitIn, el('span', 'warn', t.exitEmpty));
+      else if (r.gates.length) line(t.exitIn, ...joined(r.gates.map(source)));
+      else line(t.exitIn, el('span', 'warn', t.exitNoIn));
+      if (r.exits.length) {
+        line(t.exitOut);
+        const ul = el('ul', 'exit-list');
+        for (const e of r.exits) {
+          const li = el('li');
+          const where = [...e.to.map((j) => G.segments[j].name), ...(e.ending ? [t.exitEnd] : [])];
+          li.append(nodeLink(e.node));
+          if (e.options.length) li.append(` (${e.options.join(' / ')})`);
+          li.append(` → ${where.join(', ')}`);
+          ul.append(li);
+        }
+        card.append(ul);
+      } else if (r.i < last) line(t.exitOut, el('span', 'warn', r.here.length ? t.exitNone : t.exitEmpty));
+      else if (!endingGiven) line(t.exitOut, el('span', 'warn', t.exitNoEnd));
+      if (r.steps.length) {
+        line(t.exitPath);
+        const ol = el('ol', 'exit-steps');
+        for (const n of r.steps) { const li = el('li'); li.append(nodeLink(n)); ol.append(li); }
+        card.append(ol);
+      }
+      if (r.others.length) line(t.exitOther, ...joined(r.others.map(source))).classList.add('hint');
+      if (r.seg.text) line(t.exitNote, el('span', 'hint', r.seg.text));
+      wrap.append(card);
+    }
+    return wrap;
+  }
+
   function problemsTable() {
     return dataTable(G.findings, [
       { label: t.severity, cell: (f) => (f.severity === 'error' ? `✖ ${t.error}` : `⚠ ${t.warning}`) },
@@ -2718,7 +2870,9 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     ...((G.balance ?? []).length > 1 ? [['balance', t.tabBalance, balanceTable]] : []),
     ['players', t.tabPlayers, playersGrid], ...(G.cycles.length ? [['cycles', t.tabCycles, cyclesTable]] : []),
     ['things', t.tabThings, thingsTable], ...(G.blocks?.length ? [['blocks', t.tabBlocks, blocksTable]] : []),
-    ['segments', t.tabSegments, segmentsTable], ['problems', `${t.tabProblems} (${G.findings.length})`, problemsTable],
+    ['segments', t.tabSegments, segmentsTable],
+    ...(t.tabExits && G.segments.length > 1 ? [['exits', t.tabExits, exitsView]] : []),
+    ['problems', `${t.tabProblems} (${G.findings.length})`, problemsTable],
   ];
   function showTab(name) {
     const tab = TABS.find((x) => x[0] === name) ?? TABS[0];

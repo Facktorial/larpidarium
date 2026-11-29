@@ -232,6 +232,13 @@ a new one. Each article has a picture field with **Nahrát…** (upload a PNG or
 `played_by = "<organizer>"` and `segment = "<floor>"` (or `"all"`), and the hint giver
 `hints = true`. See [`format.md`](format.md#casting).
 
+In an Evžentura or adventure the **Přechody** tab shows, per floor (station), how players move on.
+The way in is what the most actions of the floor need from lower floors (`patro-2-odemceno`,
+a key…; on a tie, a thing an action gives beats a `starting` one); the way on is the action that gives a higher floor's way in, or an ending; then the
+actions on the floor that lead to it. Nothing extra goes into the TOML: give the unlocking item or
+info from the last action of a floor and `needs` it on the next. ⚠ marks a floor nothing leads out
+of and a way in that only `starting = true` gives.
+
 ## Develop larpidarium
 
 ```sh
