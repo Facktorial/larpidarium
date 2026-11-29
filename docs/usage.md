@@ -21,6 +21,37 @@ Examples: `lost-abbey` (a small LARP, warning-free), `evzentura` (kind Evžentur
 characters per floor), `kolobeh` (hero cycles and lives), `flawed-abbey` and `broken-abbey`
 (planted warnings and errors).
 
+## Start a new game
+
+A game is a folder; only `game.toml` is required. Keep it outside this repository (or in
+`target/` to try things):
+
+```sh
+mkdir -p ~/hry/moje-hra
+cat > ~/hry/moje-hra/game.toml <<'TOML'
+[game]
+title = "Moje hra"
+language = "cs"        # cs | en
+# kind = "evzentura"   # larp (default) | evzentura | adventura
+TOML
+cargo run -p larpidarium -- schema ~/hry/moje-hra        # editor autocomplete (once)
+cargo run -p larpidarium -- serve ~/hry/moje-hra --open  # http://localhost:7878
+```
+
+People are files in `people/` (the browser cannot add them yet):
+
+```toml
+# ~/hry/moje-hra/people/anna.toml
+[person]
+name = "Anna"
+role = "player"        # player | npc | organizer
+```
+
+Then build the story in the browser: **+ Segment** for acts, **+ Předmět / info** for items and
+information, **+ Akce** / **+ Rozhodnutí** for what happens; **Psaní** for AI writers, **Tisk** for
+sheets, the newspaper and PDFs. To continue another day, run the same `serve` command again:
+everything is in the folder's TOML files. Commit the folder to git if you want history.
+
 ## Check a game
 
 ```sh
