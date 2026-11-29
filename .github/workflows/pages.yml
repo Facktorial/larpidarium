@@ -32,7 +32,7 @@ jobs:
           # /about/ is a short URL for the text guide the site already has (with its menu).
           mkdir -p site/about
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../guide.html"><a href="../guide.html">Návod</a>\n' > site/about/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
