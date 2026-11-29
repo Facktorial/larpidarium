@@ -18,4 +18,5 @@ Keep dragging; "Export layout" downloads `layout.toml`.
 
 - Keep `web/LICENSE-taraxaplan` and a notice at the top of adapted files (MIT requires it).
 - Fix during the port: user text inserted with `innerHTML` unescaped, random ids, global state.
-- `larpidarium import` converts existing taraxaplan JSON saves.
+- No `import` of taraxaplan saves: taraxaplan was a reference for the viewer, not a source of
+  games to convert (decided 2026-11-29).

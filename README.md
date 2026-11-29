@@ -5,7 +5,7 @@ graph in the browser, and prints character sheets for players and schedules for 
 HTML and LaTeX PDFs. Czech and English.
 
 > **Status:** `check`, `build`, `serve` (editing in the browser), `pdf` (player and organizer
-> sheets) and `schema` (editor autocomplete) work; `import` is not implemented yet. See the roadmap.
+> sheets) and `schema` (editor autocomplete) work. See the roadmap.
 
 ## Try it
 
@@ -51,7 +51,6 @@ larpidarium serve  my-game/          # edit in the browser, live reload         
 larpidarium build  my-game/ --open   # static site in dist/, works offline        (works)
 larpidarium pdf    my-game/          # player and organizer PDFs, packing list  (works)
 larpidarium schema my-game/          # JSON Schemas for editor autocomplete     (works)
-larpidarium import plan.json         # convert a taraxaplan save to TOML
 ```
 
 ## Development
@@ -72,7 +71,7 @@ AI-assisted workflow works is in [`docs/workflow.md`](docs/workflow.md).
 | ----- | -------------------------------------------------------------------------------- |
 | 0 ✅  | Skeleton, checkers, CI, AI agent setup, docs                                     |
 | 1 ✅  | TOML format, segments, logic levels 1–2, example games, `serve` + browser editing, JSON Schema |
-| 2 🚧  | Graph: item edges ✅, auto layout ✅, viewer ✅, `build` ✅, summary tabs ✅, hero cycles + timeline ✅, map of the places ✅, "from here on" ✅, `import` |
+| 2 ✅  | Graph: item edges, auto layout, viewer, `build`, summary tabs, hero cycles + timeline, map of the places, "from here on" |
 | 3 ✅  | Game logic: playthroughs, endings, people, lives, "Game health" panel, load per organizer and room ([spec](docs/game-logic.md)) |
 | 4 ✅  | Character sheets in HTML: Part I who you are, Part II destiny from the graph, Part III how you change ([spec](docs/sheets.md)) |
 | 5 ✅  | PDF: LaTeX player sheets, TikZ destiny graph, `pdf` command with tectonic, CI compiles the examples |

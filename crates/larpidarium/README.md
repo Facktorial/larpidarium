@@ -9,7 +9,6 @@ game folder, calls the pure crates, and writes `dist/`.
 | `larpidarium schema DIR` | Editor autocomplete: JSON Schemas + `.taplo.toml` in the game | ✅    |
 | `larpidarium build DIR`  | Write the static site to `dist/` (`--open`, `--out`)    | ✅    |
 | `larpidarium serve DIR`  | Edit in the browser, live reload (`--port`, `--open`)   | ✅    |
-| `larpidarium import F`   | Convert a taraxaplan JSON save into a game folder       | 2     |
 | `larpidarium pdf DIR`    | Player and organizer sheets as PDF via tectonic (`--out`, `--tex-only`) | ✅ |
 
 ## `build`: the static site
