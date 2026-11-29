@@ -408,6 +408,14 @@ fn check_newspaper(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<D
                     .with_help("add `[[issue.article]]` tables with a `headline` and `text`"),
             );
         }
+        for image in issue.articles.iter().filter_map(|a| a.image.as_deref()) {
+            if !crate::model::is_image_path(image) {
+                diags.push(
+                    Diagnostic::error(&file, None, format!("`{image}` is not a picture path"))
+                        .with_help("pictures are `images/<name>.png` or `.jpg`; the name in lowercase letters, digits and `-`"),
+                );
+            }
+        }
         if issue.articles.iter().any(|a| a.headline.trim().is_empty()) {
             diags.push(Diagnostic::error(
                 &file,
@@ -422,6 +430,28 @@ fn check_newspaper(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<D
             );
         }
     }
+}
+
+/// Pictures that articles name but `game.images` does not have. The caller lists `images/`
+/// into `game.images` first (the model reads no folders); pages leave such pictures out.
+#[must_use]
+pub fn missing_images(game: &Game) -> Vec<Diagnostic> {
+    let mut diags = Vec::new();
+    for (id, issue) in &game.newspaper {
+        for image in issue.articles.iter().filter_map(|a| a.image.as_deref()) {
+            if crate::model::is_image_path(image) && !game.images.contains(image) {
+                diags.push(
+                    Diagnostic::warning(
+                        format!("newspaper/{id}.toml"),
+                        None,
+                        format!("there is no picture `{image}`; it is left out"),
+                    )
+                    .with_help("put the file into the game's images/ folder, or upload it in the newspaper editor"),
+                );
+            }
+        }
+    }
+    diags
 }
 
 /// Organizers who play characters: no organizer plays two characters in the same segment, and

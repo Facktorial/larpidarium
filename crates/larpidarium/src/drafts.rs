@@ -603,8 +603,8 @@ pub(crate) fn report(game: &Path, topic: &str) -> DraftResult<Report> {
     let dir = folder(game, topic)?;
     let proposed = files(game, topic)?;
     let current = read_game_dir(game).map_err(|e| DraftError(format!("{e:?}")))?;
-    let before = larp_model::load(&current);
-    let after = larp_model::load(&overlay(&current, &proposed, &meta.remove));
+    let before = crate::check::load_with_images(game, &current);
+    let after = crate::check::load_with_images(game, &overlay(&current, &proposed, &meta.remove));
     let now = |path: &str| {
         current
             .iter()

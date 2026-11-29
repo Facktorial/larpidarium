@@ -213,6 +213,8 @@ fn newspaper(
     if game.newspaper.is_empty() {
         return Ok(None);
     }
+    // Pictures are found next to the .tex file, as `images/<name>`.
+    crate::build::copy_images(dir, game, out)?;
     let template = read_named_template(dir, "templates/newspaper.tex.j2")?;
     let tex = larp_render::newspaper_tex(game, &larp_graph::newspaper(game), template.as_deref())
         .map_err(|e| miette!("{e}"))

@@ -770,6 +770,45 @@ fn build_and_pdf_write_the_newspaper_only_when_the_game_has_one() {
 }
 
 #[test]
+fn build_and_pdf_copy_the_pictures_articles_use() {
+    let base = fresh("newspaper-images");
+    let game = base.join("game");
+    copy_dir(&example("lost-abbey"), &game);
+    std::fs::create_dir_all(game.join("images")).unwrap();
+    std::fs::write(game.join("images/krypta.png"), b"\x89PNG\r\n\x1a\n").unwrap();
+    std::fs::write(
+        game.join("newspaper/obrazek.toml"),
+        "[issue]\ntitle = \"Hlas\"\n\n[[issue.article]]\nheadline = \"H\"\nimage = \"images/krypta.png\"\n\n\
+         [[issue.article]]\nheadline = \"Bez\"\nimage = \"images/chybi.png\"\n",
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_larpidarium"))
+        .arg("check")
+        .arg(&game)
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("there is no picture `images/chybi.png`"),
+        "{stderr}"
+    );
+    let site = base.join("site");
+    build(&game, &site);
+    assert!(site.join("images/krypta.png").is_file());
+    let html = std::fs::read_to_string(site.join("newspaper.html")).unwrap();
+    assert!(
+        html.contains("krypta.png") && !html.contains("chybi.png"),
+        "{html}"
+    );
+    let pdf = base.join("pdf");
+    pdf_tex_only(&game, &pdf);
+    assert!(pdf.join("images/krypta.png").is_file());
+    let tex = std::fs::read_to_string(pdf.join("_newspaper.tex")).unwrap();
+    assert!(tex.contains("{images/krypta.png}"), "{tex}");
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
 fn newspaper_templates_in_the_game_folder_are_used() {
     let base = fresh("newspaper-tpl");
     let game = base.join("game");

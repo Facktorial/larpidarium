@@ -29,5 +29,10 @@ columns). They were written by hand outside larpidarium.
 
 ## Consequences
 
-- Images (`picinpar` windows in the hand-made issues) are not supported yet; a game can still
-  override `templates/newspaper.tex.j2`.
+- Pictures (added 2026-11-29): `image` and `caption` on an article, files in `images/` named in
+  lowercase letters, digits and `-` so paths need no escaping; plain `\includegraphics`, not
+  `picinpar` windows. The model reads no folders, so the binary lists `images/` into
+  `Game::images` and `missing_images` warns; pages leave missing pictures out.
+- Editing in the browser (added 2026-11-29): the newspaper page under `serve` edits issues in place
+  with `toml_edit` (comments on kept tables stay) and uploads pictures as raw bodies to
+  `/api/image`, refusing anything that is not PNG or JPEG by its first bytes.

@@ -10,6 +10,7 @@
 \usepackage{multicol}
 \usepackage{tcolorbox}
 \usepackage{etoolbox}
+\usepackage{graphicx}
 \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
   ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \tracinglostchars=2
@@ -38,6 +39,13 @@
 {%- if not n.issues %}
 {{ t.news_empty }}
 {%- endif %}
+{#- A picture in its column (a lead's picture goes above the columns instead). #}
+{%- macro picture(a) %}
+{%- if a.image and not a.lead %}
+\par\smallskip\includegraphics[width=\linewidth]{ {{- a.image -}} }\par
+{%- if a.caption %}{\footnotesize\itshape {{ a.caption }}\par}{% endif %}\smallskip
+{%- endif %}
+{%- endmacro %}
 {%- for i in n.issues %}
 {#- The blackletter font has no straight double quote. #}
 \SetPaperName{ {{- i.title | replace('"', "''") -}} }
@@ -53,6 +61,10 @@
 {%- endif %}
 {%- for a in i.articles if a.lead %}
 \MainHeadline{ {{- a.headline -}} }
+{%- if a.image %}
+\begin{center}\includegraphics[width=\textwidth,height=0.32\textheight,keepaspectratio]{ {{- a.image -}} }
+{%- if a.caption %}\\[2pt]{\small\itshape {{ a.caption }}}{% endif %}\end{center}
+{%- endif %}
 {%- endfor %}
 \begin{multicols}{3}
 {%- for a in i.articles %}
@@ -66,12 +78,14 @@
 {%- else %}
 \headline{ {{- a.headline -}} }
 {%- endif %}
+{{- picture(a) }}
 {{ a.text }}
 \closearticle
 {%- else %}
 \begin{tcolorbox}{% if a.kind == "ad" %}\centering{% endif %}
 {\sffamily\scriptsize\bfseries {{ (t.news_rumor if a.kind == "rumor" else t.news_ad) | upper }}}\par
 {% if not a.lead %}\textbf{ {{- a.headline -}} }\par{% endif %}
+{{- picture(a) }}
 {% if a.kind == "rumor" %}\itshape {% endif %}{{ a.text }}
 {%- if a.author %}\par{\small\itshape {{ a.author }}}{% endif %}
 \end{tcolorbox}

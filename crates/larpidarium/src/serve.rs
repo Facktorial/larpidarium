@@ -67,6 +67,9 @@ fn pdf_out(dir: &Path) -> PathBuf {
 /// Largest accepted request body.
 const MAX_BODY: u64 = 1 << 20;
 
+/// Largest picture the newspaper editor may upload.
+const MAX_IMAGE: u64 = 10 << 20;
+
 /// Runs the `serve` command until interrupted.
 pub(crate) fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
     if !dir.join("game.toml").is_file() {
@@ -118,8 +121,6 @@ pub(crate) fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
 
 /// Reads one request, answers it and logs writes.
 fn answer(dir: &Path, mut request: tiny_http::Request) {
-    let mut body = String::new();
-    let read = request.as_reader().take(MAX_BODY).read_to_string(&mut body);
     let header = |name: &'static str| {
         request
             .headers()
@@ -131,16 +132,41 @@ fn answer(dir: &Path, mut request: tiny_http::Request) {
     let cross_site = header("Sec-Fetch-Site").is_some_and(|v| v == "cross-site")
         || foreign("Origin")
         || foreign("Referer");
+    let host = header("Host");
+    let token = header("X-Larpidarium").is_some();
+    // Pictures come as raw bytes, and only from our own page are they allowed to be large;
+    // everything else is UTF-8 JSON.
+    let upload = request.url().starts_with("/api/image");
+    let trusted = token && !cross_site && host.as_deref().is_some_and(is_local_host);
+    let limit = if upload && trusted {
+        MAX_IMAGE
+    } else {
+        MAX_BODY
+    };
+    let read = read_body(request.as_reader(), limit).and_then(|bytes| {
+        if upload {
+            Ok((String::new(), bytes))
+        } else {
+            String::from_utf8(bytes)
+                .map(|text| (text, Vec::new()))
+                .map_err(|_| "the request body is not UTF-8".to_owned())
+        }
+    });
+    let (body, data, read) = match read {
+        Ok((body, data)) => (body, data, Ok(())),
+        Err(e) => (String::new(), Vec::new(), Err(e)),
+    };
     let req = Request {
         cross_site,
         method: request.method().as_str().to_owned(),
         url: request.url().to_owned(),
-        host: header("Host"),
-        token: header("X-Larpidarium").is_some(),
+        host,
+        token,
         body,
+        data,
     };
-    let response = if read.is_err() {
-        Response::text(400, "cannot read the request body")
+    let response = if let Err(e) = read {
+        Response::text(400, format!("cannot read the request body: {e}"))
     } else {
         handle(dir, &req)
     };
@@ -160,6 +186,28 @@ fn answer(dir: &Path, mut request: tiny_http::Request) {
     }
 }
 
+/// Reads at most `limit` bytes; a longer body is refused rather than cut off.
+fn read_body(reader: impl Read, limit: u64) -> std::result::Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    reader
+        .take(limit + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| e.to_string())?;
+    if bytes.len() as u64 > limit {
+        return Err(format!(
+            "the request is larger than {} MB",
+            (limit >> 20).max(1)
+        ));
+    }
+    Ok(bytes)
+}
+
+/// Whether a `Host` header names this machine (`localhost` or `127.0.0.1`, any port).
+fn is_local_host(h: &str) -> bool {
+    let name = h.rsplit_once(':').map_or(h, |(name, _)| name);
+    name == "localhost" || name == "127.0.0.1"
+}
+
 /// One HTTP request, reduced to what the handler needs.
 #[derive(Debug, Default)]
 pub(crate) struct Request {
@@ -171,6 +219,8 @@ pub(crate) struct Request {
     /// `Referer`).
     pub(crate) cross_site: bool,
     pub(crate) body: String,
+    /// The raw body of a picture upload (`/api/image`); empty otherwise.
+    pub(crate) data: Vec<u8>,
 }
 
 /// One HTTP response.
@@ -208,10 +258,7 @@ impl Response {
 
 /// Answers one request. Pure apart from reading and writing files in `dir`.
 pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
-    let local = req.host.as_deref().is_some_and(|h| {
-        let name = h.rsplit_once(':').map_or(h, |(name, _)| name);
-        name == "localhost" || name == "127.0.0.1"
-    });
+    let local = req.host.as_deref().is_some_and(is_local_host);
     if !local {
         return Response::text(403, "only http://localhost is allowed");
     }
@@ -237,7 +284,9 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("GET", "/handouts.html") => packing_page(dir, larp_render::Page::Handouts),
         ("GET", "/newspaper.html") => newspaper_page(dir),
         ("GET", p) if p.starts_with("/pdf/") => pdf_file(dir, &p[5..]),
+        ("GET", p) if p.starts_with("/images/") => image_file(dir, &p[1..]),
         ("GET", "/api/drafts") => draft_list(dir),
+        ("GET", "/api/issues") => issue_list(dir),
         ("GET", "/api/writers") => writer_list(dir),
         ("GET", p) if p.starts_with("/api/drafts/") => {
             draft_report(dir, &p["/api/drafts/".len()..])
@@ -251,6 +300,9 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/map") => write_map(dir, &req.body),
         ("POST", "/api/map-preset") => write_preset(dir, &req.body),
         ("POST", "/api/pdf") => make_pdfs(dir, &req.body),
+        ("POST", "/api/issue") => write_issue(dir, &req.body),
+        ("POST", "/api/issue/delete") => delete_issue(dir, &req.body),
+        ("POST", "/api/image") => upload_image(dir, &req.url, &req.data),
         ("POST", "/api/prompt") => writer_prompt(dir, &req.body),
         ("POST", "/api/ask") => ask_writer(dir, &req.body, &backend()),
         ("POST", "/api/drafts") => draft_new(dir, &req.body),
@@ -285,7 +337,7 @@ fn asset(path: &str) -> Response {
 
 fn read(dir: &Path) -> std::result::Result<(Vec<SourceFile>, Checked), Response> {
     let files = read_game_dir(dir).map_err(|e| Response::text(500, format!("{e:?}")))?;
-    let checked = larp_model::load(&files);
+    let checked = crate::check::load_with_images(dir, &files);
     Ok((files, checked))
 }
 
@@ -478,11 +530,9 @@ fn newspaper_page(dir: &Path) -> Response {
         Ok(r) => r,
         Err(response) => return response,
     };
-    let Some(raw) = checked.game.as_ref() else {
-        return Response::text(
-            409,
-            "the game has errors; fix them (see Game health on the graph page) to see this page",
-        );
+    // A game with errors shows its draft, so the editor on this page can fix what it broke.
+    let Some(raw) = shown(&checked) else {
+        return Response::text(409, "the game cannot be read; fix game.toml first");
     };
     let game = larp_model::text::expand(raw);
     let template = match crate::build::read_named_template(dir, "templates/newspaper.html.j2") {
@@ -493,6 +543,147 @@ fn newspaper_page(dir: &Path) -> Response {
         Ok(html) => Response::new(200, "text/html; charset=utf-8", html),
         Err(e) => Response::text(500, e.to_string()),
     }
+}
+
+// ---------- newspaper editor ----------
+
+/// The issues as written (links not expanded), with what the editor offers to choose from.
+fn issue_list(dir: &Path) -> Response {
+    let (files, checked) = match read(dir) {
+        Ok(r) => r,
+        Err(response) => return response,
+    };
+    let Some(game) = shown(&checked) else {
+        return Response::refused("the game cannot be read; fix game.toml first");
+    };
+    let issues: Vec<serde_json::Value> = game
+        .issues()
+        .into_iter()
+        .map(|(id, i)| {
+            let path = format!("newspaper/{id}.toml");
+            let version = files
+                .iter()
+                .find(|f| f.path == path)
+                .map(|f| edit::text_version(&f.text))
+                .unwrap_or_default();
+            serde_json::json!({
+                "id": id.as_str(), "version": version, "title": i.title, "header": i.header, "date": i.date,
+                "number": i.number,
+                "segment": i.segment.as_ref().map(|s| s.get_ref().to_string()).unwrap_or_default(),
+                "location": i.location, "slogan": i.slogan, "price": i.price,
+                "articles": i.articles.iter().map(|a| serde_json::json!({
+                    "headline": a.headline, "text": a.text, "kind": a.kind, "author": a.author,
+                    "lead": a.lead, "image": a.image.clone().unwrap_or_default(), "caption": a.caption,
+                })).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    let segments: Vec<serde_json::Value> = game
+        .segments
+        .iter()
+        .map(|s| serde_json::json!({ "id": s.id.get_ref().as_str(), "name": s.name }))
+        .collect();
+    let language = match game.meta.language {
+        larp_model::model::Language::Cs => "cs",
+        larp_model::model::Language::En => "en",
+    };
+    Response::json(
+        200,
+        &serde_json::json!({
+            "ok": true, "language": language, "issues": issues, "segments": segments,
+            "images": crate::check::images(dir),
+        }),
+    )
+}
+
+fn write_issue(dir: &Path, raw: &str) -> Response {
+    let e: edit::IssueEdit = match body(raw) {
+        Ok(e) => e,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&e.id) else {
+        return Response::refused(format!("invalid id `{}`", e.id));
+    };
+    let file = dir.join("newspaper").join(format!("{id}.toml"));
+    update(dir, &file, |text| edit::issue(text, &e))
+}
+
+fn delete_issue(dir: &Path, raw: &str) -> Response {
+    let d: Delete = match body(raw) {
+        Ok(d) => d,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&d.id) else {
+        return Response::refused(format!("invalid id `{}`", d.id));
+    };
+    let file = dir.join("newspaper").join(format!("{id}.toml"));
+    if let Err(e) = fs::remove_file(&file) {
+        return Response::refused(format!("cannot delete {}: {e}", file.display()));
+    }
+    saved(dir)
+}
+
+/// Saves an uploaded picture as `images/<name>` (`?name=` in the URL). A name already taken
+/// gets `-2`, `-3`, … so no picture is overwritten. Answers with the path to use.
+fn upload_image(dir: &Path, url: &str, data: &[u8]) -> Response {
+    let name = url
+        .split_once("?name=")
+        .map(|(_, n)| n.split('&').next().unwrap_or_default())
+        .unwrap_or_default();
+    let path = format!("images/{name}");
+    if !larp_model::model::is_image_path(&path) {
+        return Response::refused(
+            "a picture name is lowercase letters, digits and `-`, ending in .png, .jpg or .jpeg",
+        );
+    }
+    // The signature and the first chunk, so a cut-off file is not taken for a picture
+    // (tectonic would fail on it and with it the whole newspaper PDF).
+    let png =
+        data.starts_with(b"\x89PNG\r\n\x1a\n") && data.get(12..16) == Some(b"IHDR".as_slice());
+    let jpeg = data.starts_with(&[0xFF, 0xD8, 0xFF]) && data.len() >= 128;
+    // `is_image_path` allows only lowercase extensions.
+    let named_png = Path::new(&path).extension().is_some_and(|e| e == "png");
+    if !(png && named_png || jpeg && !named_png) {
+        return Response::refused("the file is not a PNG or JPEG picture matching its name");
+    }
+    let Some((stem, ext)) = name.rsplit_once('.') else {
+        return Response::refused("the picture name has no extension");
+    };
+    let folder = dir.join("images");
+    if let Err(e) = fs::create_dir_all(&folder) {
+        return Response::text(500, format!("cannot create {}: {e}", folder.display()));
+    }
+    for n in 1..1000 {
+        let file = if n == 1 {
+            format!("{stem}.{ext}")
+        } else {
+            format!("{stem}-{n}.{ext}")
+        };
+        let target = folder.join(&file);
+        // `create_new` so two uploads of the same name never overwrite each other.
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&target)
+        {
+            Ok(mut f) => {
+                use std::io::Write as _;
+                if let Err(e) = f.write_all(data) {
+                    let _ = fs::remove_file(&target);
+                    return Response::text(500, format!("cannot write {}: {e}", target.display()));
+                }
+                return Response::json(
+                    200,
+                    &serde_json::json!({ "ok": true, "path": format!("images/{file}") }),
+                );
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => {
+                return Response::text(500, format!("cannot write {}: {e}", target.display()));
+            }
+        }
+    }
+    Response::refused("too many pictures with this name")
 }
 
 // ---------- print ----------
@@ -536,6 +727,22 @@ fn make_pdfs(dir: &Path, raw: &str) -> Response {
             )
         }
         Err(e) => Response::refused(format!("{e:?}")),
+    }
+}
+
+/// A picture from the game's `images/` folder (`rel` is `images/<name>`).
+fn image_file(dir: &Path, rel: &str) -> Response {
+    if !larp_model::model::is_image_path(rel) {
+        return Response::text(404, "not found");
+    }
+    let kind = if Path::new(rel).extension().is_some_and(|e| e == "png") {
+        "image/png"
+    } else {
+        "image/jpeg"
+    };
+    match fs::read(dir.join(rel)) {
+        Ok(bytes) => Response::new(200, kind, bytes),
+        Err(_) => Response::text(404, "not found"),
     }
 }
 
@@ -1375,6 +1582,163 @@ mod tests {
         let saved = post(&dir, "/api/layout", r#"{"text":""}"#);
         assert_eq!(saved.status, 200, "{}", text(&saved));
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    fn upload(dir: &Path, name: &str, data: &[u8]) -> Response {
+        handle(
+            dir,
+            &Request {
+                method: "POST".into(),
+                url: format!("/api/image?name={name}"),
+                host: Some("localhost:7878".into()),
+                token: true,
+                data: data.to_vec(),
+                ..Request::default()
+            },
+        )
+    }
+
+    const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDRrest";
+
+    #[test]
+    fn the_newspaper_editor_creates_edits_and_deletes_issues() {
+        let dir = game_dir("issues");
+        let list: serde_json::Value =
+            serde_json::from_slice(&get(&dir, "/api/issues").body).unwrap();
+        assert_eq!(list["issues"], serde_json::json!([]));
+        assert_eq!(list["language"], "cs");
+        assert_eq!(list["segments"][0]["id"], "arrival");
+        let issue = serde_json::json!({
+            "id": "uvod", "create": true, "title": "Hlas: Podhradi", "segment": "night",
+            "articles": [{ "from": null, "from_headline": null, "headline": "Mluví [[brother-anselm]]",
+                "text": "Odstavec.\n\nDruhý.", "kind": "rumor", "lead": true }],
+        });
+        let made = post(&dir, "/api/issue", &issue.to_string());
+        assert_eq!(made.status, 200, "{}", text(&made));
+        assert_eq!(
+            post(&dir, "/api/issue", &issue.to_string()).status,
+            400,
+            "exists"
+        );
+        let list: serde_json::Value =
+            serde_json::from_slice(&get(&dir, "/api/issues").body).unwrap();
+        let first = &list["issues"][0];
+        assert_eq!(first["segment"], "night");
+        // The editor gets the text as written, links not expanded.
+        assert_eq!(first["articles"][0]["headline"], "Mluví [[brother-anselm]]");
+        assert_eq!(first["articles"][0]["kind"], "rumor");
+        assert!(text(&get(&dir, "/newspaper.html")).contains("assets/newspaper-edit.js"));
+
+        let changed = serde_json::json!({
+            "id": "uvod", "version": first["version"], "title": "Hlas: Podhradi", "price": "dva groše",
+            "articles": [{ "from": 0, "from_headline": "Mluví [[brother-anselm]]", "headline": "Nový titulek" }],
+        });
+        assert_eq!(post(&dir, "/api/issue", &changed.to_string()).status, 200);
+        let file = fs::read_to_string(dir.join("newspaper/uvod.toml")).unwrap();
+        assert!(
+            file.contains("price = \"dva groše\"") && file.contains("Nový titulek"),
+            "{file}"
+        );
+        assert!(!file.contains("segment"), "{file}");
+        // The same form again: the file changed since, so it is refused.
+        assert_eq!(post(&dir, "/api/issue", &changed.to_string()).status, 400);
+        assert_eq!(
+            post(&dir, "/api/issue", r#"{"id":"../x","title":"T"}"#).status,
+            400
+        );
+        assert_eq!(
+            post(&dir, "/api/issue/delete", r#"{"id":"../x"}"#).status,
+            400
+        );
+
+        // An issue with an unknown link breaks the game; the page still shows it for fixing.
+        let broken = serde_json::json!({
+            "id": "zle", "create": true, "title": "Hlas",
+            "articles": [{ "from": null, "headline": "H", "text": "[[nikdo]]" }],
+        });
+        assert_eq!(post(&dir, "/api/issue", &broken.to_string()).status, 200);
+        let page = get(&dir, "/newspaper.html");
+        assert_eq!(page.status, 200, "{}", text(&page));
+        assert!(text(&page).contains("newspaper-edit.js"));
+        assert_eq!(
+            post(&dir, "/api/issue/delete", r#"{"id":"zle"}"#).status,
+            200
+        );
+
+        assert_eq!(
+            post(&dir, "/api/issue/delete", r#"{"id":"uvod"}"#).status,
+            200
+        );
+        assert!(!dir.join("newspaper/uvod.toml").exists());
+        assert_eq!(
+            post(&dir, "/api/issue/delete", r#"{"id":"uvod"}"#).status,
+            400
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn pictures_are_uploaded_without_overwriting_and_served() {
+        let dir = game_dir("images");
+        let first = upload(&dir, "krypta.png", PNG);
+        assert_eq!(first.status, 200, "{}", text(&first));
+        assert!(text(&first).contains("\"images/krypta.png\""));
+        let again = upload(&dir, "krypta.png", PNG);
+        assert!(
+            text(&again).contains("\"images/krypta-2.png\""),
+            "{}",
+            text(&again)
+        );
+        assert_eq!(fs::read(dir.join("images/krypta.png")).unwrap(), PNG);
+        let mut jpeg_bytes = vec![0xFF, 0xD8, 0xFF, 0xE0];
+        jpeg_bytes.resize(200, 0);
+        let jpeg = upload(&dir, "snimek.jpg", &jpeg_bytes);
+        assert_eq!(jpeg.status, 200, "{}", text(&jpeg));
+        assert_eq!(
+            upload(&dir, "kratky.jpg", &jpeg_bytes[..20]).status,
+            400,
+            "too short"
+        );
+        assert_eq!(
+            upload(&dir, "hlava.png", &PNG[..8]).status,
+            400,
+            "signature only"
+        );
+        for (name, data) in [
+            ("../x.png", PNG),
+            ("Krypta.png", PNG),
+            ("krypta.gif", PNG),
+            ("krypta.jpg", PNG),
+            ("text.png", b"<svg>".as_slice()),
+            ("", PNG),
+        ] {
+            assert_eq!(upload(&dir, name, data).status, 400, "{name}");
+        }
+        let served = get(&dir, "/images/krypta.png");
+        assert_eq!((served.status, served.content_type), (200, "image/png"));
+        assert_eq!(get(&dir, "/images/snimek.jpg").content_type, "image/jpeg");
+        assert_eq!(get(&dir, "/images/../game.toml").status, 404);
+        assert_eq!(get(&dir, "/images/nic.png").status, 404);
+        let list: serde_json::Value =
+            serde_json::from_slice(&get(&dir, "/api/issues").body).unwrap();
+        assert_eq!(
+            list["images"],
+            serde_json::json!([
+                "images/krypta-2.png",
+                "images/krypta.png",
+                "images/snimek.jpg"
+            ])
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_body_over_the_limit_is_refused_not_cut() {
+        assert_eq!(read_body(&b"abcd"[..], 4).unwrap(), b"abcd");
+        assert!(read_body(&b"abcde"[..], 4).is_err());
+        assert_eq!(read_body(&[0u8; 0][..], 4).unwrap(), Vec::<u8>::new());
+        assert!(is_local_host("localhost:7878") && is_local_host("127.0.0.1"));
+        assert!(!is_local_host("evil.example:7878") && !is_local_host("localhost.evil"));
     }
 
     #[test]

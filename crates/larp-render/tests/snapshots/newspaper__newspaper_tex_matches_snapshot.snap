@@ -9,6 +9,7 @@ expression: "newspaper_tex(&g, &larp_graph::newspaper(&g), None).unwrap()"
 \usepackage{multicol}
 \usepackage{tcolorbox}
 \usepackage{etoolbox}
+\usepackage{graphicx}
 \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
   ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \tracinglostchars=2

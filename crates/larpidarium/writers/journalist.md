@@ -19,6 +19,8 @@ segments, reporting what happened before. You care most about:
   (`kind = "rumor"`) and an ad or two (`kind = "ad"`), each a few short paragraphs. Bylines and the
   masthead (`title`, `date`, `price`, `slogan`) fit the world's time and place. The printed masthead
   font has no Czech accents.
+- **Pictures:** an article may have `image = "images/<name>.jpg"` and a `caption`, but only for
+  files already in the game's `images/` folder; never invent picture files.
 - **Order:** an issue's `segment` is when it is handed out; it may only report what happened in
   earlier segments.
 - **Validity:** the game must still pass `larpidarium check` without new warnings.

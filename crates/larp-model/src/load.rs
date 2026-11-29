@@ -284,6 +284,7 @@ impl Parts {
             counters: self.counters,
             layout: self.layout,
             newspaper: self.newspaper,
+            images: std::collections::BTreeSet::new(),
         })
     }
 }

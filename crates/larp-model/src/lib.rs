@@ -15,3 +15,4 @@ pub use id::{Id, IdError};
 pub use load::{Checked, SourceFile, load};
 pub use model::Game;
 pub use playthrough::{MAX_STATES, Playthroughs};
+pub use validate::missing_images;

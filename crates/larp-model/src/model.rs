@@ -56,6 +56,30 @@ pub struct Game {
     pub layout: Layout,
     /// Issues of the in-game newspaper from `newspaper/<id>.toml`, keyed by file name.
     pub newspaper: BTreeMap<Id, Issue>,
+    /// Picture files in `images/` (as `images/<name>`), filled in by whoever reads the folder;
+    /// [`crate::load`] leaves it empty. Pictures not listed are left out of pages.
+    pub images: std::collections::BTreeSet<String>,
+}
+
+/// Picture file types pages and PDFs can show.
+pub const IMAGE_EXTENSIONS: [&str; 3] = ["png", "jpg", "jpeg"];
+
+/// Whether `path` is a picture path a game may use: `images/<name>.<png|jpg|jpeg>`, the name in
+/// lowercase ASCII letters, digits and `-` (so it needs no escaping in HTML or LaTeX).
+#[must_use]
+pub fn is_image_path(path: &str) -> bool {
+    let Some(file) = path.strip_prefix("images/") else {
+        return false;
+    };
+    let Some((name, ext)) = file.rsplit_once('.') else {
+        return false;
+    };
+    !name.is_empty()
+        && !name.starts_with('-')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        && IMAGE_EXTENSIONS.contains(&ext)
 }
 
 /// One issue of the in-game newspaper (`newspaper/<id>.toml`): handed to players before the game,
@@ -113,6 +137,11 @@ pub struct Article {
     /// The front-page story: its headline goes big across the page above the columns.
     #[serde(default)]
     pub lead: bool,
+    /// A picture, `images/<name>.png` or `.jpg` in the game folder.
+    pub image: Option<String>,
+    /// Caption under the picture.
+    #[serde(default)]
+    pub caption: String,
 }
 
 /// What sort of article it is; the layout sets them apart.

@@ -14,8 +14,17 @@
                 "description": "Byline.",
                 "type": "string"
               },
+              "caption": {
+                "description": "Caption under the picture.",
+                "type": "string"
+              },
               "headline": {
                 "description": "Headline.",
+                "type": "string"
+              },
+              "image": {
+                "description": "Picture from the game's images/ folder, e.g. images/krypta.jpg.",
+                "pattern": "^images/[a-z0-9][a-z0-9-]*\\.(png|jpg|jpeg)$",
                 "type": "string"
               },
               "kind": {

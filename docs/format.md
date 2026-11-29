@@ -23,6 +23,7 @@ my-game/
 ├── map.toml        optional: floor plan and room tiles, written by the browser's map view
 ├── map-presets/    optional: saved floor plans, <id>.toml
 ├── newspaper/      optional: in-game newspaper issues, <id>.toml
+├── images/         optional: pictures for the newspaper (.png, .jpg)
 ├── layout.toml     optional, written by "Save layout" in the browser
 └── templates/      optional: your own page templates (player, organizer, profile, packing,
                     handouts, newspaper; .html.j2 and .tex.j2), see crates/larpidarium/README.md
@@ -571,11 +572,25 @@ text = """Viděl to [[brother-anselm]]…"""   # [[links]] are expanded
 author = "Řehoř"              # optional byline
 lead = true                   # optional: the front-page story, headline across the page
 kind = "news"                 # news (default) | rumor | ad
+image = "images/krypta.jpg"   # optional picture from the game's images/ folder
+caption = "Krypta v noci"     # optional caption under it
 ```
 
 Issues are ordered: before the game first, then by segment, then by file name. `[[links]]` work
 in headlines, texts and bylines. One article per issue should be the `lead`. The **journalist**
 writer on `/writing` drafts issues from the game's public events.
+
+**Pictures** live in `images/` next to `game.toml`: PNG or JPEG, the file name in lowercase
+letters, digits and `-` (`images/krypta-v-noci.jpg`). The lead article's picture goes across the
+page under its headline, others into their column. `build` and `pdf` copy the pictures they need.
+
+**Editing in the browser:** under `serve`, the newspaper page has **✎ Upravit / Edit** on every
+issue and **+ Nové vydání / New issue** at the top. The form edits the masthead and the articles
+(add, remove, move up and down) and uploads pictures into `images/` (PNG or JPEG up to 10 MB; a
+name already taken gets `-2`). Saving keeps comments and keys the form does not show
+(`status`, `writer`) on the parts that stay. When the file changed after the form was opened (a hand edit, an
+applied draft), saving is refused: reload the page and edit again. A game with errors still shows
+the newspaper page, so a broken issue can be fixed there.
 
 ## Character profiles
 
@@ -636,6 +651,8 @@ node editor in `serve` can set both.
 | Evžentura character without `segment` or organizer             | warning |
 | A segment with the reserved id `all`                           | error   |
 | Newspaper issue at an unknown segment                          | error   |
+| Article `image` that is not `images/<name>.png` or `.jpg`        | error   |
+| Article picture missing from `images/` (left out of pages)      | warning |
 | Newspaper issue without articles, or masthead with letters the print font lacks | warning |
 | Unknown file in the game folder                                | warning |
 | One-sided relationship between player characters               | warning |

@@ -198,3 +198,47 @@ fn an_invisible_masthead_letter_is_shown_escaped() {
         "{warnings:?}"
     );
 }
+
+#[test]
+fn picture_paths_are_checked_and_missing_pictures_warn() {
+    use larp_model::model::is_image_path;
+    for ok in ["images/a.png", "images/krypta-2.jpg", "images/x.jpeg"] {
+        assert!(is_image_path(ok), "{ok}");
+    }
+    for bad in [
+        "a.png",
+        "images/A.png",
+        "images/a_b.png",
+        "images/a.gif",
+        "images/../a.png",
+        "images/sub/a.png",
+        "images/.png",
+        "images/-a.png",
+        "images/a",
+    ] {
+        assert!(!is_image_path(bad), "{bad}");
+    }
+    let text = "[issue]\ntitle = \"T\"\n\n[[issue.article]]\nheadline = \"H\"\nimage = \"images/a.png\"\n\n\
+        [[issue.article]]\nheadline = \"I\"\nimage = \"obr.png\"\n"
+        .to_owned();
+    let checked = run(&[("newspaper/x.toml", text.clone())]);
+    assert!(
+        messages(&checked, Severity::Error)
+            .iter()
+            .any(|m| m.contains("`obr.png` is not a picture path")),
+        "{:?}",
+        checked.diagnostics
+    );
+    let fine = text.replace("obr.png", "images/b.png");
+    let checked = run(&[("newspaper/x.toml", fine)]);
+    let mut game = checked.game.unwrap();
+    game.images.insert("images/b.png".into());
+    let missing: Vec<String> = larp_model::missing_images(&game)
+        .into_iter()
+        .map(|d| d.message)
+        .collect();
+    assert_eq!(
+        missing,
+        ["there is no picture `images/a.png`; it is left out"]
+    );
+}

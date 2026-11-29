@@ -600,6 +600,186 @@ fn is_hex_color(s: &str) -> bool {
     s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())
 }
 
+/// A newspaper issue as the newspaper page's editor sends it.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct IssueEdit {
+    /// File name, `newspaper/<id>.toml`.
+    pub(crate) id: String,
+    /// True for a new issue: refused when the file exists.
+    #[serde(default)]
+    pub(crate) create: bool,
+    /// [`text_version`] of the file when the form was opened; an edit is refused when the file
+    /// changed since (an applied draft or a hand edit would otherwise be overwritten).
+    #[serde(default)]
+    pub(crate) version: String,
+    pub(crate) title: String,
+    #[serde(default)]
+    pub(crate) header: String,
+    #[serde(default)]
+    pub(crate) date: String,
+    pub(crate) number: Option<u32>,
+    #[serde(default)]
+    pub(crate) segment: String,
+    #[serde(default)]
+    pub(crate) location: String,
+    #[serde(default)]
+    pub(crate) slogan: String,
+    #[serde(default)]
+    pub(crate) price: String,
+    #[serde(default)]
+    pub(crate) articles: Vec<ArticleEdit>,
+}
+
+/// One article of an [`IssueEdit`].
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ArticleEdit {
+    /// Index of the `[[issue.article]]` it was loaded from (keeps that table's comments), or
+    /// none for a new article.
+    pub(crate) from: Option<usize>,
+    /// The headline it had when the form was opened, to notice the file changed meanwhile.
+    pub(crate) from_headline: Option<String>,
+    pub(crate) headline: String,
+    #[serde(default)]
+    pub(crate) text: String,
+    #[serde(default)]
+    pub(crate) kind: String,
+    #[serde(default)]
+    pub(crate) author: String,
+    #[serde(default)]
+    pub(crate) lead: bool,
+    #[serde(default)]
+    pub(crate) image: String,
+    #[serde(default)]
+    pub(crate) caption: String,
+}
+
+/// New text of `newspaper/<id>.toml`. Keys the form does not know (`status`, `writer`) and
+/// comments on kept tables stay.
+pub(crate) fn issue(current: Option<&str>, edit: &IssueEdit) -> EditResult<String> {
+    id(&edit.id)?;
+    require(&edit.title, "title")?;
+    if edit.create && current.is_some() {
+        return refuse(format!("issue `{}` already exists", edit.id));
+    }
+    if !edit.create && current.map(text_version) != Some(edit.version.clone()) {
+        return refuse(
+            "the issue file changed since the form was opened (or is gone); reload the page and edit again",
+        );
+    }
+    let mut doc = parse(current, "the issue file")?;
+    match doc.get("issue") {
+        None => {
+            doc.insert("issue", Item::Table(Table::new()));
+        }
+        Some(Item::Table(_)) => {}
+        Some(_) => {
+            return refuse("`issue` is not written as an [issue] table; edit this file by hand");
+        }
+    }
+    let Some(table) = doc.get_mut("issue").and_then(Item::as_table_mut) else {
+        return refuse("`issue` in the issue file is not a table");
+    };
+    set(table, "title", Value::from(edit.title.trim()));
+    set_text(table, "header", edit.header.trim());
+    set_text(table, "date", edit.date.trim());
+    match edit.number {
+        Some(n) => set(table, "number", Value::from(i64::from(n))),
+        None => {
+            table.remove("number");
+        }
+    }
+    if edit.segment.is_empty() {
+        table.remove("segment");
+    } else {
+        set(table, "segment", Value::from(id(&edit.segment)?.as_str()));
+    }
+    set_text(table, "location", edit.location.trim());
+    set_text(table, "slogan", edit.slogan.trim());
+    set_text(table, "price", edit.price.trim());
+    articles(table, &edit.articles)?;
+    Ok(doc.to_string())
+}
+
+/// A short fingerprint of a file's text, to notice that it changed.
+pub(crate) fn text_version(text: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    text.hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
+}
+
+/// Rebuilds `[[issue.article]]` from `edits`, reusing the tables they came from.
+fn articles(table: &mut Table, edits: &[ArticleEdit]) -> EditResult<()> {
+    let old: Vec<Table> = match table.get("article") {
+        None => Vec::new(),
+        Some(Item::ArrayOfTables(list)) => list.iter().cloned().collect(),
+        Some(_) => {
+            return refuse(
+                "the articles are not written as [[issue.article]] tables; edit this file by hand",
+            );
+        }
+    };
+    let changed = || refuse("the articles changed in the file since the form was opened; reload");
+    let mut used = vec![false; old.len()];
+    let mut list = ArrayOfTables::new();
+    for a in edits {
+        require(&a.headline, "headline")?;
+        let mut t = match a.from {
+            None => Table::new(),
+            Some(i) => {
+                let Some(t) = old.get(i) else {
+                    return changed();
+                };
+                let headline = t.get("headline").and_then(Item::as_str).unwrap_or_default();
+                let moved = a.from_headline.as_deref() != Some(headline);
+                if moved || std::mem::replace(&mut used[i], true) {
+                    return changed();
+                }
+                t.clone()
+            }
+        };
+        set(&mut t, "headline", Value::from(a.headline.trim()));
+        set_text(&mut t, "text", &a.text);
+        match a.kind.as_str() {
+            // News is the default: drop the key, unless the file spells it out already.
+            "" | "news" => {
+                if t.get("kind").and_then(Item::as_str) != Some("news") {
+                    t.remove("kind");
+                }
+            }
+            "rumor" | "ad" => set(&mut t, "kind", Value::from(a.kind.as_str())),
+            other => return refuse(format!("unknown article kind `{other}`")),
+        }
+        set_text(&mut t, "author", a.author.trim());
+        set_flag(&mut t, "lead", a.lead);
+        let image = a.image.trim();
+        if !image.is_empty() && !larp_model::model::is_image_path(image) {
+            return refuse(format!(
+                "`{image}` is not a picture path (images/<name>.png or .jpg)"
+            ));
+        }
+        set_text(&mut t, "image", image);
+        set_text(&mut t, "caption", a.caption.trim());
+        list.push(t);
+    }
+    // Kept tables remember where they stood in the file; number them anew so moved articles
+    // are written in their new order, right after `[issue]`.
+    let start = table.position().unwrap_or(0);
+    for (k, t) in list.iter_mut().enumerate() {
+        t.set_position(Some(
+            start + 1 + isize::try_from(k).unwrap_or(isize::MAX - start - 1),
+        ));
+    }
+    if list.is_empty() {
+        table.remove("article");
+    } else {
+        table.insert("article", Item::ArrayOfTables(list));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1021,5 +1201,130 @@ mod tests {
         );
         let bad: PresetEdit = serde_json::from_str(r#"{"name":"../x","cells":[]}"#).unwrap();
         assert!(bad.file().is_err());
+    }
+
+    // ---------- newspaper issues ----------
+
+    fn article(headline: &str, from: Option<usize>) -> ArticleEdit {
+        ArticleEdit {
+            from,
+            from_headline: from.map(|_| headline.to_owned()),
+            headline: headline.into(),
+            text: String::new(),
+            kind: String::new(),
+            author: String::new(),
+            lead: false,
+            image: String::new(),
+            caption: String::new(),
+        }
+    }
+
+    fn issue_edit(articles: Vec<ArticleEdit>) -> IssueEdit {
+        IssueEdit {
+            id: "uvod".into(),
+            create: false,
+            version: text_version(ISSUE),
+            title: "Hlas: Podhradi".into(),
+            header: String::new(),
+            date: "13. března".into(),
+            number: None,
+            segment: String::new(),
+            location: String::new(),
+            slogan: String::new(),
+            price: String::new(),
+            articles,
+        }
+    }
+
+    const ISSUE: &str = "# The intro issue\n[issue]\ntitle = \"Old\"\nstatus = \"review\" # check it\n\
+        writer = \"Petra\"\nnumber = 3\n\n# the lead\n[[issue.article]]\nheadline = \"A\"\nkind = \"news\"\n\
+        lead = true\n\n[[issue.article]]\nheadline = \"B\"\nkind = \"rumor\"\n";
+
+    #[test]
+    fn an_issue_keeps_comments_unknown_keys_and_moved_articles() {
+        let mut b = article("B", Some(1));
+        b.kind = "rumor".into();
+        let mut a = article("A2", Some(0));
+        a.from_headline = Some("A".into());
+        a.kind = "news".into();
+        a.image = "images/krypta.jpg".into();
+        a.caption = " Krypta ".into();
+        let text = issue(Some(ISSUE), &issue_edit(vec![b, a])).unwrap();
+        for kept in [
+            "# The intro issue",
+            "status = \"review\" # check it",
+            "writer = \"Petra\"",
+        ] {
+            assert!(text.contains(kept), "{kept}: {text}");
+        }
+        assert!(
+            !text.contains("number"),
+            "an empty number is removed: {text}"
+        );
+        // B comes first now; A keeps its comment, its spelled-out kind, and loses `lead`.
+        let b_at = text.find("headline = \"B\"").unwrap();
+        let a_at = text.find("headline = \"A2\"").unwrap();
+        assert!(b_at < a_at, "{text}");
+        assert!(text[b_at..].contains("# the lead"), "{text}");
+        assert!(text.contains("kind = \"news\""), "{text}");
+        assert!(!text.contains("lead = true"), "{text}");
+        assert!(
+            text.contains("image = \"images/krypta.jpg\"") && text.contains("caption = \"Krypta\"")
+        );
+        let game = larp_model::load(&[
+            larp_model::SourceFile {
+                path: "game.toml".into(),
+                text: "[game]\ntitle = \"T\"\nlanguage = \"cs\"\n".into(),
+            },
+            larp_model::SourceFile {
+                path: "newspaper/uvod.toml".into(),
+                text,
+            },
+        ]);
+        assert!(game.game.is_some(), "{:?}", game.diagnostics);
+    }
+
+    #[test]
+    fn an_issue_is_refused_when_the_file_changed_or_the_input_is_bad() {
+        // The article at index 0 is no longer "Z".
+        let mut stale = article("A", Some(0));
+        stale.from_headline = Some("Z".into());
+        assert!(issue(Some(ISSUE), &issue_edit(vec![stale])).is_err());
+        // The same file table used twice.
+        let twice = vec![article("A", Some(0)), article("A", Some(0))];
+        assert!(issue(Some(ISSUE), &issue_edit(twice)).is_err());
+        assert!(issue(Some(ISSUE), &issue_edit(vec![article(" ", None)])).is_err());
+        let mut odd = article("C", None);
+        odd.kind = "poem".into();
+        assert!(issue(Some(ISSUE), &issue_edit(vec![odd])).is_err());
+        let mut picture = article("C", None);
+        picture.image = "../secret.png".into();
+        assert!(issue(Some(ISSUE), &issue_edit(vec![picture])).is_err());
+        // An article said to come from the file must say which one it was.
+        let mut unnamed = article("A", Some(0));
+        unnamed.from_headline = None;
+        assert!(issue(Some(ISSUE), &issue_edit(vec![unnamed])).is_err());
+        // The file changed since the form was opened (an article was appended meanwhile).
+        let appended = format!("{ISSUE}\n[[issue.article]]\nheadline = \"C\"\n");
+        let stale_form = issue_edit(vec![article("A", Some(0)), article("B", Some(1))]);
+        assert!(issue(Some(&appended), &stale_form).is_err());
+        assert!(issue(None, &stale_form).is_err(), "the file is gone");
+        let inline = "issue = { title = \"T\", article = [{ headline = \"A\" }] }\n";
+        let mut on_inline = issue_edit(vec![article("A", Some(0))]);
+        on_inline.version = text_version(inline);
+        assert!(
+            issue(Some(inline), &on_inline).is_err(),
+            "inline tables are left to the hand"
+        );
+        let create = IssueEdit {
+            create: true,
+            ..issue_edit(Vec::new())
+        };
+        assert!(issue(Some(ISSUE), &create).is_err(), "it exists already");
+        let made = issue(None, &create).unwrap();
+        assert!(
+            made.contains("[issue]") && !made.contains("article"),
+            "{made}"
+        );
     }
 }

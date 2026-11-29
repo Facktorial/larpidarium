@@ -49,6 +49,10 @@ pub struct ArticleView {
     pub author: String,
     /// The front-page story.
     pub lead: bool,
+    /// Picture path (`images/<name>`), or empty when there is none or the file is missing.
+    pub image: String,
+    /// Caption under the picture.
+    pub caption: String,
 }
 
 /// The newspaper of `game` (pass a game with expanded links for printing).
@@ -95,6 +99,13 @@ pub fn newspaper(game: &Game) -> Newspaper {
                     kind: a.kind,
                     author: a.author.clone(),
                     lead: a.lead,
+                    image: a
+                        .image
+                        .as_deref()
+                        .filter(|i| larp_model::model::is_image_path(i) && game.images.contains(*i))
+                        .unwrap_or_default()
+                        .to_owned(),
+                    caption: a.caption.clone(),
                 })
                 .collect(),
         })

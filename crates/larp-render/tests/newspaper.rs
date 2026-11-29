@@ -145,3 +145,41 @@ fn a_lead_rumor_prints_its_headline_once() {
     let html = newspaper_html(&g, &paper, None).unwrap();
     assert_eq!(html.matches("Šeptá se").count(), 1, "{html}");
 }
+
+#[test]
+fn pictures_show_only_when_the_file_is_there() {
+    let mut g = game();
+    let issue = g.newspaper.values_mut().nth(1).unwrap();
+    issue.articles[0].image = Some("images/krypta.jpg".into());
+    issue.articles[0].caption = "Krypta & noc".into();
+    issue.articles[1].image = Some("images/chybi.png".into());
+    g.images.insert("images/krypta.jpg".into());
+    let paper = larp_graph::newspaper(&g);
+    let shown: Vec<&str> = paper.issues[1]
+        .articles
+        .iter()
+        .map(|a| a.image.as_str())
+        .collect();
+    assert_eq!(shown, ["images/krypta.jpg", "", "", ""]);
+    let html = newspaper_html(&g, &paper, None).unwrap();
+    assert!(
+        html.contains(r#"<img src="images&#x2f;krypta.jpg" alt="Krypta &amp; noc">"#),
+        "{html}"
+    );
+    assert!(!html.contains("chybi"), "{html}");
+    let tex = newspaper_tex(&g, &paper, None).unwrap();
+    assert!(
+        tex.contains(r"keepaspectratio]{images/krypta.jpg}"),
+        "{tex}"
+    );
+    assert!(tex.contains(r"Krypta \& noc"), "{tex}");
+    // A picture on an article in a column.
+    let mut g2 = g.clone();
+    let issue = g2.newspaper.values_mut().nth(1).unwrap();
+    issue.articles[0].lead = false;
+    let tex = newspaper_tex(&g2, &larp_graph::newspaper(&g2), None).unwrap();
+    assert!(
+        tex.contains(r"\includegraphics[width=\linewidth]{images/krypta.jpg}"),
+        "{tex}"
+    );
+}

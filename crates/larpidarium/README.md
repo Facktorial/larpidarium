@@ -24,7 +24,8 @@ Writes into `dist/` (or `--out`):
   relationships both ways, sheet sections and a timeline of their life, phases and actions
   (what they find out, are told, get and use up at each);
 - `packing.html` and `handouts.html`: the packing list and the handout cards.
-- `newspaper.html`: every issue of the in-game newspaper, when the game has `newspaper/`.
+- `newspaper.html`: every issue of the in-game newspaper, when the game has `newspaper/`, with the
+  pictures it uses copied into `images/`.
 
 `serve` shows the same pages, rendered from the files on every request. Every page has the same
 menu at the top (Graph · Writing · Print, hidden when printing); Writing shows only under `serve`.
@@ -93,6 +94,12 @@ within two seconds.
   browser.
 
 The page from `build` stays read-only: nothing on game day can change the game by accident.
+
+### Newspaper editor
+
+Under `serve`, `newspaper.html` has **✎ Edit** on every issue and **+ New issue**: a form for the
+masthead and the articles (add, remove, reorder, picture and caption) that writes
+`newspaper/<id>.toml`, and uploads PNG or JPEG pictures into the game's `images/`.
 
 ### Print page
 

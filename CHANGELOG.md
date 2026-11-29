@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Newspaper pictures (`image`, `caption`; files in `images/`) on the page and in the PDF, and an
+  editor on the newspaper page under `serve` (edit, add, reorder and delete articles and issues,
+  upload pictures).
 - One menu on every page (Graph · Writing · Print, hidden in print) and a print page
   (`print.html`) listing every printable; under `serve` it makes the PDFs with one click.
 - In-game newspaper: `newspaper/<id>.toml` issues (before the game or at a segment) with news,

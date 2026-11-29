@@ -29,6 +29,10 @@
   .author { margin: 0 0 4px; font-size: 13px; font-style: italic; color: var(--muted); }
   .text { white-space: pre-line; text-align: justify; hyphens: auto; margin: 0; }
   .rumor .text { font-style: italic; }
+  figure { margin: 4px 0 8px; break-inside: avoid; }
+  figure img { display: block; width: 100%; height: auto; filter: grayscale(.3); }
+  figcaption { font-size: 12px; font-style: italic; color: var(--muted); margin-top: 3px; }
+  .lead-figure { margin: 0 0 16px; }
   .ad { text-align: center; }
   .tag { font: 700 11px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .empty { max-width: 980px; margin: 30px auto; font-family: system-ui, sans-serif; }
@@ -50,6 +54,9 @@
   <p class="dateline"><span>No. {{ i.number }}</span><span class="date">{{ i.date }}</span><span>{{ i.price }}</span></p>
   {%- for a in i.articles if a.lead %}
   <h2 class="lead">{{ a.headline }}</h2>
+  {%- if a.image %}
+  <figure class="lead-figure"><img src="{{ a.image }}" alt="{{ a.caption or a.headline }}">{% if a.caption %}<figcaption>{{ a.caption }}</figcaption>{% endif %}</figure>
+  {%- endif %}
   {%- endfor %}
   <div class="columns">
   {%- for a in i.articles %}
@@ -57,6 +64,9 @@
       {%- if a.kind == "rumor" %}<span class="tag">{{ t.news_rumor }}</span>{% elif a.kind == "ad" %}<span class="tag">{{ t.news_ad }}</span>{% endif %}
       {%- if not a.lead %}<h2>{{ a.headline }}</h2>{% endif %}
       {%- if a.author %}<p class="author">{{ a.author }}</p>{% endif %}
+      {%- if a.image and not a.lead %}
+      <figure><img src="{{ a.image }}" alt="{{ a.caption or a.headline }}">{% if a.caption %}<figcaption>{{ a.caption }}</figcaption>{% endif %}</figure>
+      {%- endif %}
       <p class="text">{{ a.text }}</p>
     </article>
   {%- endfor %}
@@ -64,5 +74,6 @@
 </section>
 {%- endfor %}
 <script src="assets/nav.js" data-root="" data-page="print"></script>
+<script src="assets/newspaper-edit.js"></script>
 </body>
 </html>

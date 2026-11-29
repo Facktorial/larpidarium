@@ -96,6 +96,9 @@ fn issue() -> Value {
                 "kind": { "enum": ["news", "rumor", "ad"], "description": "News (default), rumor column or advertisement." },
                 "author": text("Byline."),
                 "lead": { "type": "boolean", "description": "The front-page story: its headline goes across the page." },
+                "image": { "type": "string", "pattern": "^images/[a-z0-9][a-z0-9-]*\\.(png|jpg|jpeg)$",
+                    "description": "Picture from the game's images/ folder, e.g. images/krypta.jpg." },
+                "caption": text("Caption under the picture."),
             })), "[[issue.article]]: the articles, in print order."),
         }),
     );

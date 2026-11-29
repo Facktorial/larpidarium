@@ -164,6 +164,11 @@ game; with one, at the start of that segment. One article has `lead = true` (the
 without Czech accents: write the title in ASCII (a colon after `s` gives a round s, as in
 `"Hlas: Podhradi"`).
 
+**Change texts and add pictures in the browser:** under `serve`, open the newspaper page (Tisk →
+Noviny, or 📰 in the Inventory tab) and press **✎ Upravit** on an issue, or **+ Nové vydání** for
+a new one. Each article has a picture field with **Nahrát…** (upload a PNG or JPEG into the game's
+`images/` folder) and a caption. Save writes `newspaper/<id>.toml`; the page reloads.
+
 ## Kinds of games
 
 `kind` in `game.toml`: `larp` (default), `evzentura` or `adventura`. It changes the viewer's words

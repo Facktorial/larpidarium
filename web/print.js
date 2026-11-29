@@ -72,7 +72,9 @@
     [t.profiles, people.map((o) => [`profiles/${enc(o.id)}.html`, o.name])],
     [t.other, [
       ['packing.html', t.packing], ['handouts.html', t.handouts],
-      ...(G.issues ? [['newspaper.html', `${t.newspaper} (${G.issues})`]] : []),
+      // Under `serve` the newspaper page also starts a first issue; a static site has none to show.
+      ...(G.issues ? [['newspaper.html', `${t.newspaper} (${G.issues})`]]
+        : window.LARP_EDIT ? [['newspaper.html', t.newspaper]] : []),
     ]],
   ].filter(([, items]) => items.length);
   const pages = $('pages');

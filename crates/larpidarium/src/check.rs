@@ -63,7 +63,7 @@ pub(crate) struct Loaded {
 /// Reads and validates `dir`, prints all diagnostics and a summary, returns the game if valid.
 pub(crate) fn load_game(dir: &Path) -> Result<Loaded> {
     let files = read_game_dir(dir)?;
-    let checked = larp_model::load(&files);
+    let checked = load_with_images(dir, &files);
     for diagnostic in &checked.diagnostics {
         eprintln!("{:?}", to_report(diagnostic, &files));
     }
@@ -87,6 +87,29 @@ pub(crate) fn load_game(dir: &Path) -> Result<Loaded> {
             dir.display()
         )),
     }
+}
+
+/// The picture files in `dir/images/` that pages can show, as `images/<name>`.
+pub(crate) fn images(dir: &Path) -> std::collections::BTreeSet<String> {
+    let Ok(entries) = fs::read_dir(dir.join("images")) else {
+        return std::collections::BTreeSet::new();
+    };
+    entries
+        .filter_map(std::result::Result::ok)
+        .filter(|e| e.path().is_file())
+        .map(|e| format!("images/{}", e.file_name().to_string_lossy()))
+        .filter(|p| larp_model::model::is_image_path(p))
+        .collect()
+}
+
+/// [`larp_model::load`] plus the pictures in `dir/images/` and warnings about missing ones.
+pub(crate) fn load_with_images(dir: &Path, files: &[SourceFile]) -> Checked {
+    let mut checked = larp_model::load(files);
+    if let Some(game) = checked.game.as_mut() {
+        game.images = images(dir);
+        checked.diagnostics.extend(larp_model::missing_images(game));
+    }
+    checked
 }
 
 /// Reads every `.toml` file in `dir` and its `actions/`, `people/`, `map-presets/` and

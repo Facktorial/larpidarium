@@ -17,6 +17,10 @@ pub(crate) const ASSETS: &[(&str, &str)] = &[
     ("assets/graph.js", include_str!("../../../web/graph.js")),
     ("assets/nav.js", include_str!("../../../web/nav.js")),
     ("assets/print.js", include_str!("../../../web/print.js")),
+    (
+        "assets/newspaper-edit.js",
+        include_str!("../../../web/newspaper-edit.js"),
+    ),
     ("assets/style.css", include_str!("../../../web/style.css")),
     (
         "assets/LICENSE-taraxaplan",
@@ -102,6 +106,7 @@ pub(crate) fn run(dir: &Path, out: &Path, open: bool) -> Result<()> {
         write(&out.join(file), &html)?;
     }
 
+    copy_images(dir, &loaded.game, out)?;
     if !shown.newspaper.is_empty() {
         let template = read_named_template(dir, "templates/newspaper.html.j2")?;
         let paper = larp_graph::newspaper(&shown);
@@ -171,5 +176,28 @@ pub(crate) fn open_in_browser(target: &OsStr) -> Result<()> {
         .spawn()
         .into_diagnostic()
         .wrap_err("cannot open a browser; open the file above manually")?;
+    Ok(())
+}
+
+/// Copies the pictures articles use and `images/` has into `out/images/`, for pages and LaTeX.
+pub(crate) fn copy_images(dir: &Path, game: &larp_model::Game, out: &Path) -> Result<()> {
+    let images: std::collections::BTreeSet<&String> = game
+        .newspaper
+        .values()
+        .flat_map(|i| &i.articles)
+        .filter_map(|a| a.image.as_ref())
+        .filter(|i| game.images.contains(*i))
+        .collect();
+    if images.is_empty() {
+        return Ok(());
+    }
+    fs::create_dir_all(out.join("images"))
+        .into_diagnostic()
+        .wrap_err_with(|| format!("cannot create {}", out.join("images").display()))?;
+    for image in images {
+        fs::copy(dir.join(image), out.join(image))
+            .into_diagnostic()
+            .wrap_err_with(|| format!("cannot copy {image}"))?;
+    }
     Ok(())
 }
