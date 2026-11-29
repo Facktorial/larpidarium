@@ -1,0 +1,177 @@
+# How to use larpidarium
+
+Practical recipes for every part of the tool, in one place. The details are in the linked
+pages: commands in [`crates/larpidarium/README.md`](../crates/larpidarium/README.md), the file
+format in [`format.md`](format.md), working with AI agents in [`workflow.md`](workflow.md).
+
+All commands below are run from the repository root. `cargo run -p larpidarium --` is the same as
+an installed `larpidarium`; `cargo install --path crates/larpidarium` installs it.
+
+## Try things on a copy
+
+The examples are test fixtures. To play with one without changing tracked files, copy it into
+`target/` (ignored by git) and work there:
+
+```sh
+rm -rf target/abbey && cp -r examples/lost-abbey target/abbey
+cargo run -p larpidarium -- serve target/abbey --open
+```
+
+Examples: `lost-abbey` (a small LARP, warning-free), `evzentura` (kind Evžentura, organizers play
+characters per floor), `kolobeh` (hero cycles and lives), `flawed-abbey` and `broken-abbey`
+(planted warnings and errors).
+
+## Check a game
+
+```sh
+cargo run -p larpidarium -- check my-game
+```
+
+Errors and warnings with file and line, playthroughs to each ending, the load per person and
+writing progress. Errors stop `build` and `pdf`; warnings do not.
+
+## Autocomplete in the editor
+
+```sh
+cargo run -p larpidarium -- schema my-game
+```
+
+Open the game folder in VS Code with **Even Better TOML**: keys are suggested and wrong values
+underlined while you type. Run it again after updating larpidarium.
+
+## Edit in the browser: `serve`
+
+```sh
+cargo run -p larpidarium -- serve my-game --open        # http://localhost:7878
+cargo run -p larpidarium -- serve my-game --port 7999   # another port
+```
+
+| Page | What for |
+| ---- | -------- |
+| `http://localhost:7878/` | Graph, details, Editing panel, tabs (People, Inventory, Map, Balance, …) |
+| `http://localhost:7878/writing` | AI writers and critics, drafts, Apply (✍ in the Editing panel) |
+| `/players/<id>.html`, `/organizers/<id>.html`, `/profiles/<id>.html` | Sheets and profiles |
+| `/packing.html`, `/handouts.html` | Packing list, handout cards (📦 and 🗒 in Inventory) |
+| `/newspaper.html` | All newspaper issues (📰 in Inventory) |
+
+Changes in a text editor show in the browser within two seconds. Only 127.0.0.1 listens; stop
+it with Ctrl+C (or `fuser -k 7878/tcp` when it runs in the background).
+
+## Write with AI writers: `/writing`
+
+1. Open `http://localhost:7878/writing`, pick a writer (plot, voice, puzzles and hints, NPCs and
+   organizers, handouts and props, journalist) or a critic, and say what you want.
+2. Without an AI backend: **copy the prompt** into any AI chat, **paste the answer** back.
+   With one: press **Ask** (Sonnet 5.5 by default, or Opus 5.5).
+3. The answer is a draft in `my-game/drafts/<topic>/`: read the diff and the check result, continue
+   the conversation, then **Apply** (or **Reject**).
+4. **Rounds** (*Kolo*): add more writers and critics; they take turns on the same draft
+   (up to 3 times over, at most 12 turns). Stop works between turns.
+
+Which backend `serve` uses is printed at startup:
+
+| Backend | How to get it | Reads the world canon |
+| ------- | ------------- | --------------------- |
+| `claude` | Claude Code on `PATH`, logged in | yes |
+| `api` | `ANTHROPIC_API_KEY` set (billed to that key) | no |
+| `none` | neither: copy and paste | no |
+
+Force one with `LARPIDARIUM_AI`:
+
+```sh
+LARPIDARIUM_AI=claude cargo run -p larpidarium -- serve my-game
+LARPIDARIUM_AI=none   cargo run -p larpidarium -- serve my-game
+```
+
+Add your own writers or replace built-in ones in `my-game/writers/<id>.md` (see `format.md`).
+
+## Write with the world canon
+
+The Karlopolis canon is a **private** repo. Clone it as `world/` in the repository root (it is
+ignored by git):
+
+```sh
+gh repo clone Facktorial/karlopolis-svet world
+LARPIDARIUM_AI=claude cargo run -p larpidarium -- serve my-game
+```
+
+`serve` finds a `world/` folder with a `README.md` in the game folder or any folder above it.
+With the `claude` backend, every writer may read it and the **lore** critic appears. Writers
+are told not to copy canon passages or reveal its secrets, but check the diff before **Apply**
+when the game is tracked in this public repo.
+
+In Claude Code, the `lore-keeper` agent checks texts against the canon and files questions for
+the author as issues in the private repo:
+
+```text
+Use lore-keeper to check examples/my-game against the canon.
+```
+
+## Write with Claude Code agents
+
+```text
+/writers-room examples/lost-abbey give Novicka Marta a stronger secret
+Use copywriter-voice to write a newspaper issue for examples/lost-abbey into drafts/.
+```
+
+The copywriters write only into `drafts/`; the main session applies them to the game and runs
+`check`. Details in [`workflow.md`](workflow.md).
+
+## Publish a read-only site: `build`
+
+```sh
+cargo run -p larpidarium -- build my-game --open        # into dist/
+cargo run -p larpidarium -- build my-game --out site/   # elsewhere
+```
+
+The same pages as `serve`, without editing; works offline, safe for game day.
+
+## Print: `pdf`
+
+```sh
+cargo run -p larpidarium -- pdf my-game                 # into dist/pdf/
+cargo run -p larpidarium -- pdf my-game --tex-only      # only the .tex files
+```
+
+Needs [tectonic](https://tectonic-typesetting.github.io) (`cargo install tectonic`); the first run
+downloads LaTeX packages. You get:
+
+| File | What |
+| ---- | ---- |
+| `<player>.pdf`, `_all-players.pdf` | Player sheets |
+| `organizers/<id>.pdf`, `_all-organizers.pdf` | Organizer, NPC, room and faction sheets (duplex-ready) |
+| `_packing.pdf`, `_handouts.pdf` | Packing list, cards to cut out |
+| `_newspaper.pdf` | Every newspaper issue |
+
+## Change how a page looks
+
+Copy a template from `crates/larp-render/templates/html/` or `tex/` into `my-game/templates/`
+with the same file name and edit it: `player`, `organizer`, `profile`, `packing`, `handouts`,
+`newspaper` (`.html.j2` and `.tex.j2`). All game text is escaped for you.
+
+## Newspaper
+
+Write issues in `my-game/newspaper/<id>.toml` (format in [`format.md`](format.md#newspaper-newspaper)),
+or ask the **journalist** writer on `/writing`. An issue without `segment` is handed out before the
+game; with one, at the start of that segment. One article has `lead = true` (the big headline);
+`kind = "rumor"` and `kind = "ad"` print as boxes. The printed masthead uses a blackletter font
+without Czech accents: write the title in ASCII (a colon after `s` gives a round s, as in
+`"Hlas: Podhradi"`).
+
+## Kinds of games
+
+`kind` in `game.toml`: `larp` (default), `evzentura` or `adventura`. It changes the viewer's words
+(floors, stations), the checks and the writers' hints. For an Evžentura, give each character
+`played_by = "<organizer>"` and `segment = "<floor>"` (or `"all"`), and the hint giver
+`hints = true`. See [`format.md`](format.md#casting).
+
+## Develop larpidarium
+
+```sh
+./scripts/install-tools.sh   # once: just, taplo, typos, cargo-deny, nextest, …
+just setup                   # once per clone: git hooks
+just check                   # fast: fmt, typos, clippy, tests
+just ci                      # everything CI runs
+INSTA_UPDATE=always cargo nextest run -p larp-render       # accept changed snapshots
+UPDATE_SCHEMAS=1 cargo nextest run -p larpidarium schema   # regenerate schemas/
+```

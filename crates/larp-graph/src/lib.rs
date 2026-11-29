@@ -4,6 +4,7 @@ mod balance;
 mod destiny;
 mod inventory;
 mod layout;
+mod newspaper;
 mod profile;
 mod progress;
 mod schedule;
@@ -15,6 +16,7 @@ pub use destiny::{
 pub use inventory::{
     InventoryItem, Move, PackItem, Packing, PackingAct, PackingPlace, inventory, packing,
 };
+pub use newspaper::{ArticleView, IssueView, Newspaper, newspaper};
 pub use profile::{Moment, Profile, profile};
 pub use progress::{OpenPart, Progress, StatusCount, progress};
 pub use schedule::{
@@ -44,6 +46,8 @@ pub struct GraphData {
     pub categories: Vec<String>,
     /// Real participants from `players.toml`.
     pub players: Vec<PlayerView>,
+    /// How many newspaper issues the game has (the viewer links to them).
+    pub issues: usize,
     /// Names of the cycle steps.
     pub steps: Vec<String>,
     /// Hero cycles.
@@ -660,6 +664,7 @@ fn build_shown(
             .iter()
             .map(|c| c.id.get_ref().to_string())
             .collect(),
+        issues: game.newspaper.len(),
         players: game
             .players
             .iter()

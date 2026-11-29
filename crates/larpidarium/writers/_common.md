@@ -14,8 +14,8 @@ in a few sentences, then give the files.
   title = "…"
   ```
 
-  Paths may be `game.toml` and other files in the game folder, or files in `actions/`, `people/`
-  and `map-presets/`. Don't give files you don't change.
+  Paths may be `game.toml` and other files in the game folder, or files in `actions/`, `people/`,
+  `map-presets/` and `newspaper/`. Don't give files you don't change.
 - If a file itself contains a line of three backticks, open and close its block with four
   (````).
 - The conversation may have turns from other writers and critics. Build on them, don't undo their

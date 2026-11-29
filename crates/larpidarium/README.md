@@ -23,6 +23,7 @@ Writes into `dist/` (or `--out`):
   relationships both ways, sheet sections and a timeline of their life, phases and actions
   (what they find out, are told, get and use up at each);
 - `packing.html` and `handouts.html`: the packing list and the handout cards.
+- `newspaper.html`: every issue of the in-game newspaper, when the game has `newspaper/`.
 
 `serve` shows the same pages, rendered from the files on every request.
 
@@ -50,15 +51,17 @@ Writes a LaTeX document per player character and `_all-players` with every sheet
 for organizer sheets (organizers, non-player characters, rooms and factions) in `organizers/` and
 `_all-organizers` (every sheet in one document, each starting on an odd page for duplex printing),
 plus `_packing` (the packing list) when the game has items and `_handouts` (cards to cut out) when
-something has a `handout`, then compiles them with [tectonic](https://tectonic-typesetting.github.io).
+something has a `handout`, and `_newspaper` (every issue, the CTAN `newspaper` package) when
+the game has a newspaper, then compiles them with [tectonic](https://tectonic-typesetting.github.io).
 The first run downloads the LaTeX packages it needs, later runs work offline. Without tectonic the
 command stops with an install hint; the `.tex` files are already written.
 
 The sheet has the same parts as the HTML one: who you are, destiny (with the mini graph drawn in
 TikZ) and how you change. To restyle, copy a template from `crates/larp-render/templates/` into
 `<game>/templates/`: `tex/player.tex.j2` → `player.tex.j2`, `tex/organizer.tex.j2` →
-`organizer.tex.j2`, `packing.tex.j2`, `handouts.tex.j2`, and likewise `player.html.j2`,
-`organizer.html.j2`, `profile.html.j2`, `packing.html.j2` and `handouts.html.j2` for the web pages. All game
+`organizer.tex.j2`, `packing.tex.j2`, `handouts.tex.j2`, `newspaper.tex.j2`, and likewise
+`player.html.j2`, `organizer.html.j2`, `profile.html.j2`, `packing.html.j2`, `handouts.html.j2`
+and `newspaper.html.j2` for the web pages. All game
 text is escaped for you.
 
 ## `serve`: editing in the browser
@@ -92,7 +95,7 @@ The page from `build` stays read-only: nothing on game day can change the game b
 ### Writing page
 
 `http://localhost:7878/writing` (✍ in the Editing panel) is for writing with AI writers. Pick a
-writer (plot, voice, puzzles and hints, NPCs and organizers, handouts and props) or a critic
+writer (plot, voice, puzzles and hints, NPCs and organizers, handouts and props, journalist) or a critic
 (balance and agency; lore when the world canon is there and `claude` is used, see below), say what to do, **copy the prompt** into
 any AI chat (claude.ai or another) and **paste the answer** back. The answer becomes a draft in
 `drafts/<topic>/`. The page shows:

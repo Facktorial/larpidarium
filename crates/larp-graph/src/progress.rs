@@ -70,7 +70,7 @@ impl Progress {
     }
 }
 
-/// Writing progress of every node, person, block and faction.
+/// Writing progress of every node, person, block, faction and newspaper issue.
 #[must_use]
 pub fn progress(game: &Game) -> Progress {
     let parts = game
@@ -96,7 +96,12 @@ pub fn progress(game: &Game) -> Progress {
                 f.status,
                 f.writer.as_deref(),
             )
-        }));
+        }))
+        .chain(
+            game.newspaper
+                .iter()
+                .map(|(id, i)| ("issue", id, i.title.as_str(), i.status, i.writer.as_deref())),
+        );
     let mut out = Progress::default();
     let mut writers: BTreeMap<String, StatusCount> = BTreeMap::new();
     for (kind, id, title, status, writer) in parts {

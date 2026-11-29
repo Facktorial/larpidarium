@@ -2,7 +2,7 @@
 
 mod labels;
 
-use larp_graph::{Destiny, Packing, Profile, Schedule};
+use larp_graph::{Destiny, Newspaper, Packing, Profile, Schedule};
 use larp_model::model::{Death, Language, Role};
 use larp_model::{Game, Id};
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, Value};
@@ -434,6 +434,70 @@ pub struct PackingContext<'a> {
     pub t: std::collections::BTreeMap<&'static str, &'static str>,
     /// The packing list and handouts.
     pub p: &'a Packing,
+}
+
+/// The in-game newspaper (HTML). Copy it to `<game>/templates/newspaper.html.j2` to customize it.
+pub const NEWSPAPER_HTML: &str = include_str!("../templates/html/newspaper.html.j2");
+
+/// The in-game newspaper (LaTeX).
+pub const NEWSPAPER_TEX: &str = include_str!("../templates/tex/newspaper.tex.j2");
+
+/// Everything the newspaper templates can use.
+#[derive(Debug, Serialize)]
+pub struct NewspaperContext<'a> {
+    /// Game title.
+    pub game_title: &'a str,
+    /// `"cs"` or `"en"`.
+    pub language: &'static str,
+    /// Translated labels, see [`labels`].
+    pub t: std::collections::BTreeMap<&'static str, &'static str>,
+    /// The newspaper.
+    pub n: &'a Newspaper,
+}
+
+fn newspaper_context<'a>(game: &'a Game, newspaper: &'a Newspaper) -> NewspaperContext<'a> {
+    NewspaperContext {
+        game_title: &game.meta.title,
+        language: language(game),
+        t: labels(game.meta.language),
+        n: newspaper,
+    }
+}
+
+/// Renders every newspaper issue as one HTML page; `template` overrides [`NEWSPAPER_HTML`].
+///
+/// # Errors
+///
+/// [`RenderError::Template`] if the template is invalid.
+pub fn newspaper_html(
+    game: &Game,
+    newspaper: &Newspaper,
+    template: Option<&str>,
+) -> Result<String, RenderError> {
+    let mut env = Environment::new();
+    env.set_auto_escape_callback(|_| AutoEscape::Html);
+    env.add_template("newspaper.html", template.unwrap_or(NEWSPAPER_HTML))?;
+    Ok(env
+        .get_template("newspaper.html")?
+        .render(newspaper_context(game, newspaper))?)
+}
+
+/// Renders every newspaper issue as one LaTeX document, escaped as in [`player_sheets_tex`];
+/// `template` overrides [`NEWSPAPER_TEX`].
+///
+/// # Errors
+///
+/// [`RenderError::Template`] if the template is invalid.
+pub fn newspaper_tex(
+    game: &Game,
+    newspaper: &Newspaper,
+    template: Option<&str>,
+) -> Result<String, RenderError> {
+    let mut env = tex_env();
+    env.add_template("newspaper.tex", template.unwrap_or(NEWSPAPER_TEX))?;
+    Ok(env
+        .get_template("newspaper.tex")?
+        .render(newspaper_context(game, newspaper))?)
 }
 
 /// A character's profile page (HTML), for organizers.

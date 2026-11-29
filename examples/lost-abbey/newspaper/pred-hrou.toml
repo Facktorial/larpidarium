@@ -1,0 +1,43 @@
+[issue]
+title = "Hlas: Podhradi"
+date = "13. března, ráno"
+location = "Podhradí pod opatstvím"
+slogan = "Co se šeptá u brány, píšeme načisto."
+price = "dva groše"
+
+[[issue.article]]
+headline = "Opatovo místo v refektáři zůstává prázdné už třetí den"
+lead = true
+kind = "news"
+author = "Redakce"
+text = """
+Ctihodného otce opata nikdo neviděl od pondělních nešpor. Na mši nepřišel, v kapitulní síni jeho křeslo stojí opuštěné a bratři prý ani nevědí, kdo má pronést požehnání u stolu.
+
+Konvent na naše dotazy odpovídá jen tolik, že se otec opat „jistě brzy vrátí“. Kam odešel, s kým a proč tak náhle, neřekl nikdo. Kůň ve stáji stojí a cestovní plášť visí na svém háku.
+
+U brány jsme zastihli novicku, která nese z opatovy cely koš jeho věcí. Mluvit odmítla a jen si přitáhla kápi.
+"""
+
+[[issue.article]]
+headline = "Déšť podemlel cestu k bráně"
+author = "Starý Vavřinec, povozník"
+text = """
+Od úterka leje bez přestání. Cesta od brodu k opatství je samé bláto, kola vozů se boří po osu a poutníci chodí raději přes louku. Kdo se k bráně vydá po setmění, ať si vezme lucernu a dobré boty.
+"""
+
+[[issue.article]]
+headline = "Šeptá se"
+kind = "rumor"
+author = "Kmotra Dorota"
+text = """
+Jedni říkají, že se otec opat vydal tajně na pouť, druzí, že odjel k biskupovi a nikomu nic neřekl. Ve šenku U Brodu se dokonce sázejí, že utekl s penězi z pokladnice.
+
+Pokladník opatství prý od pondělka zamyká dvakrát a s nikým nemluví. Ale kdo by se divil, když mu v klášteře chybí hospodář?
+"""
+
+[[issue.article]]
+headline = "Zámečník Kubát, Podhradí čp. 7"
+kind = "ad"
+text = """
+Opravím zámky, dveře i okenice. Nové klíče podle starých, i od sklepů a krypt. Rezavé vyčistím, ztracené nahradím. Na otisk ve vosku stačí jedna noc. Mlčenlivost samozřejmá.
+"""

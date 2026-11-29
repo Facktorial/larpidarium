@@ -206,6 +206,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("GET", p) if p.starts_with("/profiles/") => profile_page(dir, p),
         ("GET", "/packing.html") => packing_page(dir, larp_render::Page::Packing),
         ("GET", "/handouts.html") => packing_page(dir, larp_render::Page::Handouts),
+        ("GET", "/newspaper.html") => newspaper_page(dir),
         ("GET", "/api/drafts") => draft_list(dir),
         ("GET", "/api/writers") => writer_list(dir),
         ("GET", p) if p.starts_with("/api/drafts/") => {
@@ -435,6 +436,29 @@ fn packing_page(dir: &Path, page: larp_render::Page) -> Response {
     };
     let packing = larp_graph::packing(&game);
     match larp_render::packing_html(&game, &packing, page, template.as_deref()) {
+        Ok(html) => Response::new(200, "text/html; charset=utf-8", html),
+        Err(e) => Response::text(500, e.to_string()),
+    }
+}
+
+/// The newspaper, rendered from the game as it is on disk now.
+fn newspaper_page(dir: &Path) -> Response {
+    let (_, checked) = match read(dir) {
+        Ok(r) => r,
+        Err(response) => return response,
+    };
+    let Some(raw) = checked.game.as_ref() else {
+        return Response::text(
+            409,
+            "the game has errors; fix them (see Game health on the graph page) to see this page",
+        );
+    };
+    let game = larp_model::text::expand(raw);
+    let template = match crate::build::read_named_template(dir, "templates/newspaper.html.j2") {
+        Ok(t) => t,
+        Err(e) => return Response::text(500, format!("{e:?}")),
+    };
+    match larp_render::newspaper_html(&game, &larp_graph::newspaper(&game), template.as_deref()) {
         Ok(html) => Response::new(200, "text/html; charset=utf-8", html),
         Err(e) => Response::text(500, e.to_string()),
     }
@@ -964,6 +988,18 @@ mod tests {
         assert_eq!(handouts.status, 200);
         // Links are expanded on the cards.
         assert!(text(&handouts).contains("Bratr Anselm"));
+        // The newspaper, with links expanded too.
+        assert!(text(&get(&dir, "/newspaper.html")).contains("nemá noviny"));
+        fs::create_dir_all(dir.join("newspaper")).unwrap();
+        fs::write(
+            dir.join("newspaper/uvod.toml"),
+            "[issue]\ntitle = \"The Abbey: Times:\"\n\n[[issue.article]]\nheadline = \"Hlas z krypty\"\ntext = \"Mluví [[brother-anselm]].\"\n",
+        )
+        .unwrap();
+        let paper = get(&dir, "/newspaper.html");
+        assert_eq!(paper.status, 200);
+        assert!(text(&paper).contains("Hlas z krypty"), "{}", text(&paper));
+        assert!(text(&paper).contains("Mluví Bratr Anselm."));
         fs::remove_dir_all(dir).unwrap();
     }
 

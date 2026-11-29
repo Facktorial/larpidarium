@@ -708,6 +708,67 @@ fn packing_and_handout_templates_in_the_game_folder_are_used() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+// ---------- newspaper ----------
+
+#[test]
+fn build_and_pdf_write_the_newspaper_only_when_the_game_has_one() {
+    let base = fresh("newspaper");
+    let game = base.join("game");
+    copy_dir(&example("lost-abbey"), &game);
+    std::fs::write(
+        game.join("newspaper/zkusebni.toml"),
+        "[issue]\ntitle = 'Hlas \"Test\"'\nsegment = \"night\"\nslogan = \"Vše & nic\"\n\n\
+         [[issue.article]]\nheadline = \"Viděl [[brother-anselm]]\"\ntext = \"50 % pravdy\"\n",
+    )
+    .unwrap();
+    let site = base.join("site");
+    build(&game, &site);
+    let html = std::fs::read_to_string(site.join("newspaper.html")).unwrap();
+    assert!(html.contains("Viděl Bratr Anselm"), "{html}");
+    assert!(
+        html.contains("Hlas: Podhradi") || html.contains("Hlas Podhradi"),
+        "{html}"
+    );
+    let out = base.join("pdf");
+    pdf_tex_only(&game, &out);
+    let tex = std::fs::read_to_string(out.join("_newspaper.tex")).unwrap();
+    assert!(tex.contains(r"50 \% pravdy"), "{tex}");
+    assert!(tex.contains(r"\SetPaperName{Hlas ''Test''}"), "{tex}");
+    assert!(tex.contains(r"Vše \& nic"), "the slogan is printed: {tex}");
+    assert!(tex.contains("Viděl Bratr Anselm"), "{tex}");
+
+    std::fs::remove_dir_all(game.join("newspaper")).unwrap();
+    let site = base.join("site-none");
+    build(&game, &site);
+    assert!(!site.join("newspaper.html").exists());
+    let out = base.join("pdf-none");
+    pdf_tex_only(&game, &out);
+    assert!(!out.join("_newspaper.tex").exists());
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn newspaper_templates_in_the_game_folder_are_used() {
+    let base = fresh("newspaper-tpl");
+    let game = base.join("game");
+    copy_dir(&example("lost-abbey"), &game);
+    std::fs::create_dir_all(game.join("templates")).unwrap();
+    for (file, text) in [
+        ("newspaper.html.j2", "NEWS-HTML {{ n.issues | length }}"),
+        ("newspaper.tex.j2", "NEWS-TEX {{ n.issues[0].title }}"),
+    ] {
+        std::fs::write(game.join("templates").join(file), text).unwrap();
+    }
+    let read = |p: PathBuf| std::fs::read_to_string(p).unwrap();
+    let site = base.join("site");
+    build(&game, &site);
+    assert_eq!(read(site.join("newspaper.html")), "NEWS-HTML 2");
+    let out = base.join("pdf");
+    pdf_tex_only(&game, &out);
+    assert_eq!(read(out.join("_newspaper.tex")), "NEWS-TEX Hlas: Podhradi");
+    let _ = std::fs::remove_dir_all(&base);
+}
+
 // ---------- character profiles ----------
 
 #[test]

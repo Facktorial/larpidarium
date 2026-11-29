@@ -89,13 +89,14 @@ pub(crate) fn load_game(dir: &Path) -> Result<Loaded> {
     }
 }
 
-/// Reads every `.toml` file in `dir`, `dir/actions` and `dir/people`, sorted by path.
+/// Reads every `.toml` file in `dir` and its `actions/`, `people/`, `map-presets/` and
+/// `newspaper/` folders, sorted by path.
 pub(crate) fn read_game_dir(dir: &Path) -> Result<Vec<SourceFile>> {
     if !dir.is_dir() {
         return Err(miette!("{} is not a folder", dir.display()));
     }
     let mut files = Vec::new();
-    for sub in ["", "actions", "people", "map-presets"] {
+    for sub in ["", "actions", "people", "map-presets", "newspaper"] {
         let folder = dir.join(sub);
         if !folder.is_dir() {
             continue;

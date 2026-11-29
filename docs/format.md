@@ -22,9 +22,10 @@ my-game/
 ├── cycles.toml     optional: hero cycles placed on the world timeline
 ├── map.toml        optional: floor plan and room tiles, written by the browser's map view
 ├── map-presets/    optional: saved floor plans, <id>.toml
+├── newspaper/      optional: in-game newspaper issues, <id>.toml
 ├── layout.toml     optional, written by "Save layout" in the browser
 └── templates/      optional: your own page templates (player, organizer, profile, packing,
-                    handouts; .html.j2 and .tex.j2), see crates/larpidarium/README.md
+                    handouts, newspaper; .html.j2 and .tex.j2), see crates/larpidarium/README.md
 
 All files can also be edited from the browser with `larpidarium serve` (see below). Hidden files
 (`.taplo.toml`, `.schemas/`) are ignored; `larpidarium schema` writes them for editor autocomplete.
@@ -543,6 +544,39 @@ know it yet (organizers know the whole plot and are not checked):
 Phases are not checked. Names written as plain text are not checked; link the info to get the
 check.
 
+## Newspaper (`newspaper/`)
+
+An in-game newspaper: one file per issue, handed out before the game or at the start of a
+segment. `build` and `serve` show every issue on `newspaper.html` (📰 in the Inventory tab),
+`pdf` writes `_newspaper.tex` in the style of the CTAN `newspaper` package (blackletter
+masthead, three columns).
+
+```toml
+# newspaper/po-noci.toml
+[issue]
+title = "Hlas: Podhradi"      # masthead; the print font has no Czech accents ("s:" = round s)
+header = "Hlas Podhradi"      # optional: running header on later pages (default: title without ":")
+date = "14. března, za svítání" # optional, in-game text
+number = 2                    # optional: default is one more than the issue before
+segment = "verdict"           # optional: handed out at the start of this segment; none = before the game
+location = "Opatství"         # optional
+slogan = "Pravda i drby"      # optional
+price = "2 krejcary"          # optional
+status = "review"             # optional, see Writing status
+writer = "Petra"
+
+[[issue.article]]
+headline = "Krypta otevřena"
+text = """Viděl to [[brother-anselm]]…"""   # [[links]] are expanded
+author = "Řehoř"              # optional byline
+lead = true                   # optional: the front-page story, headline across the page
+kind = "news"                 # news (default) | rumor | ad
+```
+
+Issues are ordered: before the game first, then by segment, then by file name. `[[links]]` work
+in headlines, texts and bylines. One article per issue should be the `lead`. The **journalist**
+writer on `/writing` drafts issues from the game's public events.
+
 ## Character profiles
 
 `build` writes `profiles/<id>.html` for every person, for organizers (it has spoilers): goals,
@@ -601,6 +635,8 @@ node editor in `serve` can set both.
 | An organizer plays two characters in the same segment          | warning |
 | Evžentura character without `segment` or organizer             | warning |
 | A segment with the reserved id `all`                           | error   |
+| Newspaper issue at an unknown segment                          | error   |
+| Newspaper issue without articles, or masthead with letters the print font lacks | warning |
 | Unknown file in the game folder                                | warning |
 | One-sided relationship between player characters               | warning |
 | Faction without members                                        | warning |

@@ -51,6 +51,11 @@ include = ["examples/*/people/*.toml"]
 path = "./schemas/person.schema.json"
 
 [[rule]]
+include = ["examples/*/newspaper/*.toml"]
+[rule.schema]
+path = "./schemas/newspaper.schema.json"
+
+[[rule]]
 include = ["examples/*/actions/*.toml"]
 [rule.schema]
 path = "./schemas/action.schema.json"

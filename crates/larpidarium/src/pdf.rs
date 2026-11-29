@@ -58,6 +58,7 @@ pub(crate) fn run(dir: &Path, out: &Path, tex_only: bool) -> Result<()> {
     }
     files.extend(organizers(dir, game, out)?);
     files.extend(packing(dir, game, out)?);
+    files.extend(newspaper(dir, game, out)?);
     if files.is_empty() {
         return Err(miette!(
             "the game has no people or rooms, so there are no sheets to print"
@@ -167,6 +168,22 @@ fn packing(dir: &Path, game: &larp_model::Game, out: &Path) -> Result<Vec<std::p
         files.push(write(&out.join(file), &tex)?);
     }
     Ok(files)
+}
+
+/// `_newspaper.tex` with every issue, when the game has a newspaper.
+fn newspaper(
+    dir: &Path,
+    game: &larp_model::Game,
+    out: &Path,
+) -> Result<Option<std::path::PathBuf>> {
+    if game.newspaper.is_empty() {
+        return Ok(None);
+    }
+    let template = read_named_template(dir, "templates/newspaper.tex.j2")?;
+    let tex = larp_render::newspaper_tex(game, &larp_graph::newspaper(game), template.as_deref())
+        .map_err(|e| miette!("{e}"))
+        .wrap_err("cannot render _newspaper.tex")?;
+    Ok(Some(write(&out.join("_newspaper.tex"), &tex)?))
 }
 
 fn render(

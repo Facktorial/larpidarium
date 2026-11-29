@@ -54,6 +54,97 @@ pub struct Game {
     pub counters: Vec<Counter>,
     /// Node positions and line bends saved from the browser (`layout.toml`).
     pub layout: Layout,
+    /// Issues of the in-game newspaper from `newspaper/<id>.toml`, keyed by file name.
+    pub newspaper: BTreeMap<Id, Issue>,
+}
+
+/// One issue of the in-game newspaper (`newspaper/<id>.toml`): handed to players before the game,
+/// or at the start of a segment.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Issue {
+    /// The paper's name on the masthead, such as "Karlopolský kurýr". The printed masthead is
+    /// in a blackletter font without Czech accents.
+    pub title: String,
+    /// The name in the running header after the first page; the title when empty.
+    #[serde(default)]
+    pub header: String,
+    /// The date printed under the masthead, as in-game text.
+    #[serde(default)]
+    pub date: String,
+    /// Issue number ("No. 3"); without it, one more than the issue handed out before (the
+    /// first is 1).
+    pub number: Option<u32>,
+    /// Where the paper is published, printed next to the masthead.
+    #[serde(default)]
+    pub location: String,
+    /// The paper's motto.
+    #[serde(default)]
+    pub slogan: String,
+    /// The price, as in-game text ("5 grošů").
+    #[serde(default)]
+    pub price: String,
+    /// Handed out at the start of this segment; without it, before the game.
+    pub segment: Option<Ref>,
+    /// The articles, written as `[[issue.article]]`.
+    #[serde(rename = "article", default)]
+    pub articles: Vec<Article>,
+    /// How far the writing is (`draft`, `review`, `done`); unset means not tracked.
+    pub status: Option<Status>,
+    /// Who writes it, for the progress panel.
+    pub writer: Option<String>,
+}
+
+/// One `[[issue.article]]`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Article {
+    /// The headline.
+    pub headline: String,
+    /// The article; paragraphs separated by blank lines.
+    #[serde(default)]
+    pub text: String,
+    /// News, a rumor or an advertisement.
+    #[serde(default)]
+    pub kind: ArticleKind,
+    /// Byline, as in-game text.
+    #[serde(default)]
+    pub author: String,
+    /// The front-page story: its headline goes big across the page above the columns.
+    #[serde(default)]
+    pub lead: bool,
+}
+
+/// What sort of article it is; the layout sets them apart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ArticleKind {
+    /// Reported news (the default).
+    #[default]
+    News,
+    /// A rumor or gossip column item.
+    Rumor,
+    /// An advertisement or announcement.
+    Ad,
+}
+
+impl Game {
+    /// The newspaper issues in the order they are handed out: those before the game first, then
+    /// by segment, then by file name.
+    #[must_use]
+    pub fn issues(&self) -> Vec<(&Id, &Issue)> {
+        let order = |i: &Issue| {
+            i.segment.as_ref().map_or(0, |s| {
+                self.segments
+                    .iter()
+                    .position(|x| x.id.get_ref() == s.get_ref())
+                    .map_or(usize::MAX, |n| n + 1)
+            })
+        };
+        let mut all: Vec<(&Id, &Issue)> = self.newspaper.iter().collect();
+        all.sort_by_key(|(id, i)| (order(i), (*id).clone()));
+        all
+    }
 }
 
 /// Contents of `layout.toml`, written by the browser's "Export layout" button.

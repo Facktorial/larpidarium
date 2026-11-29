@@ -1,0 +1,82 @@
+---
+source: crates/larp-render/tests/newspaper.rs
+expression: "newspaper_tex(&g, &larp_graph::newspaper(&g), None).unwrap()"
+---
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[czech]{babel}
+\usepackage{newspaper}
+\usepackage{multicol}
+\usepackage{tcolorbox}
+\usepackage{etoolbox}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\tracinglostchars=2
+\makeatletter
+\newcommand{\headlinestyle}{\itshape\Large}
+\newcommand{\bylinestyle}{\bfseries\Large\raggedright}
+\patchcmd{\headline}{#1}{\headlinestyle #1}{}{}
+\patchcmd{\byline}{#1}{\bylinestyle #1}{}{}
+\renewcommand{\maketitle}{\thispagestyle{empty}
+\vspace*{-40pt}
+\begin{center}
+\raisebox{12pt}{}\hfill%
+{\textgoth{\huge\usefont{LYG}{bigygoth}{m}{n} \@papername}}\hfill%
+\raisebox{12pt}{\textbf{\footnotesize \@paperlocation}}\\
+\vspace*{0.1in}
+\rule[0pt]{\textwidth}{0.5pt}\\
+{\small No.\arabic{issue}} \hfill \MakeUppercase{\small\it\@date} \hfill {\small\MakeUppercase{\@paperprice}}\\
+\rule[6pt]{\textwidth}{1.2pt}
+\end{center}
+\pagestyle{plain}
+}
+\makeatother
+\newcommand{\MainHeadline}[1]{\begin{center}{\fontsize{28pt}{32pt}\selectfont\bfseries\MakeUppercase{#1}}\end{center}}
+\tcbset{colback=black!3, colframe=black, boxrule=0.4pt, arc=0pt, outer arc=0pt}
+\begin{document}
+\SetPaperName{The Abbey: Times:}
+\SetHeaderName{The Abbey Times}
+\SetPaperLocation{}
+\SetPaperSlogan{}
+\SetPaperPrice{}
+\date{}
+\currentissue{1}
+\maketitle
+\begin{multicols}{3}
+\byline{Vítejte}{Redakce}
+Úvod.
+\closearticle
+\end{multicols}
+\clearpage
+\SetPaperName{The Abbey: Times:}
+\SetHeaderName{The Abbey Times}
+\SetPaperLocation{Opatství}
+\SetPaperSlogan{Vše \& nic}
+\SetPaperPrice{5 \% slevy}
+\date{6. května 1943}
+\currentissue{7}
+\maketitle
+\vspace*{-8pt}\begin{center}{\small\itshape Vše \& nic}\end{center}
+\MainHeadline{Krypta <otevřena>}
+\begin{multicols}{3}
+{\bylinestyle\small Řehoř \$\par}
+Viděla to Anna.
+
+Druhý odstavec\_x.
+\closearticle
+\headline{Bratr \{Tomáš\}}
+Krátce.
+\closearticle
+\begin{tcolorbox}
+{\sffamily\scriptsize\bfseries DRBY}\par
+\textbf{Šeptá se}\par
+\itshape Prý \# duch.
+\end{tcolorbox}
+\begin{tcolorbox}\centering
+{\sffamily\scriptsize\bfseries INZERCE}\par
+\textbf{Prodám koně}\par
+Levně \textasciitilde{} hned.
+\end{tcolorbox}
+\end{multicols}
+\clearpage
+\end{document}

@@ -153,3 +153,23 @@ fn an_unknown_status_is_a_load_error() {
     ];
     assert!(load(&files).game.is_none());
 }
+
+#[test]
+fn newspaper_issues_count_like_other_parts() {
+    let g = game(&[
+        GAME,
+        (
+            "newspaper/uvod.toml",
+            "[issue]\ntitle = \"Times\"\nstatus = \"review\"\nwriter = \"Petra\"\n\n[[issue.article]]\nheadline = \"H\"\n",
+        ),
+    ]);
+    let p = progress(&g);
+    assert_eq!(p.open.len(), 1);
+    assert_eq!(
+        (p.open[0].kind, p.open[0].title.as_str()),
+        ("issue", "Times")
+    );
+    assert_eq!(p.writers[0].0, "Petra");
+    // The issue also reaches the viewer's link.
+    assert_eq!(larp_graph::build(&g, &[], None).issues, 1);
+}

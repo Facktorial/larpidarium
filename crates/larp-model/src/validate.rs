@@ -110,6 +110,7 @@ pub(crate) fn validate(game: &Game, diags: &mut Vec<Diagnostic>) -> Option<Playt
     }
     check_person_refs(game, &registry, diags);
     check_casting(game, diags);
+    check_newspaper(game, &registry, diags);
     check_thing_refs(game, &registry, diags);
 
     check_cycle_refs(game, &registry, diags);
@@ -366,6 +367,60 @@ fn check_person_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec
             registry,
             diags,
         );
+    }
+}
+
+/// Newspaper issues name existing segments and have something to read.
+fn check_newspaper(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<Diagnostic>) {
+    for (id, issue) in &game.newspaper {
+        let file = format!("newspaper/{id}.toml");
+        let segment: Vec<Ref> = issue.segment.iter().cloned().collect();
+        check_refs(
+            &segment,
+            &file,
+            &[Kind::Segment],
+            "segment",
+            registry,
+            diags,
+        );
+        let missing: String = issue
+            .title
+            .chars()
+            .filter(|c| !c.is_ascii())
+            .collect::<std::collections::BTreeSet<char>>()
+            .into_iter()
+            // Shows invisible ones (a no-break space) as `\u{a0}`.
+            .flat_map(char::escape_debug)
+            .collect();
+        if !missing.is_empty() {
+            diags.push(
+                Diagnostic::warning(
+                    &file,
+                    None,
+                    format!("the printed masthead font has no “{missing}”; those letters will be missing in the PDF"),
+                )
+                .with_help("write the masthead without accents (a blackletter title such as \"The Karlopolis: Times:\")"),
+            );
+        }
+        if issue.articles.is_empty() {
+            diags.push(
+                Diagnostic::warning(&file, None, "the issue has no articles")
+                    .with_help("add `[[issue.article]]` tables with a `headline` and `text`"),
+            );
+        }
+        if issue.articles.iter().any(|a| a.headline.trim().is_empty()) {
+            diags.push(Diagnostic::error(
+                &file,
+                None,
+                "an article has an empty `headline`",
+            ));
+        }
+        if issue.articles.iter().filter(|a| a.lead).count() > 1 {
+            diags.push(
+                Diagnostic::warning(&file, None, "the issue has more than one `lead` article")
+                    .with_help("only the front-page story has `lead = true`"),
+            );
+        }
     }
 }
 

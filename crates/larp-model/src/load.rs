@@ -6,8 +6,8 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::model::{
-    Action, Block, Category, Counter, Cycle, Decision, Faction, Game, GameMeta, Layout, Map, Node,
-    Person, Player, Room, Segment, Thing,
+    Action, Block, Category, Counter, Cycle, Decision, Faction, Game, GameMeta, Issue, Layout, Map,
+    Node, Person, Player, Room, Segment, Thing,
 };
 use crate::playthrough::Playthroughs;
 use crate::validate::validate;
@@ -67,6 +67,12 @@ struct NodeFile {
 #[serde(deny_unknown_fields)]
 struct PersonFile {
     person: Person,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IssueFile {
+    issue: Issue,
 }
 
 #[derive(Deserialize)]
@@ -159,6 +165,7 @@ struct Parts {
     cycles: Vec<Cycle>,
     map: Option<Map>,
     map_presets: BTreeMap<Id, Map>,
+    newspaper: BTreeMap<Id, Issue>,
 }
 
 impl Parts {
@@ -240,10 +247,19 @@ impl Parts {
             if let (Some(id), Some(p)) = (id, person) {
                 self.people.insert(id, p.person);
             }
+        } else if let Some(stem) = path
+            .strip_prefix("newspaper/")
+            .and_then(|p| p.strip_suffix(".toml"))
+        {
+            let id = file_id(file, stem, diags);
+            let issue = parse::<IssueFile>(file, diags);
+            if let (Some(id), Some(i)) = (id, issue) {
+                self.newspaper.insert(id, i.issue);
+            }
         } else {
             diags.push(
                 Diagnostic::warning(path, None, "unknown file, ignored")
-                    .with_help("game files are game.toml, items.toml, rooms.toml, info.toml, segments.toml, players.toml, cycles.toml, map.toml, layout.toml, blocks.toml, factions.toml, counters.toml, map-presets/*.toml, actions/*.toml and people/*.toml"),
+                    .with_help("game files are game.toml, items.toml, rooms.toml, info.toml, segments.toml, players.toml, cycles.toml, map.toml, layout.toml, blocks.toml, factions.toml, counters.toml, map-presets/*.toml, actions/*.toml, people/*.toml and newspaper/*.toml"),
             );
         }
     }
@@ -267,6 +283,7 @@ impl Parts {
             factions: self.factions,
             counters: self.counters,
             layout: self.layout,
+            newspaper: self.newspaper,
         })
     }
 }
@@ -282,8 +299,8 @@ fn set<T>(slot: &mut T, parsed: Option<T>) {
 ///
 /// Recognized paths: `game.toml` (required), `items.toml`, `rooms.toml`, `info.toml`,
 /// `segments.toml`, `players.toml`, `cycles.toml`, `map.toml`, `blocks.toml`, `factions.toml`,
-/// `counters.toml`, `actions/<id>.toml`, `people/<id>.toml`, `map-presets/<id>.toml` and
-/// `layout.toml`. Any other path produces a warning.
+/// `counters.toml`, `actions/<id>.toml`, `people/<id>.toml`, `map-presets/<id>.toml`,
+/// `newspaper/<id>.toml` and `layout.toml`. Any other path produces a warning.
 #[must_use]
 pub fn load(files: &[SourceFile]) -> Checked {
     let mut diags = Vec::new();

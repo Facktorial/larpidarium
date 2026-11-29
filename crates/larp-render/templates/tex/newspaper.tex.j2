@@ -1,0 +1,83 @@
+{#- The in-game newspaper as LaTeX: the CTAN `newspaper` package with the masthead, headline and
+    byline styles of the author's own papers, one or more pages per issue. Copy to
+    <game>/templates/newspaper.tex.j2 to customize it. Same data as newspaper.html.j2; all game
+    text is escaped for LaTeX. The masthead font (blackletter) has no Czech accents; a colon
+    after "s" (as in "Times:") picks the modern round s. -#}
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[{% if language == "cs" %}czech{% else %}english{% endif %}]{babel}
+\usepackage{newspaper}
+\usepackage{multicol}
+\usepackage{tcolorbox}
+\usepackage{etoolbox}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\tracinglostchars=2
+{% raw %}\makeatletter
+\newcommand{\headlinestyle}{\itshape\Large}
+\newcommand{\bylinestyle}{\bfseries\Large\raggedright}
+\patchcmd{\headline}{#1}{\headlinestyle #1}{}{}
+\patchcmd{\byline}{#1}{\bylinestyle #1}{}{}
+\renewcommand{\maketitle}{\thispagestyle{empty}
+\vspace*{-40pt}
+\begin{center}
+\raisebox{12pt}{}\hfill%
+{\textgoth{\huge\usefont{LYG}{bigygoth}{m}{n} \@papername}}\hfill%
+\raisebox{12pt}{\textbf{\footnotesize \@paperlocation}}\\
+\vspace*{0.1in}
+\rule[0pt]{\textwidth}{0.5pt}\\
+{\small No.\arabic{issue}} \hfill \MakeUppercase{\small\it\@date} \hfill {\small\MakeUppercase{\@paperprice}}\\
+\rule[6pt]{\textwidth}{1.2pt}
+\end{center}
+\pagestyle{plain}
+}
+\makeatother
+\newcommand{\MainHeadline}[1]{\begin{center}{\fontsize{28pt}{32pt}\selectfont\bfseries\MakeUppercase{#1}}\end{center}}
+\tcbset{colback=black!3, colframe=black, boxrule=0.4pt, arc=0pt, outer arc=0pt}{% endraw %}
+\begin{document}
+{%- if not n.issues %}
+{{ t.news_empty }}
+{%- endif %}
+{%- for i in n.issues %}
+{#- The blackletter font has no straight double quote. #}
+\SetPaperName{ {{- i.title | replace('"', "''") -}} }
+\SetHeaderName{ {{- i.header -}} }
+\SetPaperLocation{ {{- i.location -}} }
+\SetPaperSlogan{ {{- i.slogan -}} }
+\SetPaperPrice{ {{- i.price -}} }
+\date{ {{- i.date -}} }
+\currentissue{ {{- i.number -}} }
+\maketitle
+{%- if i.slogan %}
+\vspace*{-8pt}\begin{center}{\small\itshape {{ i.slogan }}}\end{center}
+{%- endif %}
+{%- for a in i.articles if a.lead %}
+\MainHeadline{ {{- a.headline -}} }
+{%- endfor %}
+\begin{multicols}{3}
+{%- for a in i.articles %}
+{%- if a.kind == "news" %}
+{%- if a.lead %}
+{%- if a.author %}
+{\bylinestyle\small {{ a.author }}\par}
+{%- endif %}
+{%- elif a.author %}
+\byline{ {{- a.headline -}} }{ {{- a.author -}} }
+{%- else %}
+\headline{ {{- a.headline -}} }
+{%- endif %}
+{{ a.text }}
+\closearticle
+{%- else %}
+\begin{tcolorbox}{% if a.kind == "ad" %}\centering{% endif %}
+{\sffamily\scriptsize\bfseries {{ (t.news_rumor if a.kind == "rumor" else t.news_ad) | upper }}}\par
+{% if not a.lead %}\textbf{ {{- a.headline -}} }\par{% endif %}
+{% if a.kind == "rumor" %}\itshape {% endif %}{{ a.text }}
+{%- if a.author %}\par{\small\itshape {{ a.author }}}{% endif %}
+\end{tcolorbox}
+{%- endif %}
+{%- endfor %}
+\end{multicols}
+\clearpage
+{%- endfor %}
+\end{document}

@@ -111,6 +111,14 @@ pub fn each_text(game: &Game, mut f: impl FnMut(Place<'_>, &str)) {
             f(place("factions.toml", "goals / secrets / sheet"), t);
         }
     }
+    for (id, issue) in &game.newspaper {
+        let file = format!("newspaper/{id}.toml");
+        for a in &issue.articles {
+            f(place(&file, "article"), &a.headline);
+            f(place(&file, "article"), &a.text);
+            f(place(&file, "article"), &a.author);
+        }
+    }
 }
 
 fn place<'a>(file: &'a str, field: &'static str) -> Place<'a> {
@@ -164,6 +172,13 @@ fn each_text_mut(game: &mut Game, mut f: impl FnMut(&mut String)) {
             .chain(&mut faction.secrets)
             .chain(faction.sheet.values_mut())
             .for_each(&mut f);
+    }
+    for issue in game.newspaper.values_mut() {
+        for a in &mut issue.articles {
+            f(&mut a.headline);
+            f(&mut a.text);
+            f(&mut a.author);
+        }
     }
 }
 

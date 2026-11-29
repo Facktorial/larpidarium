@@ -1,0 +1,70 @@
+{#- The in-game newspaper, one printed page (or more) per issue. Copy this file to
+    <game>/templates/newspaper.html.j2 to customize it.
+    Available: game_title, language, t (labels), n (the newspaper: n.issues). -#}
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t.news_title }} · {{ game_title }}</title>
+<style>
+  :root { --ink: #1d1b18; --muted: #6b665d; --paper: #fbf8f1; --line: #1d1b18; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6df; color: var(--ink); font: 15px/1.45 Georgia, "Times New Roman", serif; }
+  nav { max-width: 980px; margin: 0 auto; padding: 14px 16px 0; font: 14px system-ui, sans-serif; }
+  nav a { color: var(--muted); }
+  .issue { max-width: 980px; margin: 12px auto 40px; background: var(--paper); padding: 34px 44px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+  .when { margin: 0 0 10px; font: 12px system-ui, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+  .masthead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .masthead h1 { margin: 0; font: 400 56px/1.05 "UnifrakturMaguntia", "Old English Text MT", "Blackletter", Georgia, serif; }
+  .masthead .place { justify-self: end; font: 700 11px system-ui, sans-serif; }
+  .slogan { text-align: center; font-style: italic; font-size: 13px; margin: 0; color: var(--muted); }
+  .dateline { display: flex; justify-content: space-between; font-size: 13px; border-top: 1px solid var(--line);
+    border-bottom: 3px solid var(--line); padding: 3px 0; margin: 6px 0 14px; text-transform: uppercase; }
+  .dateline .date { font-style: italic; }
+  .lead { text-align: center; text-transform: uppercase; font-size: 34px; line-height: 1.1; margin: 4px 0 16px; }
+  .columns { column-count: 3; column-gap: 26px; column-rule: 1px solid #c9c2b4; }
+  .rumor, .ad { background: rgba(0,0,0,.03); border: 1px solid var(--ink); padding: 8px 10px; }
+  article { break-inside: avoid; margin: 0 0 18px; }
+  article h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; }
+  .author { margin: 0 0 4px; font-size: 13px; font-style: italic; color: var(--muted); }
+  .text { white-space: pre-line; text-align: justify; hyphens: auto; margin: 0; }
+  .rumor .text { font-style: italic; }
+  .ad { text-align: center; }
+  .tag { font: 700 11px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .empty { max-width: 980px; margin: 30px auto; font-family: system-ui, sans-serif; }
+  @media (max-width: 900px) { .columns { column-count: 2; } }
+  @media (max-width: 600px) { .columns { column-count: 1; } .issue { padding: 20px; } .masthead h1 { font-size: 36px; } }
+  @media print { body { background: none; } nav, .when { display: none; }
+    .issue { box-shadow: none; margin: 0; max-width: none; padding: 0; break-after: page; } }
+</style>
+</head>
+<body>
+<nav><a href="index.html">← {{ t.back }}</a></nav>
+{%- if not n.issues %}
+<p class="empty">{{ t.news_empty }}</p>
+{%- endif %}
+{%- for i in n.issues %}
+<section class="issue" id="{{ i.id }}">
+  <p class="when">{{ game_title }} · {% if i.segment %}{{ t.news_at }} {{ i.segment }}{% else %}{{ t.news_before }}{% endif %}</p>
+  <header class="masthead"><span></span><h1>{{ i.title | replace(":", "") }}</h1><span class="place">{{ i.location }}</span></header>
+  {%- if i.slogan %}<p class="slogan">{{ i.slogan }}</p>{% endif %}
+  <p class="dateline"><span>No. {{ i.number }}</span><span class="date">{{ i.date }}</span><span>{{ i.price }}</span></p>
+  {%- for a in i.articles if a.lead %}
+  <h2 class="lead">{{ a.headline }}</h2>
+  {%- endfor %}
+  <div class="columns">
+  {%- for a in i.articles %}
+    <article class="{{ a.kind }}">
+      {%- if a.kind == "rumor" %}<span class="tag">{{ t.news_rumor }}</span>{% elif a.kind == "ad" %}<span class="tag">{{ t.news_ad }}</span>{% endif %}
+      {%- if not a.lead %}<h2>{{ a.headline }}</h2>{% endif %}
+      {%- if a.author %}<p class="author">{{ a.author }}</p>{% endif %}
+      <p class="text">{{ a.text }}</p>
+    </article>
+  {%- endfor %}
+  </div>
+</section>
+{%- endfor %}
+</body>
+</html>

@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- In-game newspaper: `newspaper/<id>.toml` issues (before the game or at a segment) with news,
+  rumors and ads, shown on `newspaper.html` and printed by `pdf` as `_newspaper.tex` in the style
+  of the author's existing papers (CTAN `newspaper` package); a journalist writer on `/writing`.
 - Writing page in `serve` (`/writing`): AI writers (plot, voice, puzzles and hints, NPCs and
   organizers, handouts and props) and critics (balance and agency, lore) work through copy and
   paste of a prompt; their answers become drafts in `drafts/` with a diff, a check and an Apply

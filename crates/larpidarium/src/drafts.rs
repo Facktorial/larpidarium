@@ -25,7 +25,7 @@ use crate::check::read_game_dir;
 pub(crate) const DRAFTS: &str = "drafts";
 
 /// Game folders a draft may write into, besides the game folder itself.
-const SUBFOLDERS: [&str; 3] = ["actions", "people", "map-presets"];
+const SUBFOLDERS: [&str; 4] = ["actions", "people", "map-presets", "newspaper"];
 
 /// Largest number of line pairs the diff compares before it gives up and shows a replacement.
 const MAX_DIFF_CELLS: usize = 4_000_000;
@@ -144,7 +144,7 @@ pub(crate) fn parse_reply(text: &str) -> DraftResult<Reply> {
 }
 
 /// `path` if a draft may write it: a `.toml` file in the game folder or in `actions/`,
-/// `people/` or `map-presets/`, with a plain name (no hidden files, no `..`).
+/// `people/`, `map-presets/` or `newspaper/`, with a plain name (no hidden files, no `..`).
 pub(crate) fn safe_path(path: &str) -> Option<String> {
     let parts: Vec<&str> = path.split('/').collect();
     let (folder, name) = match parts.as_slice() {
@@ -830,6 +830,7 @@ mod tests {
             "actions/a-b.toml",
             "people/x_1.toml",
             "map-presets/p.toml",
+            "newspaper/vydani-1.toml",
         ] {
             assert_eq!(safe_path(ok).as_deref(), Some(ok));
         }

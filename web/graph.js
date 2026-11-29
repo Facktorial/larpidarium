@@ -47,7 +47,7 @@
       decision: 'Rozhodnutí', options: 'Možnosti', starting: 'od začátku', ending: 'konec',
       item: 'předmět', info: 'informace', player: 'hráč', organizer: 'organizátor', npc: 'CP',
       counters: 'Počitadla', tabBalance: 'Rovnováha', balanceHint: 'Kolik má každá hráčská postava hrát, vědět a čeho se účastnit. Čísla pod polovinou mediánu jsou zvýrazněná; je to jen informace, tichá postava může být záměr.', belowMedian: 'pod polovinou mediánu', balDecisions: 'Rozhodnutí', balGoals: 'Cíle', balSecrets: 'Tajemství', balRelOut: 'Vztahy k ostatním', balRelIn: 'Vztahy k ní', balMeets: 'Potká lidí', balKnows: 'Ví na začátku', balLearns: 'Dozví se', balItems: 'Předměty', balWords: 'Slov v listu', balIdle: 'Segmenty bez akce',
-      profile: 'Profil postavy (celý příběh, spoilery)', qo: '„', qc: '“', tabInventory: 'Inventář', noInventory: 'Hra nemá žádné předměty.', packingList: 'Balicí seznam', handoutCards: 'Kartičky k tisku',
+      profile: 'Profil postavy (celý příběh, spoilery)', qo: '„', qc: '“', tabInventory: 'Inventář', noInventory: 'Hra nemá žádné předměty.', packingList: 'Balicí seznam', handoutCards: 'Kartičky k tisku', newspaper: 'Noviny',
       prop: 'Rekvizita', location: 'Kde leží', holdsAtStart: 'Má na začátku', givenAt: 'Získá se', neededAt: 'Potřeba', usedAt: 'Spotřebuje se', handoutCol: 'Kartička',
       tabKnowledge: 'Znalosti', noKnowledge: 'Nikdo nic neví: v info.toml nejsou informace, které by někdo měl nebo získal.',
       knowledgeHint: '● ví od začátku · 🔍 zjistí sám · 💬 dozví se od jiných (nejpozději v tu chvíli) · ? jen při některé volbě. Najeď na buňku pro všechny cesty.',
@@ -104,7 +104,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       decision: 'Decision', options: 'Options', starting: 'at start', ending: 'ending',
       item: 'item', info: 'info', player: 'player', organizer: 'organizer', npc: 'NPC',
       counters: 'Counters', tabBalance: 'Balance', balanceHint: 'How much each player character has to play, know and take part in. Numbers below half the median are marked; this is information only, a quiet character can be on purpose.', belowMedian: 'below half the median', balDecisions: 'Decisions', balGoals: 'Goals', balSecrets: 'Secrets', balRelOut: 'Relations to others', balRelIn: 'Relations to them', balMeets: 'Meets people', balKnows: 'Knows at start', balLearns: 'Learns', balItems: 'Items', balWords: 'Words on sheet', balIdle: 'Segments with nothing to do',
-      profile: 'Character profile (whole story, spoilers)', qo: '“', qc: '”', tabInventory: 'Inventory', noInventory: 'The game has no items.', packingList: 'Packing list', handoutCards: 'Handouts to print',
+      profile: 'Character profile (whole story, spoilers)', qo: '“', qc: '”', tabInventory: 'Inventory', noInventory: 'The game has no items.', packingList: 'Packing list', handoutCards: 'Handouts to print', newspaper: 'Newspaper',
       prop: 'Prop', location: 'Where', holdsAtStart: 'Held at start', givenAt: 'Given at', neededAt: 'Needed at', usedAt: 'Used up at', handoutCol: 'Handout',
       tabKnowledge: 'Knowledge', noKnowledge: 'Nobody knows anything: info.toml has no info that anyone holds or learns.',
       knowledgeHint: '● knows from the start · 🔍 finds it out · 💬 is told (by then at the latest) · ? only after some choice. Hover a cell for every way.',
@@ -2012,7 +2012,16 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
    */
   function inventoryTable() {
     const inv = G.inventory ?? [];
-    if (!inv.length) return el('p', 'hint', t.noInventory);
+    const paperLink = () => {
+      const paper = el('a', null, `📰 ${t.newspaper} (${G.issues})`);
+      paper.href = 'newspaper.html';
+      return paper;
+    };
+    if (!inv.length) {
+      const none = el('p', 'hint', t.noInventory);
+      if (G.issues) none.append(' · ', paperLink());
+      return none;
+    }
     const moves = (list) => {
       const s = el('span');
       list.forEach((m, i) => {
@@ -2034,6 +2043,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       cards.href = 'handouts.html';
       links.append(' · ', cards);
     }
+    if (G.issues) links.append(' · ', paperLink());
     box.append(links);
     box.append(dataTable(inv, [
       { label: t.name, cell: (x) => [x.name, x.kind === 'info' ? ` (${t.info})` : ''].join(''), sort: (x) => x.name },

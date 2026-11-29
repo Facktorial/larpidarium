@@ -99,6 +99,15 @@ pub(crate) fn run(dir: &Path, out: &Path, open: bool) -> Result<()> {
         write(&out.join(file), &html)?;
     }
 
+    if !shown.newspaper.is_empty() {
+        let template = read_named_template(dir, "templates/newspaper.html.j2")?;
+        let paper = larp_graph::newspaper(&shown);
+        let html = larp_render::newspaper_html(&shown, &paper, template.as_deref())
+            .map_err(|e| miette!("{e}"))
+            .wrap_err("cannot render newspaper.html")?;
+        write(&out.join("newspaper.html"), &html)?;
+    }
+
     let index = out.join("index.html");
     println!(
         "✔ wrote {}, {sheets} character sheet(s) in {}, {schedules} organizer sheet(s) in {} and profiles in profiles/",

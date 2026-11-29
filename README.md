@@ -18,6 +18,8 @@ cargo run -- check examples/flawed-abbey        # a game full of planted problem
 
 Character sheets land in `dist/players/`; open them from the 📄 icons in the graph sidebar.
 See [`examples/README.md`](examples/README.md) for what is planted where.
+Recipes for every part (serve, AI writers, world canon, PDFs, templates, newspaper):
+[`docs/usage.md`](docs/usage.md).
 
 ```text
 ✔ Ztracené opatství: 8 actions (3 decisions), 4 people, 3 rooms, 3 items, 9 info · 0 warning(s)
@@ -78,7 +80,7 @@ AI-assisted workflow works is in [`docs/workflow.md`](docs/workflow.md).
 | 7 ✅  | Writing support: writing status ✅, shared text blocks and facts ✅, factions ✅, relationships graph ✅, who knows what (spoiler check) ✅, inventory and handouts ✅, character profiles with timeline ✅, balance report ✅, counters ✅ |
 | 8 ✅  | Writers' chat in `serve`, on its own page: specialized writers (plot, voice, puzzles and hints, NPCs and organizers, handouts and props) and critics (balance and agency, lore) write only into drafts with a diff and an apply button; unapplied drafts stay as a list of ideas; writers and critics can take turns in rounds; works through Claude Code, an API key, or copy and paste |
 | 9 ✅  | Game kinds: one tool for an adventure (adventura), an Evžentura and a LARP, with a preset per kind. Evžentura preset: an organizer plays several characters, each on a different level; every NPC stands for a place; a hint giver outside the game (usually an organizer's character, but it can be a prop, such as a phone); a place that stays open for the whole game across levels (like the Krb) |
-| 10 📝 | Newspaper generator: in-game newspapers (HTML and PDF) from the game's events, info and handouts |
+| 10 ✅ | Newspaper generator: in-game newspapers (HTML and PDF) from the game's events, info and handouts |
 | 11 📝 | Split the site into specialized pages with their own URLs (graph, writing, newspaper, …) instead of one page with ever more tabs |
 
 ## License

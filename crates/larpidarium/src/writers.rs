@@ -35,6 +35,7 @@ const BUILT_IN: &[(&str, &str)] = &[
     ("puzzles", include_str!("../writers/puzzles.md")),
     ("npcs", include_str!("../writers/npcs.md")),
     ("handouts", include_str!("../writers/handouts.md")),
+    ("journalist", include_str!("../writers/journalist.md")),
     ("balance", include_str!("../writers/balance.md")),
     ("lore", include_str!("../writers/lore.md")),
 ];

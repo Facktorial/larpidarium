@@ -1,0 +1,44 @@
+[issue]
+title = "Hlas: Podhradi"
+date = "14. března, za svítání"
+location = "Podhradí pod opatstvím"
+slogan = "Co se šeptá u brány, píšeme načisto."
+price = "dva groše"
+segment = "verdict"
+
+[[issue.article]]
+headline = "Biskupův muž přijel za deště. V opatství se nespalo"
+lead = true
+kind = "news"
+author = "Redakce"
+text = """
+Včera navečer zabušil na bránu opatství promoklý jezdec s biskupskou pečetí na prstenu. Bratr vrátný ho prý nechal dlouho stát v dešti, než pro něj otevřel; nikdo ho nečekal.
+
+[[inspector-hugo]] se celý večer vyptával mnichů u brány i v ambitu. Po půlnoci bylo vidět světlo svíčky v oknech knihovny a hořelo ještě, když se zvonilo k jitřní.
+
+Co inspektor zjistil a co ohlásí biskupovi, zatím nikdo neví. Konvent dnes ráno svolal všechny bratry do kapitulní síně.
+"""
+
+[[issue.article]]
+headline = "Sténání od krypty"
+author = "Starý Vavřinec, povozník"
+text = """
+Kdo včera šel po setmění kolem brány, slyšel to: z hloubi opatství se ozývalo táhlé sténání a chrastění, jako by někdo vláčel řetěz po kameni. Bratři tvrdí, že to byl vítr ve staré kryptě. Vítr ale včera nefoukal.
+"""
+
+[[issue.article]]
+headline = "Šeptá se"
+kind = "rumor"
+author = "Kmotra Dorota"
+text = """
+Sedlák od mlýna přísahá, že v noci viděl na nádvoří lucernu, jak se kolébá ke kapli a zase zpátky. Novicka prý přeběhla ambit bosá, jako by ji někdo honil.
+
+A při jitřní prý v chóru jeden hlas chyběl. Čí, to už sedlák nevěděl. Nebo nechtěl říct.
+"""
+
+[[issue.article]]
+headline = "Povoz do biskupského města"
+kind = "ad"
+text = """
+Odjíždí od brodu dnes, jakmile oschne cesta. Místo pro dva cestující a zavazadla. Bez otázek, platí se předem. Ptejte se ve šenku U Brodu.
+"""

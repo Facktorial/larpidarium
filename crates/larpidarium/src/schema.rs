@@ -77,6 +77,34 @@ fn flow() -> Value {
     })
 }
 
+/// One newspaper issue with its articles.
+fn issue() -> Value {
+    let mut v = object(
+        &["title"],
+        &json!({
+            "title": text("The paper's name on the masthead (blackletter, no Czech accents in print)."),
+            "header": text("Name in the running header after the first page; the title without colons when empty."),
+            "date": text("Date under the masthead, as in-game text."),
+            "number": { "type": "integer", "minimum": 0, "description": "Issue number; default: one more than the issue before." },
+            "segment": id("the segment at whose start it is handed out (none: before the game)"),
+            "location": text("Where the paper is published."),
+            "slogan": text("The paper's motto."),
+            "price": text("Price, as in-game text."),
+            "article": list_of(&object(&["headline"], &json!({
+                "headline": text("Headline."),
+                "text": text("Article text; [[id]] links are expanded."),
+                "kind": { "enum": ["news", "rumor", "ad"], "description": "News (default), rumor column or advertisement." },
+                "author": text("Byline."),
+                "lead": { "type": "boolean", "description": "The front-page story: its headline goes across the page." },
+            })), "[[issue.article]]: the articles, in print order."),
+        }),
+    );
+    for (k, field) in writing() {
+        v["properties"][k] = field;
+    }
+    v
+}
+
 /// `status` and `writer`, shared by nodes and people.
 fn writing() -> [(&'static str, Value); 2] {
     [
@@ -405,6 +433,15 @@ fn content_schemas() -> Vec<Schema> {
                 &json!({
                     "person": person(),
                 }),
+            ),
+        },
+        Schema {
+            name: "newspaper",
+            globs: &["newspaper/*.toml"],
+            json: file(
+                "newspaper/<id>.toml",
+                &["issue"],
+                &json!({ "issue": issue() }),
             ),
         },
         Schema {

@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "issue": {
+      "additionalProperties": false,
+      "properties": {
+        "article": {
+          "description": "[[issue.article]]: the articles, in print order.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "author": {
+                "description": "Byline.",
+                "type": "string"
+              },
+              "headline": {
+                "description": "Headline.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "News (default), rumor column or advertisement.",
+                "enum": [
+                  "news",
+                  "rumor",
+                  "ad"
+                ]
+              },
+              "lead": {
+                "description": "The front-page story: its headline goes across the page.",
+                "type": "boolean"
+              },
+              "text": {
+                "description": "Article text; [[id]] links are expanded.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "headline"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "date": {
+          "description": "Date under the masthead, as in-game text.",
+          "type": "string"
+        },
+        "header": {
+          "description": "Name in the running header after the first page; the title without colons when empty.",
+          "type": "string"
+        },
+        "location": {
+          "description": "Where the paper is published.",
+          "type": "string"
+        },
+        "number": {
+          "description": "Issue number; default: one more than the issue before.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "price": {
+          "description": "Price, as in-game text.",
+          "type": "string"
+        },
+        "segment": {
+          "description": "Id of the segment at whose start it is handed out (none: before the game): lowercase ASCII letters, digits and dashes.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "slogan": {
+          "description": "The paper's motto.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How far the writing is; shown in the progress panel.",
+          "enum": [
+            "draft",
+            "review",
+            "done"
+          ]
+        },
+        "title": {
+          "description": "The paper's name on the masthead (blackletter, no Czech accents in print).",
+          "type": "string"
+        },
+        "writer": {
+          "description": "Who writes it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "issue"
+  ],
+  "title": "newspaper/<id>.toml",
+  "type": "object"
+}
