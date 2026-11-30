@@ -123,3 +123,21 @@ fn a_node_with_its_own_place_is_on_that_level_and_carries_it() {
     assert_eq!(node("top").room.as_deref(), Some("floor-1"));
     assert_eq!(node("top").y, node("up").y, "same band as Up, on Floor 1");
 }
+
+#[test]
+fn a_place_sheet_lists_what_happens_there() {
+    let mut fs = files(FLOORS);
+    let top = fs
+        .iter_mut()
+        .find(|f| f.path == "actions/top.toml")
+        .unwrap();
+    top.text = top
+        .text
+        .replace("owners = [\"ann\"]", "owners = [\"ann\"]\nroom = \"desk\"");
+    let checked = load(&fs);
+    let game = checked.game.as_ref().expect("loads");
+    let desk = larp_model::Id::parse("desk").unwrap();
+    let sheet = larp_graph::schedule(game, &desk);
+    let text = format!("{sheet:?}");
+    assert!(text.contains("Top"), "{text}");
+}

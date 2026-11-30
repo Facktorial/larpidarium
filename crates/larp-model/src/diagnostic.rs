@@ -23,6 +23,9 @@ pub enum Topic {
     Causality,
     /// Items in the game that no action needs or uses.
     Unused,
+    /// Player characters still being written: no actions, no decision of their own, parts of the
+    /// sheet missing.
+    Characters,
     /// Everything else: format, references, sheets, layout.
     #[default]
     Other,
@@ -37,6 +40,7 @@ impl Topic {
             Self::Missing => "missing",
             Self::Causality => "causality",
             Self::Unused => "unused",
+            Self::Characters => "characters",
             Self::Other => "other",
         }
     }

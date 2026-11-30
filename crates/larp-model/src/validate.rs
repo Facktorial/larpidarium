@@ -193,38 +193,46 @@ fn check_people(game: &Game, diags: &mut Vec<Diagnostic>) {
                     None,
                     "player owns no action or decision; their destiny would be empty",
                 )
+                .about(Topic::Characters)
                 .with_help(format!(
                     "add \"{id}\" to `owners` of the actions this character takes part in"
                 )),
             );
         } else if !owned.iter().any(|n| matches!(n, Node::Decision(_))) {
             diags.push(
-                Diagnostic::warning(&file, None, "player has no decision of their own")
-                    .with_help("players enjoy a game more when some choices are theirs"),
+                Diagnostic::warning(
+                    &file,
+                    None,
+                    format!("{}: no decision of their own", person.name),
+                )
+                .with_help("players enjoy a game more when some choices are theirs")
+                .about(Topic::Characters),
             );
         }
         // In an adventure the team plays as themselves; sheets are optional.
-        let sheet_keys: &[&str] = if game.meta.kind == GameKind::Adventura {
-            &[]
-        } else {
-            &["backstory", "whereabouts"]
-        };
-        for key in sheet_keys {
-            if person.sheet.get(*key).is_none_or(|v| v.trim().is_empty()) {
+        if game.meta.kind != GameKind::Adventura {
+            let blank = |key: &str| person.sheet.get(key).is_none_or(|v| v.trim().is_empty());
+            let mut missing: Vec<&str> = ["backstory", "whereabouts"]
+                .into_iter()
+                .filter(|k| blank(k))
+                .collect();
+            if person.goals.is_empty() {
+                missing.push("goals");
+            }
+            if !missing.is_empty() {
                 diags.push(
                     Diagnostic::warning(
                         &file,
                         None,
-                        format!("player sheet has no `{key}` (Part I of the character sheet)"),
+                        format!("{}: the sheet has no {} yet", person.name, missing.join(", ")),
                     )
-                    .with_help(format!(
-                        "add `{key} = \"\"\"...\"\"\"` under [person.sheet]"
-                    )),
+                    .with_help(
+                        "write them in the person file (`goals = [...]`, `backstory` and \
+                         `whereabouts` under [person.sheet]); goals also in the browser for a new person",
+                    )
+                    .about(Topic::Characters),
                 );
             }
-        }
-        if person.goals.is_empty() && game.meta.kind != GameKind::Adventura {
-            diags.push(Diagnostic::warning(&file, None, "player has no goals"));
         }
     }
 }

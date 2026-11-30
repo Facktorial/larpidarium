@@ -102,14 +102,13 @@ fn check(name: &str) -> (bool, String, String) {
 fn flawed_example_reports_every_planted_issue_but_passes() {
     let (ok, stdout, stderr) = check("flawed-abbey");
     assert!(ok, "warnings must not fail the check:\n{stderr}");
-    assert!(stdout.contains("10 warning(s)"), "{stdout}");
+    assert!(stdout.contains("9 warning(s)"), "{stdout}");
     for expected in [
         "unknown file",
         "has a relation with `inspector-hugo`, but not the other",
         "`silver-chalice` is never needed",
         "no decision of their own",
-        "no `whereabouts`",
-        "no goals",
+        "Bratr Tomáš: the sheet has no whereabouts,",
         "gets stuck",
         "actions wait for each other",
         "“Padělat klíč”",

@@ -2,6 +2,7 @@
 segment = "arrival"
 title = "Přečíst dopis"
 owners = ["novice-marta"]
+room = "library"                                                          # where it happens
 needs = ["sealed-letter"]
 gives = ["letter-content"]
 brief = "Opatův dopis ti může prozradit, proč zmizel."

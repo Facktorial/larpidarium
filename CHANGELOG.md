@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- Unfinished characters are one warning each ("Smrt: the sheet has no backstory, whereabouts, goals
+  yet") in a new group, Nedopsané postavy, instead of a warning per missing part under Ostatní.
 - Present characters of a segment: a character placed on a segment (`segment` on the person) only
   in that one, or in all with `"all"`; others by their life; organizers are left out.
 - An Evžentura's floors are places (`rooms.toml`, locked one after another), not segments: segments

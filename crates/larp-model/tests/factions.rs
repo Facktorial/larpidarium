@@ -631,7 +631,7 @@ fn player_with_only_a_faction_action_gets_the_no_decision_warning_not_the_empty_
     ]);
     assert_eq!(
         messages(&checked, Severity::Warning),
-        ["player has no decision of their own"]
+        ["Romeo: no decision of their own"]
     );
 }
 

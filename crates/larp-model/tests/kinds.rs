@@ -226,7 +226,7 @@ fn adventure_players_need_no_sheet_or_goals() {
     let larp = run("larp", &files);
     let warned = messages(&larp, Severity::Warning, "people/tym.toml");
     assert!(warned.iter().any(|m| m.contains("backstory")), "{warned:?}");
-    assert!(warned.iter().any(|m| m.contains("no goals")), "{warned:?}");
+    assert!(warned.iter().any(|m| m.contains("goals")), "{warned:?}");
 }
 
 #[test]

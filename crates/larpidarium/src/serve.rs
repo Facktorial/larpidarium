@@ -980,10 +980,11 @@ fn write_room(dir: &Path, raw: &str) -> Response {
 /// (owners, location) and
 /// people standing in it. Subplaces are checked by [`edit::room_without`].
 fn room_users(dir: &Path, id: &larp_model::Id) -> Vec<String> {
-    let Some(game) = read_game_dir(dir)
-        .ok()
-        .and_then(|f| larp_model::load(&f).game)
-    else {
+    // A game with errors still counts: deleting must not break it further.
+    let Some(game) = read_game_dir(dir).ok().and_then(|f| {
+        let checked = larp_model::load(&f);
+        checked.game.or(checked.draft)
+    }) else {
         return Vec::new();
     };
     let is = |r: &larp_model::model::Ref| r.get_ref() == id;
@@ -1877,6 +1878,15 @@ mod tests {
         let inside = post(&dir, "/api/room/delete", r#"{"id":"tower"}"#);
         assert_eq!(inside.status, 400, "a subplace is inside it");
         assert!(text(&inside).contains("Zvonička"), "{}", text(&inside));
+        // An action happening in the belfry keeps it too.
+        fs::write(
+            dir.join("actions/ring.toml"),
+            "[action]\ntitle = \"Zvonit\"\nroom = \"belfry\"\n",
+        )
+        .unwrap();
+        let rung = post(&dir, "/api/room/delete", r#"{"id":"belfry"}"#);
+        assert_eq!(rung.status, 400, "{}", text(&rung));
+        fs::remove_file(dir.join("actions/ring.toml")).unwrap();
         for id in ["belfry", "tower"] {
             let body = format!(r#"{{"id":"{id}"}}"#);
             assert_eq!(post(&dir, "/api/room/delete", &body).status, 200, "{id}");

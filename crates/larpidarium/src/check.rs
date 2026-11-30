@@ -165,6 +165,7 @@ fn topic_title(topic: Topic) -> &'static str {
         Topic::Missing => "Missing steps",
         Topic::Causality => "Wrong order and logic",
         Topic::Unused => "Unused items",
+        Topic::Characters => "Characters still being written",
         Topic::Other => "Other",
     }
 }

@@ -902,9 +902,16 @@ fn player_without_actions_or_sheet_text_gets_warnings() {
         warnings.iter().any(|w| w.contains("owns no action")),
         "{warnings:?}"
     );
-    assert!(warnings.iter().any(|w| w.contains("`backstory`")));
-    assert!(warnings.iter().any(|w| w.contains("`whereabouts`")));
-    assert!(warnings.iter().any(|w| w.contains("no goals")));
+    // One warning per character for the whole sheet, not one per missing part.
+    assert!(
+        warnings.contains(&"Ann: the sheet has no backstory, whereabouts, goals yet"),
+        "{warnings:?}"
+    );
+    let sheet = checked
+        .diagnostics
+        .iter()
+        .find(|d| d.message.contains("the sheet has no"));
+    assert_eq!(sheet.map(|d| d.topic), Some(larp_model::Topic::Characters));
 }
 
 #[test]
@@ -917,7 +924,7 @@ fn player_with_actions_but_no_decision_gets_a_warning() {
     ]);
     assert_eq!(
         messages(&checked, Severity::Warning),
-        ["player has no decision of their own"]
+        ["Ann: no decision of their own"]
     );
 }
 

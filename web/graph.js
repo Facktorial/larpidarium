@@ -79,7 +79,7 @@
       actions: 'Akce', holds: 'Má u sebe', wholeGame: 'celou hru', outside: 'mimo cyklus', givenBy: 'Kdo dává',
       neededBy: 'Kdo potřebuje', usedBy: 'Kdo spotřebuje', startsAt: 'Na začátku u', group: 'Skupina',
       present: 'Přítomné postavy', links: 'Přechody', severity: 'Závažnost', message: 'Problém', file: 'Soubor', topic: 'Druh',
-      topics: { cycle: 'Kruh: akce čekají na sebe', missing: 'Chybí krok', causality: 'Špatné pořadí a logika', unused: 'Nevyužité itemy', other: 'Ostatní' },
+      topics: { cycle: 'Kruh: akce čekají na sebe', missing: 'Chybí krok', causality: 'Špatné pořadí a logika', unused: 'Nevyužité itemy', characters: 'Nedopsané postavy', other: 'Ostatní' },
       help: 'Rada', noPlayers: 'Hra nemá players.toml: přidejte hráče a u postav `played_by`.', idle: 'nehraje',
       noRows: 'Nic tu není.', error: 'chyba', warning: 'varování', dies: '† umírá',
       collapse: 'Sbalit', columns: 'Kroky ve sloupcích', ring: 'Kruh příběhu', expand: 'Rozbalit cyklus',
@@ -143,7 +143,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       actions: 'Actions', holds: 'Carries', wholeGame: 'whole game', outside: 'outside the cycle', givenBy: 'Given by',
       neededBy: 'Needed by', usedBy: 'Used up by', startsAt: 'At start with', group: 'Group',
       present: 'Characters present', links: 'Links', severity: 'Severity', message: 'Problem', file: 'File', topic: 'Kind',
-      topics: { cycle: 'Cycle: actions wait for each other', missing: 'Missing step', causality: 'Wrong order and logic', unused: 'Unused items', other: 'Other' },
+      topics: { cycle: 'Cycle: actions wait for each other', missing: 'Missing step', causality: 'Wrong order and logic', unused: 'Unused items', characters: 'Characters still being written', other: 'Other' },
       help: 'Help', noPlayers: 'The game has no players.toml: add players and `played_by` on characters.', idle: 'idle',
       noRows: 'Nothing here.', error: 'error', warning: 'warning', dies: '† dies',
       collapse: 'Collapse', columns: 'Steps in columns', ring: 'Story circle', expand: 'Expand cycle',
@@ -369,7 +369,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     if (!filter) return true;
     if (filter.kind === 'owner') {
       return n.owners.some((oid) => involves(oid, filter.id))
-        || (owners.get(filter.id)?.kind === 'room' && Boolean(n.room) && roomAndBelow(filter.id).has(n.room));
+        || n.room === filter.id;
     }
     if (filter.kind === 'segment') return segKey(n) === filter.id;
     if (filter.kind === 'writer') return n.writer === filter.id;
@@ -1051,7 +1051,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     const list = el('div', 'state-list', names.slice(-3).join(' · ') + (names.length > 3 ? ` (+${names.length - 3})` : ''));
     bar.append(list);
     if (filter?.kind === 'owner') {
-      const ahead = nodes.filter((n) => openSet.has(n.id) && n.owners.some((oid) => involves(oid, filter.id))).sort((a, b) => nodeTime(a) - nodeTime(b));
+      const ahead = nodes.filter((n) => openSet.has(n.id) && nodeMatches(n)).sort((a, b) => nodeTime(a) - nodeTime(b));
       const line = el('div', 'state-ahead');
       line.append(el('b', null, `${t.stateAhead} (${ownerName(filter.id)}): `));
       if (ahead.length) line.append(joinNodes(ahead)); else line.append(t.stateNothing);
@@ -1226,7 +1226,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
 
   // ---------- game health ----------
   // Problems grouped by kind, the kinds in this order; errors first within a kind.
-  const TOPIC_ORDER = ['cycle', 'missing', 'causality', 'unused', 'other'];
+  const TOPIC_ORDER = ['cycle', 'missing', 'causality', 'unused', 'characters', 'other'];
   const topicRank = (f) => { const i = TOPIC_ORDER.indexOf(f.topic); return i < 0 ? TOPIC_ORDER.length : i; };
   const findingsSorted = [...G.findings].sort((a, b) => topicRank(a) - topicRank(b)
     || (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1));
@@ -1601,7 +1601,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       // Keep an unknown segment id selectable, so saving does not silently drop it.
       const seg = keepingSelect(STORY, segDefault);
       field(form, LEVELS ? t.storySeg : t.segment, seg);
-      const where = keepingSelect(roomTree().map(({ r, depth }) => ({ id: r.id, name: `${'· '.repeat(depth)}${r.name}` })), n?.room ?? '');
+      const where = keepingSelect(roomTree().map(({ r, depth }) => ({ id: r.id, name: `${'· '.repeat(depth)}${r.name}` })), n?.room ?? (filter?.kind === 'owner' && owners.get(filter.id)?.kind === 'room' ? filter.id : inLevel[0] ?? ''));
       field(form, t.happensAt, where, t.happensAtHelp);
       let cyc = null;
       let stepSel = null;

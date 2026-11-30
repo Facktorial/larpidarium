@@ -279,6 +279,18 @@ fn require(text: &str, what: &str) -> EditResult<()> {
 }
 
 /// New text of `actions/<id>.toml`.
+/// Writes where a node happens: `None` keeps it, `""` removes it.
+fn set_room(table: &mut Table, room: Option<&str>) -> EditResult<()> {
+    match room.map(str::trim) {
+        None => {}
+        Some("") => {
+            table.remove("room");
+        }
+        Some(room) => set(table, "room", Value::from(id(room)?.as_str())),
+    }
+    Ok(())
+}
+
 pub(crate) fn node(current: Option<&str>, edit: &NodeEdit) -> EditResult<String> {
     id(&edit.id)?;
     require(&edit.title, "title")?;
@@ -305,13 +317,22 @@ pub(crate) fn node(current: Option<&str>, edit: &NodeEdit) -> EditResult<String>
         ));
     }
     // Switching kind: the new table inherits the old one's comment and position.
-    let old_decor = doc
-        .remove(other)
+    let old = doc.remove(other);
+    let old_decor = old
+        .as_ref()
         .and_then(|item| item.as_table().map(|t| t.decor().clone()));
+    // An absent `room` keeps the place, also across a kind switch.
+    let old_room = old
+        .as_ref()
+        .and_then(|item| item.as_table())
+        .and_then(|t| t.get("room").cloned());
     if !doc.contains_table(key) {
         let mut table = Table::new();
         if let Some(decor) = old_decor {
             *table.decor_mut() = decor;
+        }
+        if let Some(room) = old_room {
+            table.insert("room", room);
         }
         doc.insert(key, Item::Table(table));
     }
@@ -321,13 +342,7 @@ pub(crate) fn node(current: Option<&str>, edit: &NodeEdit) -> EditResult<String>
 
     set(table, "title", Value::from(edit.title.trim()));
     set_list(table, "owners", &ids(&edit.owners)?);
-    match edit.room.as_deref().map(str::trim) {
-        None => {}
-        Some("") => {
-            table.remove("room");
-        }
-        Some(room) => set(table, "room", Value::from(id(room)?.as_str())),
-    }
+    set_room(table, edit.room.as_deref())?;
     if edit.cycle.is_empty() {
         table.remove("cycle");
         table.remove("step");
@@ -988,6 +1003,22 @@ mod tests {
         assert!(
             !node(Some(&text), &e).unwrap().contains("room ="),
             "empty removes it"
+        );
+    }
+
+    #[test]
+    fn an_absent_place_survives_switching_kind() {
+        let mut e = action("read");
+        e.kind = NodeKind::Decision;
+        e.options = vec![option("Yes")];
+        let text = node(
+            Some("[action]\ntitle = \"x\"\nroom = \"knihovna\"\n"),
+            &NodeEdit { create: false, ..e },
+        )
+        .unwrap();
+        assert!(
+            text.contains("[decision]") && text.contains("room = \"knihovna\""),
+            "{text}"
         );
     }
 

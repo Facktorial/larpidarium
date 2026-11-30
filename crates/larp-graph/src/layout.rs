@@ -93,9 +93,9 @@ pub(crate) fn level_of(game: &Game, levels: &[&Id], node: &Node) -> Option<usize
         }
         None
     };
-    // Its own place decides; otherwise its owners' places.
-    if let Some(room) = node.room() {
-        return top(room.get_ref());
+    // Its own place decides; otherwise (also for an unknown place) its owners' places.
+    if let Some(level) = node.room().and_then(|r| top(r.get_ref())) {
+        return Some(level);
     }
     node.owners()
         .iter()
