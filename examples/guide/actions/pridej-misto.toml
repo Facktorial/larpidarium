@@ -6,6 +6,6 @@ needs = ["segment"]
 gives = ["misto"]
 text = """
 Tlačítko + Místo: jméno, čeho je součástí (patro 4 → kancelář) a čím se odemyká (výtah, klíč).
-Upravíš ho ikonou ✎ v záložce Místa.
+Upravíš ho ikonou ✎ v záložce Místa. Hra bez segmentů se zamčenými patry je v grafu a Přechodech po patrech.
 """
 brief = "Přidej místo a v něm podmísto."

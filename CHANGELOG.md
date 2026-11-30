@@ -29,6 +29,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
   edits and deletes places in the browser, Místa shows them as a tree and Přechody the locked ones.
   `check` warns about actions in a locked place that skip its key, keys got only inside the place
   they unlock, and keys nobody gives.
+- Levels: a game without segments whose top-level places are locked (an Evžentura's floors) is
+  shown by floor, as before: a band per floor in the graph (lines between floors cross), the Patra
+  tab and per-floor Přechody. Organizer sheets and PDFs still go by segments.
 - `rules.toml`: game rules and mechanics for organizers (`[[rule]]` with a name, text and an
   optional segment), shown in a new **Pravidla** tab.
 - **Přechody** tab in an Evžentura or adventure: for each floor (station) the way in, the action

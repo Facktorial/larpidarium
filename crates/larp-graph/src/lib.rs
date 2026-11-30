@@ -760,6 +760,13 @@ fn rule_views(game: &Game) -> Vec<RuleView> {
 #[must_use]
 pub fn edges(game: &Game) -> Vec<Edge> {
     let (sources, targets) = ports(game);
+    let levels = layout::levels(game);
+    // In a game shown by levels, a line between two floors crosses too.
+    let level = |node: &Id| {
+        game.nodes
+            .get(node)
+            .and_then(|n| layout::level_of(game, &levels, n))
+    };
     let mut edges = Vec::new();
     for s in &sources {
         for t in targets.iter().filter(|t| t.node != s.node) {
@@ -777,7 +784,8 @@ pub fn edges(game: &Game) -> Vec<Edge> {
                     to: t.node.to_string(),
                     to_port: t.index,
                     items,
-                    cross: time_key(game, s.node) != time_key(game, t.node),
+                    cross: time_key(game, s.node) != time_key(game, t.node)
+                        || level(s.node) != level(t.node),
                 });
             }
         }

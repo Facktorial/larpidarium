@@ -59,7 +59,7 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
@@ -123,7 +123,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
@@ -164,6 +164,23 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         'Click a person or item: highlight its storyline.',
     },
   };
+  // Words when top-level locked places stand in for segments (see LEVELS).
+  const LEVEL_WORDS = {
+    floors: {
+      cs: { segments: 'Patra', noSegment: 'Bez patra', segment: 'Patro', crossing: 'přechod mezi patry',
+        tabSegments: 'Patra',
+        exitHelp: 'Jak se hráči dostanou do dalšího patra. Vstup je to, co patro odemyká (opened_by v rooms.toml); přechod dál je akce, která dá vstup některého vyššího patra, nebo konec hry; pod ní akce v patře, které k ní vedou. Patro akce je místo jejích vlastníků (místo nebo kde postava stojí).' },
+      en: { segments: 'Floors', noSegment: 'No floor', segment: 'Floor', crossing: 'crosses floors',
+        tabSegments: 'Floors',
+        exitHelp: 'How players get to the next floor. The way in is what unlocks the floor (opened_by in rooms.toml); the way on is an action that gives the way in of a higher floor, or an ending; below it the actions on the floor that lead to it. An action is on the floor of its owners (a place, or where a character stands).' },
+    },
+    levels: {
+      cs: { segments: 'Úrovně', noSegment: 'Mimo úrovně', segment: 'Úroveň', crossing: 'přechod mezi úrovněmi',
+        tabSegments: 'Úrovně' },
+      en: { segments: 'Levels', noSegment: 'No level', segment: 'Level', crossing: 'crosses levels',
+        tabSegments: 'Levels' },
+    },
+  };
   // Words for segments by game kind: an Evžentura has floors, an adventure has stations.
   const KIND_WORDS = {
     evzentura: {
@@ -201,9 +218,38 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   };
 
   const owners = new Map(G.owners.map((o) => [o.id, o]));
+  /** The story segments from segments.toml (forms write these; `G.segments` may be levels). */
+  const STORY = G.segments;
+  /**
+   * Levels: a game without segments whose top-level places are locked (an Evžentura's floors) is
+   * drawn and summed up by those places, as the floors were when they were segments. Each node
+   * belongs to the deepest-in-order level of its owners (a place, or where a person stands).
+   */
+  const topOf = (id) => {
+    let at = owners.get(id);
+    for (let k = 0; at?.room && owners.get(at.room)?.kind === 'room' && k < G.owners.length; k++) at = owners.get(at.room);
+    return at?.id;
+  };
+  const tops = G.owners.filter((o) => o.kind === 'room' && owners.get(o.room)?.kind !== 'room');
+  const LEVELS = !STORY.length && !G.timeline && G.owners.some((o) => o.kind === 'room' && o.opened_by && tops.includes(o));
+  const levelOfOwner = (id) => {
+    const o = owners.get(id);
+    if (!o) return undefined;
+    if (o.kind === 'room') return topOf(o.id);
+    return o.room ? topOf(o.room) : undefined;
+  };
+  if (LEVELS) {
+    G.segments = tops.map((r) => ({ id: r.id, name: r.name, color: r.color, text: r.text ?? '', level: true }));
+    Object.assign(t, LEVEL_WORDS[G.kind === 'evzentura' ? 'floors' : 'levels'][G.language === 'cs' ? 'cs' : 'en']);
+  }
+  const levelIndex = new Map(G.segments.map((s, i) => [s.id, i]));
+  const levelOf = new Map(G.nodes.map((n) => {
+    const found = n.owners.map(levelOfOwner).filter((x) => levelIndex.has(x));
+    return [n.id, found.sort((a, b) => levelIndex.get(b) - levelIndex.get(a))[0] ?? ''];
+  }));
   const segments = new Map(G.segments.map((s) => [s.id, s]));
   /** Segment a node is drawn in: unknown segment ids count as "no segment", like in the layout. */
-  const segKey = (n) => (segments.has(n.segment) ? n.segment : '');
+  const segKey = (n) => (LEVELS ? levelOf.get(n.id) ?? '' : (segments.has(n.segment) ? n.segment : ''));
   const segColor = (s) => s?.color || '#888888';
   const things = new Map(G.things.map((x) => [x.id, x]));
   const nodes = G.nodes.map((n) => ({ ...n }));
@@ -674,7 +720,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       dot.style.borderRadius = '2px';
       li.append(dot, el('span', null, s.name), el('span', 'tag', String(s.count)));
       if (s.text) li.title = s.text;
-      if (EDIT && s.id) li.append(editIcon(() => segmentForm(s)));
+      if (EDIT && s.id) li.append(editIcon(() => (s.level ? roomForm(owners.get(s.id)) : segmentForm(s))));
       li.addEventListener('click', () => focusSegment(s.id));
       list.append(li);
     }
@@ -932,7 +978,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const len = (b - a) / STEP_COUNT;
       return [a + ((n.step ?? 1) - 1) * len, a + (n.step ?? 1) * len];
     }
-    const i = segIndex.get(n.segment);
+    const i = segIndex.get(segKey(n));
     return i === undefined ? null : [i * unit, (i + 1) * unit];
   }
 
@@ -1038,9 +1084,10 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     close.setAttribute('aria-label', t.close);
     close.addEventListener('click', () => { detailsId = null; box.classList.add('hidden'); });
     box.append(close, el('div', 'kind', n.kind === 'decision' ? t.decision : t.action), el('h4', null, n.title));
-    if (n.segment) {
-      const seg = el('div', 'segment-chip', segments.get(n.segment)?.name ?? n.segment);
-      seg.style.borderColor = segColor(segments.get(n.segment));
+    if (segKey(n) || n.segment) {
+      const key = segKey(n) || n.segment;
+      const seg = el('div', 'segment-chip', segments.get(key)?.name ?? key);
+      seg.style.borderColor = segColor(segments.get(key));
       box.append(seg);
     }
     box.append(el('div', 'happened-title', t.stateFromHere), happenedButtons(n));
@@ -1529,14 +1576,15 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       kindSel.append(new Option(t.action, 'action'), new Option(t.decision, 'decision'));
       kindSel.value = n?.kind ?? kind;
       field(form, t.kind, kindSel);
-      const who = picker(ownerChoices(), n?.owners ?? []);
+      // A level is a place: a new action in a filtered level is owned by it.
+      const inLevel = LEVELS && filter?.kind === 'segment' && owners.get(filter.id) ? [filter.id] : [];
+      const who = picker(ownerChoices(), n?.owners ?? inLevel);
       field(form, t.owner, who.el);
-      const segDefault = n?.segment ?? (filter?.kind === 'segment' ? filter.id : '');
+      const story = new Set(STORY.map((x) => x.id));
+      const segDefault = n?.segment ?? (filter?.kind === 'segment' && story.has(filter.id) ? filter.id : '');
       // Keep an unknown segment id selectable, so saving does not silently drop it.
-      const segChoices = segDefault && !segments.has(segDefault)
-        ? [...G.segments, { id: segDefault, name: `${segDefault} (?)` }] : G.segments;
-      const seg = selectInput(segChoices, segDefault);
-      field(form, t.segment, seg);
+      const seg = keepingSelect(STORY, segDefault);
+      field(form, LEVELS ? t.storySeg : t.segment, seg);
       let cyc = null;
       let stepSel = null;
       if (G.cycles.length) {
@@ -1761,10 +1809,10 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       if (p?.played_by && !organizers.some((o) => o.id === p.played_by)) organizers.push({ id: p.played_by, name: p.played_by });
       const playedBy = selectInput(organizers, p?.played_by ?? '');
       field(form, t.playedBy, playedBy);
-      const segChoices = [{ id: 'all', name: t.wholeGame }, ...G.segments];
+      const segChoices = [{ id: 'all', name: t.wholeGame }, ...STORY];
       if (p?.segment && !segChoices.some((s) => s.id === p.segment)) segChoices.push({ id: p.segment, name: `${p.segment} (?)` });
       const seg = selectInput(segChoices, p?.segment ?? '');
-      field(form, t.segment, seg);
+      field(form, LEVELS ? t.storySeg : t.segment, seg);
       const place = keepingSelect(roomTree().map(({ r, depth }) => ({ id: r.id, name: `${'· '.repeat(depth)}${r.name}` })), p?.room ?? '');
       field(form, t.place, place);
       const hints = el('input');
@@ -1830,7 +1878,11 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     $('btn-new-action').addEventListener('click', () => nodeForm('action', null));
     $('btn-new-decision').addEventListener('click', () => nodeForm('decision', null));
     $('btn-new-thing').addEventListener('click', () => thingForm(null));
-    $('btn-new-segment').addEventListener('click', () => segmentForm(null));
+    $('btn-new-segment').addEventListener('click', () => {
+      // Story segments take over the bands from the floors (see LEVELS).
+      if (LEVELS && !confirm(t.segmentEndsLevels)) return;
+      segmentForm(null);
+    });
     $('btn-new-person').addEventListener('click', () => personForm(null));
     $('btn-new-room').addEventListener('click', () => roomForm(null));
     $('btn-save-layout').addEventListener('click', async () => {
@@ -1950,7 +2002,9 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     if (i === undefined) return [];
     return people.filter((o) => {
       if (o.role === 'organizer') return false;
-      if (o.segment) return o.segment === segId || o.segment === 'all';
+      if (o.segment === 'all') return true;
+      if (LEVELS) return Boolean(o.room) && topOf(o.room) === segId;
+      if (o.segment) return o.segment === segId;
       const [a, b] = lifeRange(o);
       return a <= i && i <= b;
     });
@@ -2525,7 +2579,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const fromGiven = gateOf(given);
       const fromStart = gateOf(startOnly);
       const useStart = fromStart.length && (!fromGiven.length || top(startOnly) > top(given));
-      const gates = i === 0 ? [] : useStart ? fromStart : fromGiven;
+      const lock = seg.level ? owners.get(seg.id)?.opened_by : null;
+      const gates = lock ? [lock] : i === 0 ? [] : useStart ? fromStart : fromGiven;
       const others = [...given.keys(), ...startOnly.keys()].filter((id) => !gates.includes(id));
       return { seg, i, here, gates, others, exits: [], steps: [] };
     });
@@ -2582,7 +2637,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       return s;
     };
     const joined = (list) => list.flatMap((x, k) => (k ? ['; ', x] : [x]));
-    const locked = roomTree().filter(({ r }) => r.opened_by);
+    // Locked levels show as crossings below; here the other locked places.
+    const locked = roomTree().filter(({ r }) => r.opened_by && !(crossings && LEVELS && segments.has(r.id)));
     if (locked.length) wrap.append(el('h3', null, t.lockedPlaces), el('p', 'hint', t.lockHelp));
     for (const { r: room } of locked) {
       const card = el('section', 'exit-card');
@@ -2605,7 +2661,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         card.append(p);
         return p;
       };
-      if (r.i === 0) line(t.exitIn, t.exitStart);
+      if (r.i === 0 && !r.gates.length) line(t.exitIn, t.exitStart);
       else if (!r.here.length) line(t.exitIn, el('span', 'warn', t.exitEmpty));
       else if (r.gates.length) line(t.exitIn, ...joined(r.gates.map(source)));
       else line(t.exitIn, el('span', 'warn', t.exitNoIn));

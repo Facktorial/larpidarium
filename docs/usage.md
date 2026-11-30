@@ -240,8 +240,9 @@ the story. Give each character `played_by = "<organizer>"` and `room = "<floor>"
 `segment = "all"`), and the hint giver `hints = true`. See [`format.md`](format.md#casting).
 
 The **Přechody** tab lists locked places (in any kind of game) with what opens them and which
-actions give that key. In an Evžentura or adventure with several segments it also shows, per
-segment (station), how players move on.
+actions give that key. In an Evžentura whose floors are locked places, and in an Evžentura or
+adventure with several segments, it shows per floor (station) how players move on: the way in, the
+way on and the steps to it; the graph has a band per floor.
 The way in is what the most actions of the floor need from lower floors (`patro-2-odemceno`,
 a key…; on a tie, a thing an action gives beats a `starting` one); the way on is the action that gives a higher floor's way in, or an ending; then the
 actions on the floor that lead to it. Nothing extra goes into the TOML: give the unlocking item or

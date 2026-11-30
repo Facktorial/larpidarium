@@ -1,4 +1,4 @@
-//! Automatic left-to-right layered layout, one horizontal band per segment.
+//! Automatic left-to-right layered layout, one horizontal band per segment (or level).
 //!
 //! Inside a band, each node goes into a column one further right than every node of the same
 //! band it receives things from, and nodes in a column are ordered by the average row of their
@@ -21,8 +21,13 @@ const BAND_GAP: f64 = 140.0;
 
 /// Computes a position for every node.
 pub(crate) fn positions<'a>(game: &'a Game, edges: &[Edge]) -> HashMap<&'a Id, Point> {
-    // Band order: segments in file order, then nodes without (or with an unknown) segment.
+    // Band order: segments in file order (or levels, see [`levels`]), then nodes without (or with
+    // an unknown) segment.
+    let levels = levels(game);
     let band_of = |node: &Node| -> usize {
+        if !levels.is_empty() {
+            return level_of(game, &levels, node).unwrap_or(levels.len());
+        }
         node.segment()
             .and_then(|r| {
                 game.segments
@@ -52,6 +57,53 @@ pub(crate) fn positions<'a>(game: &'a Game, edges: &[Edge]) -> HashMap<&'a Id, P
         top += height + BAND_GAP;
     }
     out
+}
+
+/// Levels: in a game without segments whose top-level places are locked (an Evžentura's floors),
+/// the top-level places in file order stand in for segments. Empty otherwise.
+pub(crate) fn levels(game: &Game) -> Vec<&Id> {
+    let known = |id: &Id| game.rooms.iter().any(|r| r.id.get_ref() == id);
+    let tops: Vec<&larp_model::model::Room> = game
+        .rooms
+        .iter()
+        .filter(|r| !r.parent.as_ref().is_some_and(|p| known(p.get_ref())))
+        .collect();
+    if !game.segments.is_empty() || !tops.iter().any(|r| r.opened_by.is_some()) {
+        return Vec::new();
+    }
+    tops.into_iter().map(|r| r.id.get_ref()).collect()
+}
+
+/// The level of a node: the last in order among the levels of its owners (a place, or where a
+/// person stands), or `None` when no owner is in one.
+pub(crate) fn level_of(game: &Game, levels: &[&Id], node: &Node) -> Option<usize> {
+    let top = |start: &Id| -> Option<usize> {
+        let mut at = start;
+        for _ in 0..=game.rooms.len() {
+            if let Some(i) = levels.iter().position(|l| *l == at) {
+                return Some(i);
+            }
+            at = game
+                .rooms
+                .iter()
+                .find(|r| r.id.get_ref() == at)?
+                .parent
+                .as_ref()?
+                .get_ref();
+        }
+        None
+    };
+    node.owners()
+        .iter()
+        .filter_map(|o| {
+            let o = o.get_ref();
+            let place = match game.people.get(o) {
+                Some(p) => p.room.as_ref()?.get_ref(),
+                None => o,
+            };
+            top(place)
+        })
+        .max()
 }
 
 /// Lays out one band; returns positions relative to the band's top and the band's height.

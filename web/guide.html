@@ -139,13 +139,13 @@ cargo larpidarium serve examples/moje-hra --open   # otevře http://localhost:78
     <table>
       <tr><th>Záložka</th><th>Co ukazuje</th></tr>
       <tr><td>Graf</td><td>Graf akcí.</td></tr>
-      <tr><td>Místa</td><td>Místa a podmísta jako strom (patro → kancelář): co se v nich děje, kdo tam stojí, co tam leží a čím je místo zamčené (🔒).</td></tr>
+      <tr><td>Místa</td><td>Místa a podmísta jako strom (patro → kancelář): co se v nich děje, kdo tam stojí, co tam leží a čím je místo zamčené (🔒). Hra bez segmentů se zamčenými patry (evžentura) má v grafu pás pro každé patro a Přechody po patrech.</td></tr>
       <tr><td>Postavy</td><td>Role, kdo postavu hraje, kde jedná, co má u sebe; odkaz na list a profil.</td></tr>
       <tr><td>Hráči</td><td>Kdo koho hraje (podle <code>players.toml</code>).</td></tr>
       <tr><td>Předměty a info</td><td>Kdo co dává, potřebuje a spotřebuje, u koho to je na začátku.</td></tr>
       <tr><td>Segmenty / Patra / Stanoviště</td><td>Části hry, přítomné postavy a přechody mezi nimi.</td></tr>
       <tr><td>Pravidla</td><td>Pravidla a mechaniky hry ze souboru <code>rules.toml</code> (časomíra, obchod mezi týmy…), celá hra a pak po částech. Jen když hra nějaká pravidla má.</td></tr>
-      <tr><td>Přechody</td><td>Jen v Evžentuře a adventuře: pro každé patro (stanoviště), čím se do něj vstupuje, která akce vede dál (nebo ke konci hry) a které akce k ní vedou. ⚠ ukáže patro, ze kterého nevede žádná akce dál, a vstup, který žádná akce nedává.</td></tr>
+      <tr><td>Přechody</td><td>Zamčená místa a čím se odemknou. V Evžentuře a adventuře pro každé patro (stanoviště), čím se do něj vstupuje (u zamčeného patra jeho <code>opened_by</code>), která akce vede dál (nebo ke konci hry) a které akce k ní vedou. ⚠ ukáže patro, ze kterého nevede žádná akce dál, a vstup, který žádná akce nedává.</td></tr>
       <tr><td>Problémy</td><td>Chyby a varování kontroly se souborem a radou, seřazené podle druhu: kruh (akce čekají na sebe), chybí krok, špatné pořadí a logika, nevyužité itemy, ostatní.</td></tr>
       <tr><td>Rovnováha</td><td>Kolik má kdo práce; postavy a segmenty bez akce.</td></tr>
       <tr><td>Inventář</td><td>Rekvizity, kde leží a kdy se rozdávají; odkazy 📦 balicí seznam, 🗒 kartičky, 📰 noviny.</td></tr>

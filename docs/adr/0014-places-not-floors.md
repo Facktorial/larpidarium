@@ -26,6 +26,10 @@ places or subplaces, and can be locked".
 
 ## Consequences
 
+- The viewer still groups such a game by floor: in a game without segments, locked top-level
+  places stand in for segments ("levels"): a band each in the graph, the **Patra** tab and the
+  per-floor **Přechody** (way in = the floor's `opened_by`). The author wanted the floor view kept.
+
 - The "needed in a later segment" check no longer reports floor paradoxes in an Evžentura with no
   segments (Odysseus apologising on floor 2 for something said on floor 4). When the order matters
   in the story, it belongs in segments, where the check finds it.

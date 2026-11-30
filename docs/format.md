@@ -391,6 +391,13 @@ can only be got inside the place it unlocks, and about a key no action gives (or
 nobody has). The **Místa** tab shows places as a tree; **Přechody** lists the locked ones with what
 opens them.
 
+**Levels.** A game without segments whose top-level places are locked (an Evžentura's floors)
+is shown by those places as it would be by segments: the graph has a band per top-level place (in
+`rooms.toml` order), the Segments tab becomes **Patra** and **Přechody** shows per floor the way in
+(its `opened_by`), the way on and the steps to it. An action is on the floor of its owners: a
+place, or where a character stands (the last floor when owners stand on several). The first segment in `segments.toml` ends this:
+the game is then shown by segments. Organizer sheets and PDFs still go by segments.
+
 `info.toml` uses `[[info]]` with the same keys as items; info can be needed and given exactly like items (a letter's content as a `handout`).
 
 ```toml
