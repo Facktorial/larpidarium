@@ -234,6 +234,42 @@ fn expand_at(game: &Game, text: &str, depth: usize) -> String {
     out
 }
 
+/// What sheets, profiles and printed pages show: [`expand`]ed texts, and without the info that
+/// only connect actions in the graph (`link = true`), which players never get.
+#[must_use]
+pub fn for_sheets(game: &Game) -> Game {
+    use crate::model::Node;
+    let mut out = expand(game);
+    let links: std::collections::HashSet<Id> = out
+        .info
+        .iter()
+        .filter(|i| i.link)
+        .map(|i| i.id.get_ref().clone())
+        .collect();
+    if links.is_empty() {
+        return out;
+    }
+    out.info.retain(|i| !i.link);
+    let keep = |list: &mut Vec<crate::model::Ref>| list.retain(|r| !links.contains(r.get_ref()));
+    for node in out.nodes.values_mut() {
+        match node {
+            Node::Action(a) => {
+                keep(&mut a.needs);
+                keep(&mut a.uses);
+                keep(&mut a.gives);
+            }
+            Node::Decision(d) => {
+                for o in &mut d.options {
+                    keep(&mut o.needs);
+                    keep(&mut o.uses);
+                    keep(&mut o.gives);
+                }
+            }
+        }
+    }
+    out
+}
+
 /// A copy of `game` with every link in every text replaced, for sheets and the viewer.
 #[must_use]
 pub fn expand(game: &Game) -> Game {

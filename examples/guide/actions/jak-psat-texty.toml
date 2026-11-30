@@ -2,6 +2,7 @@
 segment = "texty-a-ai"
 title = "Jak napíšeš texty?"
 owners = ["ty"]
+repeatable = true # you can come back and pick the other way
 text = """
 text je pro organizátory, brief vidí hráč ve svém listu. Změna souboru se v prohlížeči ukáže do dvou sekund.
 """

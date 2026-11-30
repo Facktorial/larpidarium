@@ -48,6 +48,10 @@
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "type": "string"
           },
+          "link": {
+            "description": "Only a connection between actions drawn in the graph; not on sheets or in the item lists.",
+            "type": "boolean"
+          },
           "location": {
             "description": "Id of the room where it lies, or where its prop waits.",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",

@@ -49,8 +49,8 @@ pub(crate) fn run(dir: &Path, out: &Path, open: bool) -> Result<()> {
         &format!("window.LARP_GRAPH = {json};\n"),
     )?;
 
-    // Sheets show texts with `[[links]]` replaced.
-    let shown = larp_model::text::expand(&loaded.game);
+    // Sheets show texts with `[[links]]` replaced, without graph-only links.
+    let shown = larp_model::text::for_sheets(&loaded.game);
     let template = read_template(dir)?;
     let mut sheets = 0;
     for (id, person) in &shown.people {

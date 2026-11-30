@@ -95,3 +95,9 @@ text = "Hra bez chyb, s texty, vytištěná. Hodně štěstí!"
 id = "misto"
 name = "Místo"
 text = "Místnost, patro nebo výtah v rooms.toml. Může být součástí jiného místa a zamčené (opened_by)."
+
+# A connection drawn in the graph: only the arrow, players never get it.
+[[info]]
+id = "po-spust-server-precti-graf"
+name = "Spusť server → Přečti graf"
+link = true

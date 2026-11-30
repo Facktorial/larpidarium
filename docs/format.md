@@ -97,7 +97,13 @@ uses  = ["rusty-key"]          # the key is gone afterwards
 gives = ["rumor-ghost"]
 ```
 
-A decision is taken once, choosing one option.
+A decision is taken once, choosing one option, unless it has `repeatable = true`: then it may be
+made again, with another option or with the same one when that changes something (the check
+simulates it so). An option may then need what another option of the same decision gives: the
+graph draws that as a loop over the decision. Dragging an option's dot onto its own decision makes
+such a loop and sets `repeatable = true`. Repeats are never required: the check counts a state
+with only repeats left as a possible end. Many repeatable decisions changing counters can reach
+the simulation's limit of states, after which some warnings are not given.
 
 Both `[action]` and `[decision]` may have `segment = "<segment id>"` (see below).
 
@@ -336,6 +342,10 @@ text     = "Velký železný klíč od krypty."
 Item keys: `id`, `name` (required), `category`, `owners`, `starting`, `ending`, `text`, `removes`,
 and for preparing the game `prop`, `quantity`, `location`, `handout`.
 `ending = true` marks an outcome of the game, so nothing has to need it.
+`link = true` (on an info) makes it only a connection between two actions, drawn as an arrow: it
+is not listed on nodes, in sheets, profiles, Znalosti or the item lists. Dragging from one node to
+another in the browser and leaving the name empty makes one (`po-<from>-<to>`); deleting its last
+line deletes it. Only an info can be a connection (`link` on an item is an error).
 `removes = ["kun"]` (usually on an info such as "Nicota pohltila koně") takes those characters out
 of the game once it is given; `check` warns about their actions that can only happen after it.
 Info does not have to be needed by anything: it may just be knowledge someone says or shows.

@@ -233,6 +233,10 @@
           },
           "type": "array"
         },
+        "repeatable": {
+          "description": "The decision can be made again (by default once).",
+          "type": "boolean"
+        },
         "room": {
           "description": "Id of the place where it happens (rooms.toml).",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",

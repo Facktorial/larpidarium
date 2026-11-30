@@ -26,9 +26,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Repeatable decisions: `repeatable = true` (a checkbox in the form, ↻ on the node) lets a decision
+  be made again; the check simulates it. Dragging an option onto its own decision makes a loop and
+  sets it (ADR 0017).
+- Connections: a drag with an empty name links two actions with an info marked `link = true`, shown
+  only as the arrow; Dává/Potřebuje on nodes, sheets, profiles, Znalosti and the item lists leave
+  such info out.
 - A clicked line is selected and the Delete key removes it. Lines from one node into every option of
   a decision are drawn as one line into the decision. An option that gives what its own decision needs
-  is drawn as a loop over the node (the check reports it as a cycle: a decision is taken once).
+  is drawn as a loop over the node.
 - Undo in the graph: **↶ Zpět** and Ctrl+Z take back the last layout change (a move, a bend, a
   line's side), else the last change of the files (a save, a delete, a link) while `serve` runs;
   never over a file changed since by a draft or an editor (ADR 0016).

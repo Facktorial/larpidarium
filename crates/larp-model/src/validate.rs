@@ -754,6 +754,19 @@ fn check_refs(
 /// `removes` of items and info, `segment` of rules, `parent` and `opened_by` of places, `room`
 /// of people.
 fn check_state_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<Diagnostic>) {
+    for item in game.items.iter().filter(|i| i.link) {
+        diags.push(
+            Diagnostic::error(
+                "items.toml",
+                Some(item.id.span()),
+                format!(
+                    "`{}` has `link = true`, but only an info can be a connection",
+                    item.id.get_ref()
+                ),
+            )
+            .with_help("move it to info.toml, or remove `link`"),
+        );
+    }
     for thing in game.items.iter().chain(&game.info) {
         let file = if game.items.iter().any(|i| i.id == thing.id) {
             "items.toml"

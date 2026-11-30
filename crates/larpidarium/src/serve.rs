@@ -437,6 +437,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/node") => write_node(dir, &req.body),
         ("POST", "/api/node/delete") => delete_node(dir, &req.body),
         ("POST", "/api/link") => write_link(dir, &req.body),
+        ("POST", "/api/link/forget") => forget_link(dir, &req.body),
         ("POST", "/api/undo") => undo(dir),
         ("POST", "/api/thing") => write_thing(dir, &req.body),
         ("POST", "/api/segment") => write_segment(dir, &req.body),
@@ -560,8 +561,8 @@ fn sheet(dir: &Path, path: &str) -> Response {
             "the game has errors; fix them (see Game health on the graph page) to see the sheet",
         );
     };
-    // Sheets show texts with `[[links]]` replaced.
-    let shown = larp_model::text::expand(raw);
+    // Sheets show texts with `[[links]]` replaced, without graph-only links.
+    let shown = larp_model::text::for_sheets(raw);
     let game = &shown;
     let template = match read_template(dir) {
         Ok(t) => t,
@@ -594,8 +595,8 @@ fn organizer_sheet(dir: &Path, path: &str) -> Response {
             "the game has errors; fix them (see Game health on the graph page) to see the sheet",
         );
     };
-    // Sheets show texts with `[[links]]` replaced.
-    let shown = larp_model::text::expand(raw);
+    // Sheets show texts with `[[links]]` replaced, without graph-only links.
+    let shown = larp_model::text::for_sheets(raw);
     let game = &shown;
     if !larp_graph::schedule_owners(game).contains(&&id) {
         return Response::text(404, "no organizer sheet for this id");
@@ -630,7 +631,7 @@ fn profile_page(dir: &Path, path: &str) -> Response {
             "the game has errors; fix them (see Game health on the graph page) to see the profile",
         );
     };
-    let game = larp_model::text::expand(raw);
+    let game = larp_model::text::for_sheets(raw);
     let Some(profile) = larp_graph::profile(&game, &id) else {
         return Response::text(404, "no such person");
     };
@@ -656,7 +657,7 @@ fn packing_page(dir: &Path, page: larp_render::Page) -> Response {
             "the game has errors; fix them (see Game health on the graph page) to see this page",
         );
     };
-    let game = larp_model::text::expand(raw);
+    let game = larp_model::text::for_sheets(raw);
     let name = match page {
         larp_render::Page::Packing => "templates/packing.html.j2",
         larp_render::Page::Handouts => "templates/handouts.html.j2",
@@ -682,7 +683,7 @@ fn newspaper_page(dir: &Path) -> Response {
     let Some(raw) = shown(&checked) else {
         return Response::text(409, "the game cannot be read; fix game.toml first");
     };
-    let game = larp_model::text::expand(raw);
+    let game = larp_model::text::for_sheets(raw);
     let template = match crate::build::read_named_template(dir, "templates/newspaper.html.j2") {
         Ok(t) => t,
         Err(e) => return Response::text(500, format!("{e:?}")),
@@ -1248,6 +1249,43 @@ fn delete_room(dir: &Path, raw: &str) -> Response {
     }
     update(dir, &dir.join("rooms.toml"), |text| {
         edit::room_without(text.unwrap_or_default(), &id)
+    })
+}
+
+/// Deletes a connection (`link = true` info) that no action uses any more.
+fn forget_link(dir: &Path, raw: &str) -> Response {
+    let d: Delete = match body(raw) {
+        Ok(d) => d,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&d.id) else {
+        return Response::refused(format!("invalid id `{}`", d.id));
+    };
+    let used = read_game_dir(dir).is_ok_and(|files| {
+        let checked = larp_model::load(&files);
+        checked.game.or(checked.draft).is_some_and(|g| {
+            g.nodes.values().any(|n| match n {
+                larp_model::model::Node::Action(a) => a
+                    .needs
+                    .iter()
+                    .chain(&a.uses)
+                    .chain(&a.gives)
+                    .any(|r| *r.get_ref() == id),
+                larp_model::model::Node::Decision(d) => d.options.iter().any(|o| {
+                    o.needs
+                        .iter()
+                        .chain(&o.uses)
+                        .chain(&o.gives)
+                        .any(|r| *r.get_ref() == id)
+                }),
+            })
+        })
+    });
+    if used {
+        return Response::refused(format!("`{id}` is still used by an action"));
+    }
+    update(dir, &dir.join("info.toml"), |text| {
+        edit::link_info_without(text.unwrap_or_default(), &id)
     })
 }
 

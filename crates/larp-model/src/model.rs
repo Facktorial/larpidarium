@@ -573,6 +573,10 @@ pub struct Decision {
     /// What players read about this decision in their destiny.
     #[serde(default)]
     pub brief: String,
+    /// The decision can be made again (another option, or the same one when that changes
+    /// something); by default it is made once.
+    #[serde(default)]
+    pub repeatable: bool,
     /// The possible outcomes, written as `[[decision.option]]`.
     #[serde(rename = "option", default)]
     pub options: Vec<DecisionOption>,
@@ -935,6 +939,10 @@ pub struct Thing {
     /// `check` warns about their actions that can only happen after it.
     #[serde(default)]
     pub removes: Vec<Ref>,
+    /// Only a connection drawn between two actions in the graph, not something players get:
+    /// left out of sheets, knowledge and the item lists.
+    #[serde(default)]
+    pub link: bool,
 }
 
 impl Thing {

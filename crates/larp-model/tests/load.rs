@@ -890,6 +890,72 @@ fn option_that_can_never_be_chosen_is_a_warning() {
     );
 }
 
+#[test]
+fn a_repeatable_decision_can_be_made_again() {
+    // "Again" gives `tired`; "Rest" needs it and ends the game. Only a decision made again gets
+    // there.
+    let decision = |repeatable: &str| {
+        format!(
+            "[decision]\ntitle = \"Run\"\n{repeatable}\n[[decision.option]]\nlabel = \"Again\"\ngives = [\"tired\"]\n\n[[decision.option]]\nlabel = \"Rest\"\nneeds = [\"tired\"]\ngives = [\"won\"]\n"
+        )
+    };
+    let info = "[[info]]\nid = \"tired\"\nname = \"Tired\"\n\n[[info]]\nid = \"won\"\nname = \"Won\"\nending = true\n";
+    let once = decision("");
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("info.toml", info),
+        ("actions/run.toml", &once),
+    ]);
+    let warnings = messages(&checked, Severity::Warning);
+    assert!(
+        warnings.contains(&"option “Run → Rest” can never be chosen"),
+        "{warnings:?}"
+    );
+    let again = decision("repeatable = true\n");
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("info.toml", info),
+        ("actions/run.toml", &again),
+    ]);
+    assert_eq!(messages(&checked, Severity::Warning), Vec::<&str>::new());
+    let ways = checked.playthroughs.as_ref().expect("simulated");
+    assert!(
+        ways.endings.keys().any(|k| k.as_str() == "won"),
+        "{:?}",
+        ways.endings
+    );
+}
+
+#[test]
+fn options_that_undo_each_other_still_reach_the_ending() {
+    // Nice and Rude undo each other, so the decision can always be made again; Win still counts.
+    let talk = "[decision]\ntitle = \"Talk\"\nrepeatable = true\n\n[[decision.option]]\nlabel = \"Nice\"\nchange = { trust = 1 }\n\n[[decision.option]]\nlabel = \"Rude\"\nchange = { trust = -1 }\n";
+    let win =
+        "[action]\ntitle = \"Win\"\nrequire = { trust = { at_least = 3 } }\ngives = [\"won\"]\n";
+    let counters = "[[counter]]\nid = \"trust\"\nname = \"Trust\"\n";
+    let info = "[[info]]\nid = \"won\"\nname = \"Won\"\nending = true\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("counters.toml", counters),
+        ("info.toml", info),
+        ("actions/talk.toml", talk),
+        ("actions/win.toml", win),
+    ]);
+    assert!(checked.game.is_some(), "{:?}", checked.diagnostics);
+    assert_eq!(messages(&checked, Severity::Warning), Vec::<&str>::new());
+    let toggle = "[decision]\ntitle = \"Switch\"\nrepeatable = true\n\n[[decision.option]]\nlabel = \"On\"\nuses = [\"off\"]\ngives = [\"on\"]\n\n[[decision.option]]\nlabel = \"Off\"\nuses = [\"on\"]\ngives = [\"off\"]\n";
+    let items = "[[item]]\nid = \"off\"\nname = \"Off\"\nstarting = true\n\n[[item]]\nid = \"on\"\nname = \"On\"\n";
+    let lamp = "[action]\ntitle = \"Win\"\nneeds = [\"on\"]\ngives = [\"won\"]\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("items.toml", items),
+        ("info.toml", info),
+        ("actions/switch.toml", toggle),
+        ("actions/win.toml", lamp),
+    ]);
+    assert!(checked.game.is_some(), "{:?}", checked.diagnostics);
+}
+
 // ---------- levels 4 and 5: people and sheets ----------
 
 const FULL_PLAYER: &str = "[person]\nname = \"Ann\"\nrole = \"player\"\ngoals = [\"Win\"]\n\n[person.sheet]\nbackstory = \"b\"\nwhereabouts = \"w\"\n";

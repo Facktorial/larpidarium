@@ -6,7 +6,7 @@
 use std::fmt::Write as _;
 
 use larp_model::model::Node;
-use larp_model::text::{MAX_DEPTH, each_text, expand, expand_text, links, target};
+use larp_model::text::{MAX_DEPTH, each_text, expand, expand_text, for_sheets, links, target};
 use larp_model::{Game, Id, SourceFile, load};
 use proptest::prelude::*;
 
@@ -452,4 +452,46 @@ fn expand_does_not_change_names_or_titles() {
     ]);
     let shown = expand(&g);
     assert_eq!(shown.nodes[&id("akce")].title(), DATUM);
+}
+
+#[test]
+fn sheets_leave_out_connections_but_keep_real_info() {
+    let info = "[[info]]\nid = \"po-a-b\"\nname = \"A → B\"\nlink = true\n\n[[info]]\nid = \"secret\"\nname = \"Tajemství\"\n";
+    let a = "[action]\ntitle = \"A\"\ngives = [\"po-a-b\", \"secret\"]\n";
+    let b = "[action]\ntitle = \"B\"\nneeds = [\"po-a-b\", \"secret\"]\n";
+    let g = game(&[
+        ("info.toml", info),
+        ("actions/a.toml", a),
+        ("actions/b.toml", b),
+    ]);
+    let shown = for_sheets(&g);
+    assert_eq!(shown.info.len(), 1);
+    let Some(Node::Action(b)) = shown.nodes.get(&Id::parse("b").unwrap()) else {
+        panic!("b is an action");
+    };
+    let needs: Vec<&str> = b.needs.iter().map(|r| r.get_ref().as_str()).collect();
+    assert_eq!(needs, ["secret"]);
+    let Some(Node::Action(a)) = shown.nodes.get(&Id::parse("a").unwrap()) else {
+        panic!("a is an action");
+    };
+    assert_eq!(a.gives.len(), 1, "gives lose it too");
+    // The game itself keeps the connection for the graph.
+    assert_eq!(g.info.len(), 2);
+    // Decision options lose it as well.
+    let d = "[decision]\ntitle = \"D\"\n\n[[decision.option]]\nlabel = \"X\"\nneeds = [\"po-a-b\"]\ngives = [\"po-a-b\", \"secret\"]\n";
+    let g = game(&[
+        ("info.toml", info),
+        ("actions/a.toml", a_src()),
+        ("actions/d.toml", d),
+    ]);
+    let Some(Node::Decision(d)) = for_sheets(&g).nodes.get(&Id::parse("d").unwrap()).cloned()
+    else {
+        panic!("d is a decision");
+    };
+    assert_eq!(d.options[0].needs.len(), 0);
+    assert_eq!(d.options[0].gives.len(), 1);
+}
+
+fn a_src() -> &'static str {
+    "[action]\ntitle = \"A\"\ngives = [\"po-a-b\", \"secret\"]\n"
 }

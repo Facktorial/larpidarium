@@ -2,7 +2,7 @@
 segment = "rozhledni-se"
 title = "Přečti graf"
 owners = ["graf", "ty"]
-needs = ["bezici-server"]
+needs = ["bezici-server", "po-spust-server-precti-graf"]
 gives = ["akce-a-sipky"]
 text = """
 Tažení pozadí: posun. Kolečko: zoom. Tlačítko ⛶ vrátí celý graf. Čárkovaná šipka přechází mezi segmenty.

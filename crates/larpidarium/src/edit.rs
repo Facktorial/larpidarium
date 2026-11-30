@@ -44,6 +44,9 @@ pub(crate) struct NodeEdit {
     pub(crate) owners: Vec<String>,
     #[serde(default)]
     pub(crate) segment: String,
+    /// A decision that can be made again.
+    #[serde(default)]
+    pub(crate) repeatable: bool,
     /// The place where it happens; `""` for none; absent keeps what the file has.
     #[serde(default)]
     pub(crate) room: Option<String>,
@@ -125,6 +128,9 @@ impl ThingKind {
 
 /// An item or info entry.
 #[derive(Debug, Deserialize)]
+// The flags mirror the TOML keys one to one (`starting`, `ending`, `link`) plus `create`; an enum
+// would not match what the form sends.
+#[allow(clippy::struct_excessive_bools)]
 pub(crate) struct ThingEdit {
     pub(crate) kind: ThingKind,
     pub(crate) id: String,
@@ -137,6 +143,9 @@ pub(crate) struct ThingEdit {
     pub(crate) starting: bool,
     #[serde(default)]
     pub(crate) ending: bool,
+    /// Only a connection between actions in the graph.
+    #[serde(default)]
+    pub(crate) link: bool,
     #[serde(default)]
     pub(crate) text: String,
     #[serde(default)]
@@ -291,6 +300,18 @@ fn set_room(table: &mut Table, room: Option<&str>) -> EditResult<()> {
     Ok(())
 }
 
+/// The keys only a decision has: its options and whether it can be made again.
+fn decision_keys(table: &mut Table, edit: &NodeEdit) -> EditResult<()> {
+    if edit.options.is_empty() {
+        return refuse("a decision needs at least one option");
+    }
+    for key in ["needs", "uses", "gives"] {
+        table.remove(key);
+    }
+    set_flag(table, "repeatable", edit.repeatable);
+    options(table, &edit.options)
+}
+
 pub(crate) fn node(current: Option<&str>, edit: &NodeEdit) -> EditResult<String> {
     id(&edit.id)?;
     require(&edit.title, "title")?;
@@ -367,15 +388,7 @@ pub(crate) fn node(current: Option<&str>, edit: &NodeEdit) -> EditResult<String>
             set_list(table, "gives", &ids(&edit.gives)?);
             table.remove("option");
         }
-        NodeKind::Decision => {
-            if edit.options.is_empty() {
-                return refuse("a decision needs at least one option");
-            }
-            for key in ["needs", "uses", "gives"] {
-                table.remove(key);
-            }
-            options(table, &edit.options)?;
-        }
+        NodeKind::Decision => decision_keys(table, edit)?,
     }
     set_text(table, "brief", &edit.brief);
     set_text(table, "text", &edit.text);
@@ -501,6 +514,9 @@ pub(crate) struct LinkEdit {
     /// Take the thing out instead (deleting a link).
     #[serde(default)]
     pub(crate) remove: bool,
+    /// Also make the decision repeatable (a link from an option into its own decision).
+    #[serde(default)]
+    pub(crate) repeatable: bool,
 }
 
 /// New text of an action file with `edit.thing` added to (or, with `remove`, taken out of)
@@ -522,6 +538,11 @@ pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String>
         }
         change_list(t, &edit.key, &thing, edit.remove);
         return Ok(doc.to_string());
+    }
+    if edit.repeatable
+        && let Some(d) = doc.get_mut("decision").and_then(Item::as_table_mut)
+    {
+        set_flag(d, "repeatable", true);
     }
     let Some(options) = doc
         .get_mut("decision")
@@ -588,6 +609,7 @@ pub(crate) fn thing(current: Option<&str>, edit: &ThingEdit) -> EditResult<Strin
     set_list(t, "owners", &ids(&edit.owners)?);
     set_flag(t, "starting", edit.starting);
     set_flag(t, "ending", edit.ending);
+    set_flag(t, "link", edit.link);
     set_text(t, "text", &edit.text);
     Ok(doc.to_string())
 }
@@ -727,6 +749,30 @@ pub(crate) fn room_without(current: &str, room_id: &Id) -> EditResult<String> {
     let Some(i) = list.iter().position(|t| has(t, "id")) else {
         return refuse(format!("`{room_id}` not found"));
     };
+    list.remove(i);
+    Ok(doc.to_string())
+}
+
+/// New text of `info.toml` without the connection `info_id` (an info with `link = true`); other
+/// info is refused, since it may be something players get.
+pub(crate) fn link_info_without(current: &str, info_id: &Id) -> EditResult<String> {
+    let mut doc = parse(Some(current), "info.toml")?;
+    let Some(list) = doc.get_mut("info").and_then(Item::as_array_of_tables_mut) else {
+        return refuse(format!("`{info_id}` not found"));
+    };
+    let Some(i) = list
+        .iter()
+        .position(|t| t.get("id").and_then(Item::as_str) == Some(info_id.as_str()))
+    else {
+        return refuse(format!("`{info_id}` not found"));
+    };
+    let link = list
+        .get(i)
+        .and_then(|t| t.get("link"))
+        .and_then(Item::as_bool);
+    if link != Some(true) {
+        return refuse(format!("`{info_id}` is not a connection (`link = true`)"));
+    }
     list.remove(i);
     Ok(doc.to_string())
 }
@@ -1104,6 +1150,7 @@ mod tests {
             key: key.into(),
             thing: "dusledek".into(),
             remove: false,
+            repeatable: false,
         };
         let text = link_text(decision, &to(Some(1), "gives"));
         assert!(text.contains("gives = [\"x\", \"dusledek\"]"), "{text}");
@@ -1175,6 +1222,7 @@ mod tests {
             owners: vec!["marta".into()],
             segment: String::new(),
             room: None,
+            repeatable: false,
             cycle: String::new(),
             step: None,
             needs: vec!["letter".into()],
@@ -1273,6 +1321,54 @@ mod tests {
         let mut e = action("ok");
         e.needs = vec!["../etc".into()];
         assert!(node(None, &e).is_err());
+    }
+
+    #[test]
+    fn connections_are_written_kept_and_only_they_can_be_forgotten() {
+        let mut e = info("po-a-b", true);
+        e.link = true;
+        let text = thing(None, &e).unwrap();
+        assert!(text.contains("link = true"), "{text}");
+        let saved = thing(
+            Some(&text),
+            &ThingEdit {
+                create: false,
+                ..info("po-a-b", false)
+            },
+        );
+        assert!(
+            !saved.unwrap().contains("link"),
+            "the flag follows what is sent"
+        );
+        let both = format!("{text}\n[[info]]\nid = \"secret\"\nname = \"S\"\n");
+        let left = link_info_without(&both, &id("po-a-b").unwrap()).unwrap();
+        assert!(
+            !left.contains("po-a-b") && left.contains("secret"),
+            "{left}"
+        );
+        assert!(link_info_without(&both, &id("secret").unwrap()).is_err());
+        // A link onto an action ignores `repeatable`.
+        let action = "[action]\ntitle = \"A\"\n";
+        let edit = LinkEdit {
+            node: "a".into(),
+            option: None,
+            key: "needs".into(),
+            thing: "po-a-b".into(),
+            remove: false,
+            repeatable: true,
+        };
+        assert!(!link(Some(action), &edit).unwrap().contains("repeatable"));
+    }
+
+    #[test]
+    fn a_decision_is_repeatable_only_when_asked() {
+        let mut e = action("again");
+        e.kind = NodeKind::Decision;
+        e.options = vec![option("Yes")];
+        e.create = true;
+        assert!(!node(None, &e).unwrap().contains("repeatable"));
+        e.repeatable = true;
+        assert!(node(None, &e).unwrap().contains("repeatable = true"));
     }
 
     #[test]
@@ -1457,6 +1553,7 @@ mod tests {
             owners: Vec::new(),
             starting: false,
             ending: true,
+            link: false,
             text: String::new(),
             create,
         }

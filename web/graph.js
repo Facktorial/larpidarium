@@ -59,7 +59,7 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Důsledek (nové info, nebo název či id existujícího předmětu/info) pro', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', loopNeedsTwo: 'Smyčka potřebuje aspoň dvě možnosti: jedna dá, ostatní potřebují.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
@@ -123,7 +123,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Consequence (a new info, or the name or id of an existing item or info) for', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', loopNeedsTwo: 'A loop needs at least two options: one gives, the others need.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
@@ -254,6 +254,9 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   const segKey = (n) => (LEVELS ? levelOf.get(n.id) ?? '' : (segments.has(n.segment) ? n.segment : ''));
   const segColor = (s) => s?.color || '#888888';
   const things = new Map(G.things.map((x) => [x.id, x]));
+  /** Only a connection between actions (`link = true`): drawn as an arrow, never listed. */
+  const isLink = (id) => Boolean(things.get(id)?.link);
+  const realThings = G.things.filter((x) => !x.link);
   const nodes = G.nodes.map((n) => ({ ...n }));
   const byId = new Map(nodes.map((n) => [n.id, n]));
   let knees = structuredClone(G.knees || {});
@@ -369,7 +372,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     if (!list.length) return null;
     return el('div', 'node-req', `${t.counters}: ${list.join(', ')}`);
   }
-  function thingLine(label, ids) {
+  function thingLine(label, all) {
+    const ids = all.filter((id) => !isLink(id));
     if (!ids.length) return null;
     const d = el('div', 'node-req');
     d.append(`${label}: `);
@@ -429,6 +433,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       node.append(bar, core);
       if (EDIT && n.kind === 'action') node.append(linkHandle(n, null));
 
+      if (n.repeatable) core.append(el('div', 'node-repeat', `↻ ${t.repeatable}`));
       if (n.kind === 'decision') {
         const opts = el('div', 'node-decision-opts');
         n.options.forEach((o, i) => {
@@ -519,6 +524,12 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         if (!takenElsewhere) {
           last = await post(`/api/link?group=${group}`, { node: edge.from, option: edge.from_port ?? null, key: 'gives', thing, remove: true });
         }
+        // A connection no line carries any more goes away with it (it is listed nowhere else).
+        const stillUsed = G.edges.some((x) => !own.has(x) && x.items.includes(thing));
+        if (isLink(thing) && !stillUsed && !otherSource && !takenElsewhere) {
+          // Still named somewhere the lines do not show: then it stays.
+          last = await post(`/api/link/forget?group=${group}`, { id: thing }).catch(() => last);
+        }
       }
       if (last) reloadWith(summary(last));
     } catch (err) {
@@ -566,21 +577,38 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   /** Asks what the consequence is (a new info, or an existing item or info) and writes the link. */
   async function linkNodes(from, option, to) {
     const source = byId.get(from);
-    const suggested = option === null ? source.title : source.options[option]?.label ?? source.title;
-    const answer = prompt(`${t.linkAsk} „${byId.get(to).title}“`, suggested)?.trim();
-    if (!answer) return;
-    const known = G.things.find((x) => x.id === answer || x.name.toLowerCase() === answer.toLowerCase());
+    const answer = prompt(`${t.linkAsk} „${byId.get(to).title}“`, '');
+    if (answer === null) return;
+    const name = answer.trim();
+    const known = name && realThings.find((x) => x.id === name || x.name.toLowerCase() === name.toLowerCase());
+    const self = from === to;
+    const target = byId.get(to);
+    if (self && target.options.length < 2) { toast(t.loopNeedsTwo); return; }
     // One undo takes back the whole link.
     const group = `link-${Date.now()}`;
     try {
       let thing = known?.id;
       if (!thing) {
-        thing = slug(answer) || 'dusledek';
-        while (things.has(thing) || byId.has(thing)) thing = `${thing}-2`;
-        await post(`/api/thing?group=${group}`, { kind: 'info', id: thing, name: answer, create: true });
+        // Empty: only a connection (shown as the arrow); a name: a new info players get.
+        const label = name || `${source.title} → ${target.title}`;
+        thing = slug(name || `po-${from}-${to}`) || 'spojeni';
+        // The same pair connected again reuses its connection.
+        if (!(name === '' && isLink(thing))) {
+          while (things.has(thing) || byId.has(thing)) thing = `${thing}-2`;
+          await post(`/api/thing?group=${group}`, { kind: 'info', id: thing, name: label, link: !name, create: true });
+        }
       }
       await post(`/api/link?group=${group}`, { node: from, option, key: 'gives', thing });
-      reloadWith(summary(await post(`/api/link?group=${group}`, { node: to, key: 'needs', thing })));
+      let last;
+      if (self) {
+        // Into its own decision: the other options need it, and the decision can be made again.
+        for (let i = 0; i < target.options.length; i++) {
+          if (i !== option) last = await post(`/api/link?group=${group}`, { node: to, option: i, key: 'needs', thing, repeatable: true });
+        }
+      } else {
+        last = await post(`/api/link?group=${group}`, { node: to, key: 'needs', thing });
+      }
+      if (last) reloadWith(summary(last));
     } catch (err) {
       toast(`${t.saveFailed}: ${err.message}`);
     }
@@ -1323,7 +1351,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       box.append(el('div', 'help', [n.status && t[n.status], n.writer && `✎ ${n.writer}`].filter(Boolean).join(' · ')));
     }
 
-    const list = (label, ids) => {
+    const list = (label, all) => {
+      const ids = all.filter((id) => !isLink(id));
       if (!ids.length) return;
       box.append(el('strong', null, label));
       const ul = el('ul');
@@ -1401,7 +1430,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     }
     const thingList = $('thing-list');
     thingList.replaceChildren();
-    for (const x of G.things) {
+    for (const x of realThings) {
       const li = el('li');
       if (filter?.kind === 'thing' && filter.id === x.id) li.classList.add('active');
       const dot = el('span', 'dot');
@@ -1729,6 +1758,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   }
 
   const ownerChoices = () => G.owners.map((o) => ({ id: o.id, name: o.name, label: `${o.name} (${o.kind === 'faction' ? t.factionTag : t[o.role ?? 'room']})` }));
+  // The form lists connections too ("A → B"), so saving keeps them.
   const thingChoices = () => G.things.map((x) => ({ id: x.id, name: x.name, label: `${x.name} (${t[x.kind]})` }));
 
   function field(form, label, input, help) {
@@ -1864,7 +1894,11 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const add = el('button', 'small', t.addOption);
       add.type = 'button';
       add.addEventListener('click', () => addOption(null, null));
+      const again = el('input');
+      again.type = 'checkbox';
+      again.checked = Boolean(n?.repeatable);
       decisionBox.append(optionList, add);
+      field(decisionBox, t.repeatable, again, t.repeatableHelp);
       form.append(actionBox, decisionBox);
 
       const showKind = () => {
@@ -1884,6 +1918,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         segment: seg.value, room: where.value, cycle: cyc?.value ?? '', step: stepSel ? Number(stepSel.value) : null,
         needs: needs.value(), uses: uses.value(), gives: gives.value(),
         brief: brief.value, text: text.value, status: status.value, writer: writer.value.trim(),
+        repeatable: kindSel.value === 'decision' && again.checked,
         options: kindSel.value === 'decision'
           ? optionEditors.map((o) => ({ label: o.label.value, needs: o.on.value(), uses: o.ou.value(), gives: o.og.value(), from: o.from, from_label: o.fromLabel }))
           : [],
@@ -1927,6 +1962,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         create, kind: kindSel.value, id: id.value.trim(), name: name.value,
         category: kindSel.value === 'item' ? cat.value : '', owners: who.value(),
         starting: starting.checked, ending: kindSel.value === 'info' && ending.checked, text: text.value,
+        // A connection stays one when edited (the form has no box for it).
+        link: kindSel.value === 'info' && Boolean(x?.link),
       });
     });
   }
@@ -2304,7 +2341,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       }, sort: (r) => here(r).length },
       { label: t.who, cell: (r) => [...new Set([...standing(r).map((o) => o.id), ...here(r).flatMap((n) => n.owners)])]
         .filter((id) => id !== r.id).map(ownerName).join(', ') },
-      { label: t.startsHere, cell: (r) => G.things.filter((x) => x.starting && x.owners.includes(r.id)).map((x) => x.name).join(', ') },
+      { label: t.startsHere, cell: (r) => realThings.filter((x) => x.starting && x.owners.includes(r.id)).map((x) => x.name).join(', ') },
     ]);
   }
 
@@ -2343,7 +2380,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       { label: t.acts, cell: (o) => [...new Set(nodes.filter((n) => n.owners.some((oid) => involves(oid, o.id))).map(segKey))]
         .sort((a, b) => (segIndex.get(a) ?? 1e9) - (segIndex.get(b) ?? 1e9)).map(segName).join(', ') },
       { label: t.actions, cell: (o) => joinNodes(nodes.filter((n) => n.owners.some((oid) => involves(oid, o.id)))), sort: (o) => nodes.filter((n) => n.owners.some((oid) => involves(oid, o.id))).length },
-      { label: t.holds, cell: (o) => G.things.filter((x) => x.starting && x.owners.some((oid) => involves(oid, o.id))).map((x) => x.name).join(', ') },
+      { label: t.holds, cell: (o) => realThings.filter((x) => x.starting && x.owners.some((oid) => involves(oid, o.id))).map((x) => x.name).join(', ') },
     ]);
   }
 
@@ -2476,7 +2513,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
    * a "?" means only on some decision paths. Hover for every way.
    */
   function knowledgeTable() {
-    const infos = G.things.filter((x) => x.kind === 'info');
+    const infos = realThings.filter((x) => x.kind === 'info');
     const know = G.knowledge ?? [];
     if (!infos.length || !know.length) return el('p', 'hint', t.noKnowledge);
     const who = people.filter((o) => know.some((k) => k.person === o.id))
@@ -2636,7 +2673,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       }, sort: (o) => o.name },
       { label: t.members, cell: (o) => o.members.map(ownerName).join(', '), sort: (o) => o.members.length },
       { label: t.actions, cell: (o) => joinNodes(nodes.filter((n) => n.owners.includes(o.id))) },
-      { label: t.holds, cell: (o) => G.things.filter((x) => x.starting && x.owners.includes(o.id)).map((x) => x.name).join(', ') },
+      { label: t.holds, cell: (o) => realThings.filter((x) => x.starting && x.owners.includes(o.id)).map((x) => x.name).join(', ') },
     ]);
   }
 
@@ -2765,7 +2802,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
 
   function thingsTable() {
     const by = (key, id) => nodes.filter((n) => nodeThings(n, key).includes(id));
-    return dataTable(G.things, [
+    return dataTable(realThings, [
       { label: t.name, cell: (x) => { const s = el('span'); s.append(dot(x.color ?? 'transparent'), ` ${x.name}`); return s; }, sort: (x) => x.name },
       { label: t.kind, cell: (x) => [t[x.kind], x.ending ? t.ending : null].filter(Boolean).join(' · ') },
       { label: t.givenBy, cell: (x) => joinNodes(by('gives', x.id)) },

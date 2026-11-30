@@ -173,6 +173,10 @@ fn decision() -> Value {
             "The options, [[decision.option]].",
         ),
     );
+    p.insert(
+        "repeatable".into(),
+        json!({ "type": "boolean", "description": "The decision can be made again (by default once)." }),
+    );
     object(&["title"], &Value::Object(p))
 }
 
@@ -239,6 +243,7 @@ fn thing(kind: &str) -> Value {
             "owners": refs("people, rooms or factions that have it at the start"),
             "starting": { "type": "boolean", "description": "Exists when the game starts." },
             "ending": { "type": "boolean", "description": "Reaching it ends the game (an ending)." },
+            "link": { "type": "boolean", "description": "Only a connection between actions drawn in the graph; not on sheets or in the item lists." },
             "text": text("Description."),
             "prop": text("The physical prop organizers bring (packing list)."),
             "quantity": { "type": "integer", "minimum": 1, "description": "How many props (default 1)." },

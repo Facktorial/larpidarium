@@ -55,10 +55,16 @@ pub struct Learn {
 /// (start first, nodes without a time last), then how.
 #[must_use]
 pub fn knowledge(game: &Game) -> Vec<Learn> {
-    let infos: HashSet<&Id> = game.info.iter().map(|i| i.id.get_ref()).collect();
+    // A connection drawn between actions (`link = true`) is nothing anyone learns.
+    let infos: HashSet<&Id> = game
+        .info
+        .iter()
+        .filter(|i| !i.link)
+        .map(|i| i.id.get_ref())
+        .collect();
     let mut out = Vec::new();
     for person in game.people.keys() {
-        for info in &game.info {
+        for info in game.info.iter().filter(|i| !i.link) {
             if info.starting && game.involves(&info.owners, person) {
                 out.push(Learn {
                     person: person.clone(),

@@ -3,7 +3,7 @@ segment = "zacni"
 title = "Spusť server"
 owners = ["terminal", "ty"]
 needs = ["hra-je-slozka"]
-gives = ["bezici-server"]
+gives = ["bezici-server", "po-spust-server-precti-graf"]
 text = """
 larpidarium serve moje-hra --open
 Zastavíš ho Ctrl+C. Druhý den stejný příkaz: všechno je v souborech.

@@ -393,6 +393,8 @@ pub struct ThingView {
     pub starting: bool,
     /// Is an outcome of the game.
     pub ending: bool,
+    /// Only a connection drawn between actions (`link = true`): not listed as an item or info.
+    pub link: bool,
     /// The text as written, when it differs from `text` because of `[[links]]` (for the editor).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub raw_text: Option<String>,
@@ -417,6 +419,8 @@ pub struct NodeView {
     pub segment: Option<String>,
     /// The place where it happens, if set.
     pub room: Option<String>,
+    /// A decision that can be made again.
+    pub repeatable: bool,
     /// Cycle id, if the node belongs to a cycle; then `x`/`y` are relative to the cycle.
     pub cycle: Option<String>,
     /// Cycle step (1-based).
@@ -941,6 +945,7 @@ fn node_view(id: &Id, node: &Node, p: Point) -> NodeView {
         owners: ids(node.owners()),
         segment: node.segment().map(|r| r.get_ref().to_string()),
         room: node.room().map(|r| r.get_ref().to_string()),
+        repeatable: matches!(node, Node::Decision(d) if d.repeatable),
         cycle: node.cycle().map(|(c, _)| c.get_ref().to_string()),
         step: node.cycle().and_then(|(_, s)| s.map(|s| *s.get_ref())),
         needs,
@@ -1166,6 +1171,7 @@ fn things(game: &Game) -> Vec<ThingView> {
         text: t.text.clone(),
         starting: t.starting,
         ending: t.ending,
+        link: t.link,
     };
     game.items
         .iter()

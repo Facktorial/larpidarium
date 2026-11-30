@@ -7,7 +7,10 @@
 //!   at most once. `uses` removes the item, `gives` adds things.
 //! - When two ready actions compete for an item that one of them uses up, the order is a choice.
 //! - A decision is taken only when no plain action can happen any more. Every ready decision and
-//!   every option whose needs are met is a separate branch. A decision is taken at most once.
+//!   every option whose needs are met is a separate branch. A decision is taken at most once,
+//!   unless it is `repeatable`: then it may be taken again when that changes the state. Such
+//!   repeats are never required, so a state with only repeats left also ends a playthrough (its
+//!   endings count; it is not reported as stuck).
 //! - Counters start at their `start` value. An action or option is ready only when every counter
 //!   it `require`s is in range; `change` adds to counters, stopping at their `min` and `max`.
 //!   Two ready actions compete when one changes a counter the other requires, or both change a
@@ -43,6 +46,8 @@ pub struct Playthroughs {
 
 struct Step {
     node: usize,
+    /// An option of a repeatable decision: it stays ready after the decision was made.
+    again: bool,
     label: String,
     needs: Vec<usize>,
     uses: Vec<usize>,
@@ -83,7 +88,7 @@ struct Sim<'a> {
 
 impl Step {
     fn ready(&self, s: &State) -> bool {
-        !s.done[self.node]
+        (self.again || !s.done[self.node])
             && self.needs.iter().chain(&self.uses).all(|&t| s.have[t])
             && self.require.iter().all(|(c, b)| b.allows(s.counters[*c]))
     }
@@ -195,6 +200,7 @@ impl<'a> Sim<'a> {
             match n {
                 Node::Action(a) => sim.actions.push(Step {
                     node,
+                    again: false,
                     label: a.title.clone(),
                     needs: refs(&a.needs),
                     uses: refs(&a.uses),
@@ -209,6 +215,7 @@ impl<'a> Sim<'a> {
                         .iter()
                         .map(|o| Step {
                             node,
+                            again: d.repeatable,
                             label: format!("{} → {}", d.title, o.label),
                             needs: refs(&o.needs),
                             uses: refs(&o.uses),
@@ -338,7 +345,13 @@ impl<'a> Sim<'a> {
         let mut out: Vec<Choice> = competing.into_iter().map(Choice::Action).collect();
         for (d, dec) in self.decisions.iter().enumerate() {
             for (o, opt) in dec.options.iter().enumerate() {
-                if opt.ready(s) {
+                // Making a repeatable decision again only counts when it changes something.
+                let changes = || {
+                    let mut next = s.clone();
+                    opt.apply(&mut next);
+                    next != *s
+                };
+                if opt.ready(s) && (!opt.again || changes()) {
                     out.push(Choice::Option(d, o));
                 }
             }
@@ -379,7 +392,17 @@ pub(crate) fn check(
             happened[n] |= *done;
         }
         let choices = sim.choices(&state, competing);
-        if choices.is_empty() {
+        // Making a repeatable decision again is never required: a state whose only choices are
+        // such repeats can be where the game ends (or else options that undo each other would
+        // never let it end).
+        let repeats_only = choices.iter().all(|c| match c {
+            Choice::Option(d, o) => {
+                let step = &sim.decisions[*d].options[*o];
+                step.again && state.done[step.node]
+            }
+            Choice::Action(_) => false,
+        });
+        if repeats_only {
             result.end_states += 1;
             let mut reached_any = false;
             for (t, &ever) in state.ever.iter().enumerate() {
@@ -391,10 +414,14 @@ pub(crate) fn check(
                         .or_insert_with(|| path.clone());
                 }
             }
-            if has_endings && !reached_any && stuck_paths.len() < MAX_STUCK_REPORTS {
-                stuck_paths.push(path);
+            // Stuck only when nothing at all can happen: deciding again may still lead on.
+            if has_endings
+                && !reached_any
+                && choices.is_empty()
+                && stuck_paths.len() < MAX_STUCK_REPORTS
+            {
+                stuck_paths.push(path.clone());
             }
-            continue;
         }
         for choice in choices {
             let mut next = state.clone();

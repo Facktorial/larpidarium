@@ -185,8 +185,8 @@ pub(crate) fn generate(
 
 fn make(dir: &Path, out: &Path, tex_only: bool, say: &dyn Fn(&str)) -> Result<Report> {
     let loaded = load_game(dir)?;
-    // Sheets show texts with `[[links]]` replaced.
-    let shown = larp_model::text::expand(&loaded.game);
+    // Sheets show texts with `[[links]]` replaced, without graph-only links.
+    let shown = larp_model::text::for_sheets(&loaded.game);
     let game = &shown;
     let graph = larp_graph::build(
         &loaded.game,
