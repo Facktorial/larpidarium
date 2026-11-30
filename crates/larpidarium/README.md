@@ -51,6 +51,9 @@ larpidarium pdf examples/lost-abbey                 # dist/pdf/<id>.pdf + _all-p
 larpidarium pdf examples/lost-abbey --tex-only      # only the .tex files, no tectonic needed
 ```
 
+After a successful run the output folder also holds `.game-version`: which game, in which version,
+the files were made from (the print page uses it to mark outdated files).
+
 Writes a LaTeX document per player character and `_all-players` with every sheet, and the same
 for organizer sheets (organizers, non-player characters, rooms and factions) in `organizers/` and
 `_all-organizers` (every sheet in one document, each starting on an odd page for duplex printing),
@@ -108,7 +111,9 @@ masthead and the articles (add, remove, reorder, picture and caption) that write
 
 `http://localhost:7878/print.html` lists every printable page and has a **Create PDFs** button
 (optionally only the `.tex` files). It runs what `larpidarium pdf` runs, into `dist/pdf` of the
-folder `serve` was started from (printed at startup), and links each file. While it compiles,
+folder `serve` was started from (printed at startup), and links each file. Files made earlier stay
+listed with when they were made (`GET /api/pdfs`), marked outdated when the game changed since
+(`layout.toml` does not count) or when a file is left over from an earlier run. While it compiles,
 editing goes on; a second click waits for the first.
 
 ### Writing page

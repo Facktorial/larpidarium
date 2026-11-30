@@ -21,6 +21,8 @@
     rooms: 'Místnosti', factions: 'Frakce', profiles: 'Profily postav (spoilery)',
     other: 'Ostatní', packing: 'Balicí seznam', handouts: 'Kartičky k vystřižení', newspaper: 'Noviny',
     sheet: 'list', none: 'Nic k tisku.', notes: 'Upozornění',
+    remake: 'Vytvořit znovu', made: (when) => `Vytvořeno ${when}`, current: '✔ aktuální, hra se od té doby nezměnila',
+    outdated: '⚠ zastaralé: hra se od té doby změnila, vytvoř je znovu', otherGame: '⚠ soubory jsou z jiné hry; vytvoř je pro tuhle', staleFile: 'zastaralé', noneYet: 'Zatím nic vytvořeno.',
   } : {
     title: 'Print', pdf: 'PDF', make: 'Create PDFs', texOnly: 'only .tex files (no tectonic)',
     working: 'Working… (the first run downloads LaTeX packages for tectonic; it can take minutes)',
@@ -30,6 +32,8 @@
     rooms: 'Rooms', factions: 'Factions', profiles: 'Character profiles (spoilers)',
     other: 'Other', packing: 'Packing list', handouts: 'Handouts to cut out', newspaper: 'Newspaper',
     sheet: 'sheet', none: 'Nothing to print.', notes: 'Notes',
+    remake: 'Create again', made: (when) => `Made ${when}`, current: '✔ up to date, the game has not changed since',
+    outdated: '⚠ outdated: the game changed since, create them again', otherGame: '⚠ these files are from another game; create them for this one', staleFile: 'outdated', noneYet: 'Nothing made yet.',
   };
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => {
@@ -106,10 +110,33 @@
     const texLabel = el('label');
     texLabel.append(tex, ` ${t.texOnly}`);
     const status = el('p', 'p-status');
+    const made = el('div');
     const result = el('div');
     const actions = el('div', 'p-actions');
     actions.append(button, texLabel);
-    pbox.replaceChildren(actions, status, result);
+    pbox.replaceChildren(actions, status, made, result);
+    // What is already in the PDF folder, with when it was made and whether the game changed since.
+    const showMade = async () => {
+      try {
+        const r = await fetch('/api/pdfs');
+        if (!r.ok) return;
+        const known = await r.json();
+        made.replaceChildren();
+        if (!known.files.length) { made.append(el('p', 'p-sub', t.noneYet)); return; }
+        button.textContent = t.remake;
+        const when = new Date(known.made * 1000).toLocaleString(G.language);
+        const state = el('p', known.current ? 'p-ok' : 'p-stale', `${t.made(when)} · ${known.current ? t.current : (known.other_game ? t.otherGame : t.outdated)}`);
+        made.append(state);
+        // The documents with everything first, then the sheets one by one.
+        const files = [...known.files].sort((a, b) =>
+          (!a.path.startsWith('_') - !b.path.startsWith('_')) || a.path.localeCompare(b.path));
+        const ul = list(files.map((f) => [`/pdf/${f.path.split('/').map(enc).join('/')}`, f.path,
+          f.stale && known.current ? `⚠ ${t.staleFile}` : '']));
+        if (!known.current) ul.classList.add('p-stale-list');
+        made.append(ul);
+      } catch { /* the server stopped */ }
+    };
+    showMade();
     button.addEventListener('click', async () => {
       button.disabled = true;
       status.textContent = t.working;
@@ -132,10 +159,6 @@
           return;
         }
         status.textContent = t.done(answer.files.length, answer.out);
-        // The documents with everything first, then the sheets one by one.
-        const files = [...answer.files].sort((a, b) =>
-          (!a.startsWith('_') - !b.startsWith('_')) || a.localeCompare(b));
-        result.append(list(files.map((f) => [`/pdf/${f.split('/').map(enc).join('/')}`, f])));
         if (answer.notes.length) {
           result.append(el('h3', null, t.notes));
           for (const n of answer.notes) result.append(el('p', 'p-sub', n));
@@ -145,6 +168,7 @@
         result.append(el('pre', 'p-error', String(e)));
       } finally {
         button.disabled = false;
+        showMade(); // also after a failure: what is in the folder now
       }
     });
   }

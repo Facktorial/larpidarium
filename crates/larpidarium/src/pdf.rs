@@ -37,14 +37,108 @@ pub(crate) fn run(dir: &Path, out: &Path, tex_only: bool) -> Result<()> {
     Ok(())
 }
 
+/// File in the output folder saying which game, in which version, the files were made from.
+pub(crate) const STAMP: &str = ".game-version";
+
+/// What [`STAMP`] holds: written after a run succeeds, so a failed run never claims to be current.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Stamp {
+    /// [`game_version`] when the run started.
+    pub(crate) version: String,
+    /// Seconds since 1970 when the run started: files older than that are left over.
+    pub(crate) started: u64,
+    /// The game folder, canonical, since several games may print into one folder.
+    pub(crate) game: String,
+}
+
+impl Stamp {
+    /// The stamp for a run of the game in `dir` starting now.
+    pub(crate) fn now(dir: &Path) -> Result<Self> {
+        let started = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        Ok(Self {
+            version: game_version(dir)?,
+            started,
+            game: game_path(dir),
+        })
+    }
+
+    fn text(&self) -> String {
+        format!("{}\n{}\n{}\n", self.version, self.started, self.game)
+    }
+
+    /// The stamp in the output folder `out`, if there is a readable one.
+    pub(crate) fn read(out: &Path) -> Option<Self> {
+        let text = fs::read_to_string(out.join(STAMP)).ok()?;
+        let mut lines = text.lines();
+        Some(Self {
+            version: lines.next()?.to_owned(),
+            started: lines.next()?.parse().ok()?,
+            game: lines.next()?.to_owned(),
+        })
+    }
+}
+
+/// The game folder as it appears in a [`Stamp`].
+pub(crate) fn game_path(dir: &Path) -> String {
+    fs::canonicalize(dir)
+        .unwrap_or_else(|_| dir.to_path_buf())
+        .display()
+        .to_string()
+}
+
+/// A hash of everything the printed files are made from: this larpidarium version (its built-in
+/// templates), the game's TOML files (without `layout.toml`, which only moves nodes in the
+/// browser), its LaTeX templates (`templates/*.tex.j2`) and pictures. The hash is not stable
+/// across Rust releases; a new toolchain only makes old files look outdated.
+pub(crate) fn game_version(dir: &Path) -> Result<String> {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hasher = DefaultHasher::new();
+    env!("CARGO_PKG_VERSION").hash(&mut hasher);
+    for f in crate::check::read_game_dir(dir)?
+        .iter()
+        .filter(|f| f.path != "layout.toml")
+    {
+        f.path.hash(&mut hasher);
+        f.text.hash(&mut hasher);
+    }
+    for (sub, wanted) in [("templates", ".tex.j2"), ("images", "")] {
+        let Ok(entries) = fs::read_dir(dir.join(sub)) else {
+            continue;
+        };
+        let mut paths: Vec<_> = entries
+            .filter_map(|e| Some(e.ok()?.path()))
+            .filter(|p| {
+                let name = p.file_name().unwrap_or_default().to_string_lossy();
+                p.is_file() && !name.starts_with('.') && name.ends_with(wanted)
+            })
+            .collect();
+        paths.sort();
+        for path in paths {
+            path.file_name().hash(&mut hasher);
+            fs::read(&path).unwrap_or_default().hash(&mut hasher);
+        }
+    }
+    Ok(format!("{:016x}", hasher.finish()))
+}
+
 /// Writes the `.tex` files into `out` and, unless `tex_only`, compiles them; `say` gets progress
-/// lines. Used by the `pdf` command and the print page of `serve`.
+/// lines. Used by the `pdf` command and the print page of `serve`. When it succeeds it leaves a
+/// [`Stamp`] in `out`.
 pub(crate) fn generate(
     dir: &Path,
     out: &Path,
     tex_only: bool,
     say: &dyn Fn(&str),
 ) -> Result<Report> {
+    let stamp = Stamp::now(dir)?;
+    let report = make(dir, out, tex_only, say)?;
+    write(&out.join(STAMP), &stamp.text())?;
+    Ok(report)
+}
+
+fn make(dir: &Path, out: &Path, tex_only: bool, say: &dyn Fn(&str)) -> Result<Report> {
     let loaded = load_game(dir)?;
     // Sheets show texts with `[[links]]` replaced.
     let shown = larp_model::text::expand(&loaded.game);

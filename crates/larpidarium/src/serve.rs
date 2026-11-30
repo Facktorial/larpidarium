@@ -285,6 +285,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("GET", "/handouts.html") => packing_page(dir, larp_render::Page::Handouts),
         ("GET", "/newspaper.html") => newspaper_page(dir),
         ("GET", p) if p.starts_with("/pdf/") => pdf_file(dir, &p[5..]),
+        ("GET", "/api/pdfs") => pdf_list(dir),
         ("GET", p) if p.starts_with("/images/") => image_file(dir, &p[1..]),
         ("GET", "/api/drafts") => draft_list(dir),
         ("GET", "/api/issues") => issue_list(dir),
@@ -733,6 +734,67 @@ fn make_pdfs(dir: &Path, raw: &str) -> Response {
         }
         Err(e) => Response::refused(format!("{e:?}")),
     }
+}
+
+/// Seconds since 1970 when `path` was last changed.
+fn modified(path: &Path) -> Option<u64> {
+    let time = fs::metadata(path).ok()?.modified().ok()?;
+    Some(time.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs())
+}
+
+/// The `.pdf` and `.tex` files made earlier (a `.tex` only without a newer `.pdf`), with when,
+/// and whether they still fit: `current` is false when the game changed since, or when the folder
+/// holds another game's files (`other_game`); a file is `stale` when it is not current or is left
+/// over from an earlier run.
+fn pdf_list(dir: &Path) -> Response {
+    let out = pdf_out(dir);
+    let stamp = crate::pdf::Stamp::read(&out);
+    let other_game = stamp
+        .as_ref()
+        .is_some_and(|s| s.game != crate::pdf::game_path(dir));
+    let current = match (&stamp, crate::pdf::game_version(dir)) {
+        (Some(s), Ok(now)) => !other_game && s.version == now,
+        _ => false,
+    };
+    let since = stamp.as_ref().map(|s| s.started);
+    let mut files = Vec::new();
+    for sub in ["", "organizers"] {
+        let Ok(entries) = fs::read_dir(out.join(sub)) else {
+            continue;
+        };
+        for path in entries.filter_map(|e| Some(e.ok()?.path())) {
+            let name = path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
+            let pdf = path.extension().is_some_and(|e| e == "pdf");
+            // A `.tex` shows unless a `.pdf` made from it (as new or newer) is there.
+            let tex_alone = path.extension().is_some_and(|e| e == "tex")
+                && modified(&path.with_extension("pdf")) < modified(&path);
+            if !path.is_file() || !(pdf || tex_alone) || name.starts_with('.') {
+                continue;
+            }
+            let made = modified(&path).unwrap_or_default();
+            let rel = if sub.is_empty() {
+                name
+            } else {
+                format!("{sub}/{name}")
+            };
+            let stale = !current || since.is_none_or(|s| made < s);
+            files.push(serde_json::json!({ "path": rel, "made": made, "stale": stale }));
+        }
+    }
+    files.sort_by(|a, b| a["path"].as_str().cmp(&b["path"].as_str()));
+    // Files made before stamps existed: as old as the newest of them.
+    let made = since.or_else(|| files.iter().filter_map(|f| f["made"].as_u64()).max());
+    Response::json(
+        200,
+        &serde_json::json!({
+            "out": out.display().to_string(), "made": made, "current": current,
+            "other_game": other_game, "files": files,
+        }),
+    )
 }
 
 /// A picture from the game's `images/` folder (`rel` is `images/<name>`).
@@ -1651,11 +1713,117 @@ mod tests {
     }
 
     #[test]
+    fn made_pdfs_stay_listed_and_are_marked_outdated() {
+        let dir = game_dir("pdf-list");
+        let out = pdf_out(&dir);
+        let _ = fs::remove_dir_all(&out);
+        assert_eq!(post(&dir, "/api/pdf", r#"{"tex_only":true}"#).status, 200);
+        // The page lists what was made, and says when the game changed since.
+        let listed = |dir: &Path| -> serde_json::Value {
+            serde_json::from_slice(&get(dir, "/api/pdfs").body).unwrap()
+        };
+        let known = listed(&dir);
+        assert_eq!(known["current"], true, "{known}");
+        let paths: Vec<&str> = known["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|f| f["path"].as_str())
+            .collect();
+        assert!(paths.contains(&"organizers/crypt.tex"), "{paths:?}");
+        assert!(
+            known["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|f| f["stale"] == false),
+            "{known}"
+        );
+        let stale_of = |known: &serde_json::Value, path: &str| {
+            known["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|f| f["path"] == path)
+                .map(|f| f["stale"].clone())
+        };
+        // A sheet left over from an earlier run (an organizer since deleted) is stale on its own.
+        let gone = out.join("organizers/gone.tex");
+        fs::write(&gone, "old").unwrap();
+        fs::File::options()
+            .write(true)
+            .open(&gone)
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1000))
+            .unwrap();
+        let known = listed(&dir);
+        assert_eq!(known["current"], true, "{known}");
+        assert_eq!(stale_of(&known, "organizers/gone.tex"), Some(true.into()));
+        assert_eq!(stale_of(&known, "organizers/crypt.tex"), Some(false.into()));
+        fs::write(dir.join("layout.toml"), "[node.x]\nx = 1\ny = 2\n").unwrap();
+        assert_eq!(
+            listed(&dir)["current"],
+            true,
+            "moving nodes does not change the sheets"
+        );
+        fs::create_dir_all(dir.join("templates")).unwrap();
+        fs::write(dir.join("templates/player.html.j2"), "web").unwrap();
+        assert_eq!(
+            listed(&dir)["current"],
+            true,
+            "a web template does not change the PDFs"
+        );
+        fs::write(dir.join("templates/player.tex.j2"), "tex").unwrap();
+        assert_eq!(listed(&dir)["current"], false, "a LaTeX template does");
+        fs::remove_dir_all(dir.join("templates")).unwrap();
+        assert_eq!(listed(&dir)["current"], true);
+        // Another game's files in the shared folder.
+        let stamp = fs::read_to_string(out.join(crate::pdf::STAMP)).unwrap();
+        let mine = crate::pdf::game_path(&dir);
+        fs::write(
+            out.join(crate::pdf::STAMP),
+            stamp.replace(&mine, "/elsewhere"),
+        )
+        .unwrap();
+        let known = listed(&dir);
+        assert_eq!(
+            (known["current"].clone(), known["other_game"].clone()),
+            (false.into(), true.into())
+        );
+        // No stamp at all (files from before stamps): as old as the newest file, and outdated.
+        fs::remove_file(out.join(crate::pdf::STAMP)).unwrap();
+        let known = listed(&dir);
+        assert!(known["made"].as_u64().is_some_and(|t| t > 1000), "{known}");
+        assert_eq!(known["current"], false);
+        // Made again, then the game changes: everything is outdated.
+        assert_eq!(post(&dir, "/api/pdf", r#"{"tex_only":true}"#).status, 200);
+        assert_eq!(listed(&dir)["current"], true);
+        let game = fs::read_to_string(dir.join("game.toml")).unwrap();
+        fs::write(dir.join("game.toml"), format!("{game}\n# changed\n")).unwrap();
+        let known = listed(&dir);
+        assert_eq!(known["current"], false, "{known}");
+        assert!(
+            known["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|f| f["stale"] == true),
+            "{known}"
+        );
+        fs::remove_dir_all(dir).unwrap();
+        fs::remove_dir_all(out).unwrap();
+    }
+
+    #[test]
     fn making_pdfs_of_a_broken_game_answers_with_the_error() {
         let dir = game_dir("pdf-broken");
         fs::write(dir.join("game.toml"), "[game\n").unwrap();
         let made = post(&dir, "/api/pdf", r#"{"tex_only":true}"#);
         assert_eq!(made.status, 400);
+        assert!(
+            !pdf_out(&dir).join(crate::pdf::STAMP).exists(),
+            "a failed run does not claim to be current"
+        );
         let answer: serde_json::Value = serde_json::from_slice(&made.body).unwrap();
         assert_eq!(answer["ok"], false);
         assert!(answer["error"].as_str().is_some_and(|e| !e.is_empty()));

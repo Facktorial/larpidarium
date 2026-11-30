@@ -347,3 +347,6 @@ svg.relations .rel-label { fill: var(--text-color, #ddd); font-size: 12px; }
 .exits .warn { color: var(--warn, #c9853a); }
 .rule-text { white-space: pre-wrap; margin: .3em 0; }
 .exit-card h4 { margin: .2em 0; }
+.p-ok { color: #2e7d32; }
+.p-stale { color: #b26a00; font-weight: 600; }
+.p-stale-list a { opacity: .7; }

@@ -6,5 +6,6 @@ needs = ["listy", "noviny"]
 gives = ["pdf"]
 text = """
 Tlačítko Vytvořit PDF (potřebuje tectonic; jinak zaškrtni jen soubory .tex). Soubory jsou v dist/pdf ve složce, odkud běží serve.
+Zůstanou na stránce i později; ⚠ zastaralé znamená, že se hra mezitím změnila.
 """
 brief = "Vytvoř PDF."

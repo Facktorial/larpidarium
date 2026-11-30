@@ -22,6 +22,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Print page: PDFs made earlier stay listed after leaving the page, with when they were made,
+  marked ⚠ outdated when the game changed since or when a file is left over from an earlier run.
 - Places and subplaces: a place in `rooms.toml` can be part of another (`parent`) and locked
   (`opened_by`, such as an elevator key); characters stand in a place (`room`). **+ Místo** adds,
   edits and deletes places in the browser, Místa shows them as a tree and Přechody the locked ones.

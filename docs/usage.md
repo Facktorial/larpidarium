@@ -193,7 +193,8 @@ The same pages as `serve`, without editing; works offline, safe for game day.
 
 Under `serve`, open **Tisk / Print** in the top menu and press **Create PDFs** (tick *only .tex* when
 tectonic is not installed). The files land in `dist/pdf` of the folder `serve` was started from and
-are linked on the page. From the command line:
+are linked on the page, also after a reload: the page says when they were made and marks them
+⚠ outdated when the game changed since (then press **Create again**). From the command line:
 
 ```sh
 cargo run -p larpidarium -- pdf my-game                 # into dist/pdf/
