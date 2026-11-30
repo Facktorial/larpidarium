@@ -21,8 +21,8 @@
     rooms: 'Místnosti', factions: 'Frakce', profiles: 'Profily postav (spoilery)',
     other: 'Ostatní', packing: 'Balicí seznam', handouts: 'Kartičky k vystřižení', newspaper: 'Noviny',
     sheet: 'list', none: 'Nic k tisku.', notes: 'Upozornění',
-    remake: 'Vytvořit znovu', made: (when) => `Vytvořeno ${when}`, current: '✔ aktuální, hra se od té doby nezměnila',
-    outdated: '⚠ zastaralé: hra se od té doby změnila, vytvoř je znovu', otherGame: '⚠ soubory jsou z jiné hry; vytvoř je pro tuhle', staleFile: 'zastaralé', noneYet: 'Zatím nic vytvořeno.',
+    remake: 'Vytvořit znovu', made: (when) => `Vytvořeno ${when}`, current: '✔ všechny jsou aktuální',
+    outdated: (n) => `⚠ zastaralé soubory: ${n} (to, z čeho jsou, se od té doby změnilo); vytvoř je znovu`, staleFile: 'zastaralé', changedElse: '⚠ změnilo se něco společného (obrázek, verze larpidaria): pro jistotu vytvoř znovu', fresh: '✔ ostatní soubory jsou aktuální', noneYet: 'Zatím nic vytvořeno.',
   } : {
     title: 'Print', pdf: 'PDF', make: 'Create PDFs', texOnly: 'only .tex files (no tectonic)',
     working: 'Working… (the first run downloads LaTeX packages for tectonic; it can take minutes)',
@@ -32,8 +32,8 @@
     rooms: 'Rooms', factions: 'Factions', profiles: 'Character profiles (spoilers)',
     other: 'Other', packing: 'Packing list', handouts: 'Handouts to cut out', newspaper: 'Newspaper',
     sheet: 'sheet', none: 'Nothing to print.', notes: 'Notes',
-    remake: 'Create again', made: (when) => `Made ${when}`, current: '✔ up to date, the game has not changed since',
-    outdated: '⚠ outdated: the game changed since, create them again', otherGame: '⚠ these files are from another game; create them for this one', staleFile: 'outdated', noneYet: 'Nothing made yet.',
+    remake: 'Create again', made: (when) => `Made ${when}`, current: '✔ all up to date',
+    outdated: (n) => `⚠ outdated files: ${n} (what they are made from changed since); create them again`, staleFile: 'outdated', changedElse: '⚠ something shared changed (a picture, the larpidarium version): create them again to be sure', fresh: '✔ the other files are up to date', noneYet: 'Nothing made yet.',
   };
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => {
@@ -125,14 +125,14 @@
         if (!known.files.length) { made.append(el('p', 'p-sub', t.noneYet)); return; }
         button.textContent = t.remake;
         const when = new Date(known.made * 1000).toLocaleString(G.language);
-        const state = el('p', known.current ? 'p-ok' : 'p-stale', `${t.made(when)} · ${known.current ? t.current : (known.other_game ? t.otherGame : t.outdated)}`);
+        const stale = known.files.filter((f) => f.stale).length;
+        const state = el('p', stale || !known.current ? 'p-stale' : 'p-ok', `${t.made(when)} · ${stale ? `${t.outdated(stale)} · ${t.fresh}` : (known.current ? t.current : t.changedElse)}`);
         made.append(state);
         // The documents with everything first, then the sheets one by one.
         const files = [...known.files].sort((a, b) =>
           (!a.path.startsWith('_') - !b.path.startsWith('_')) || a.path.localeCompare(b.path));
         const ul = list(files.map((f) => [`/pdf/${f.path.split('/').map(enc).join('/')}`, f.path,
-          f.stale && known.current ? `⚠ ${t.staleFile}` : '']));
-        if (!known.current) ul.classList.add('p-stale-list');
+          f.stale ? `⚠ ${t.staleFile}` : '']));
         made.append(ul);
       } catch { /* the server stopped */ }
     };

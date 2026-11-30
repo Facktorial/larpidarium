@@ -6,5 +6,6 @@ needs = ["akce"]
 gives = ["rozhodnuti"]
 text = """
 Tlačítko + Rozhodnutí a + Možnost. Rozhodnutí se vybírá jednou; každá možnost může dát něco jiného.
+Důsledek: táhni tečku u možnosti (nebo u akce) na jinou akci; vznikne info, které možnost dá a akce potřebuje.
 """
 brief = "Přidej rozhodnutí se dvěma možnostmi."

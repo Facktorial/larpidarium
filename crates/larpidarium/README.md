@@ -79,7 +79,8 @@ larpidarium serve examples/lost-abbey --open     # http://localhost:7878
 
 The same graph page as `build`, plus an **Editing** panel: new actions, decisions, items, info,
 segments, people (**+ Person**; ✎ next to a person edits or deletes it) and places (**+ Place**,
-✎ in the Places tab; a place can be part of another and locked), and **Edit** / **Delete**
+✎ in the Places tab; a place can be part of another and locked), links (drag the dot on an action or a decision option onto another node: it gives a new or
+existing info or item the target needs, `POST /api/link`), and **Edit** / **Delete**
 in the details of every node. Each save writes the TOML file
 (comments and formatting of untouched lines are kept), checks the game again and reloads the page
 with the number of errors and warnings. Changes made in a text editor appear in the browser
@@ -110,10 +111,14 @@ masthead and the articles (add, remove, reorder, picture and caption) that write
 ### Print page
 
 `http://localhost:7878/print.html` lists every printable page and has a **Create PDFs** button
-(optionally only the `.tex` files). It runs what `larpidarium pdf` runs, into `dist/pdf` of the
-folder `serve` was started from (printed at startup), and links each file. Files made earlier stay
-listed with when they were made (`GET /api/pdfs`), marked outdated when the game changed since
-(`layout.toml` does not count) or when a file is left over from an earlier run. While it compiles,
+(optionally only the `.tex` files). It runs what `larpidarium pdf` runs, into
+`dist/pdf/<game folder name>-<short hash of its path>` of the folder `serve` was started from
+(printed at startup; the `pdf` command keeps `dist/pdf` unless `--out`), and links each file. Files made earlier for this game stay listed with when they were made
+(`GET /api/pdfs`); each is marked outdated when a file it is made from changed since the run
+(compared with `.game-sources.json`, what the files held then): a sheet depends on its own file,
+files naming its id then or now, files its own file names, `game.toml`, `segments.toml`,
+`rooms.toml` and other shared files and LaTeX templates; a `_…` document on any file;
+`layout.toml` never. A file left over from an earlier run is outdated too. See ADR 0015. While it compiles,
 editing goes on; a second click waits for the first.
 
 ### Writing page

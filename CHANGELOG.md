@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- The print page lists only the current game's PDFs (each game has `dist/pdf/<game folder>`) and
+  marks ⚠ only the files whose sources changed since, e.g. the sheet of a character who was edited.
 - Unfinished characters are one warning each ("Smrt: the sheet has no backstory, whereabouts, goals
   yet") in a new group, Nedopsané postavy, instead of a warning per missing part under Ostatní.
 - Present characters of a segment: a character placed on a segment (`segment` on the person) only
@@ -24,6 +26,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Consequences by dragging: under `serve`, drag the dot on an action or a decision option onto
+  another action or decision; name the consequence (a new info, or an existing item or info) and
+  the option gives it and the target needs it.
 - Where an action or decision happens: `room = "<place>"`, independent of its segment (when). Set
   in the form (Kde se to děje), shown as 📍 on the node and in its details, listed in Místa and on
   the place's organizer sheet; a locked place's key and the floor view take it into account.

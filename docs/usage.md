@@ -192,9 +192,11 @@ The same pages as `serve`, without editing; works offline, safe for game day.
 ## Print: `pdf` or the print page
 
 Under `serve`, open **Tisk / Print** in the top menu and press **Create PDFs** (tick *only .tex* when
-tectonic is not installed). The files land in `dist/pdf` of the folder `serve` was started from and
-are linked on the page, also after a reload: the page says when they were made and marks them
-⚠ outdated when the game changed since (then press **Create again**). From the command line:
+tectonic is not installed). The files land in `dist/pdf/<game folder>-<hash>` of the folder `serve`
+was started from (each game its own; the `pdf` command below writes `dist/pdf`) and are linked on the page, also after a reload: the page says
+when they were made and marks ⚠ each file whose sources changed since (a character's sheet: their
+file, files that name them, the shared ones such as `game.toml`; a document with everything: any
+file). Then press **Create again**. From the command line:
 
 ```sh
 cargo run -p larpidarium -- pdf my-game                 # into dist/pdf/

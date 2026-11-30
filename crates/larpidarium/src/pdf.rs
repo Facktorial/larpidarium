@@ -80,6 +80,48 @@ impl Stamp {
     }
 }
 
+/// File in the output folder with what each game file held when the files were made (see
+/// [`snapshot`]), so the print page can tell which sheets a later change touches.
+pub(crate) const SOURCES: &str = ".game-sources.json";
+
+/// What the printed files are made from, by path: the text of each game TOML file (without
+/// `layout.toml`) and LaTeX template (`templates/*.tex.j2`), and a hash of each picture
+/// (`images/…`).
+pub(crate) fn snapshot(dir: &Path) -> std::collections::BTreeMap<String, String> {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut out: std::collections::BTreeMap<String, String> = crate::check::read_game_dir(dir)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|f| f.path != "layout.toml")
+        .map(|f| (f.path, f.text))
+        .collect();
+    for (sub, wanted) in [("templates", ".tex.j2"), ("images", "")] {
+        let Ok(entries) = fs::read_dir(dir.join(sub)) else {
+            continue;
+        };
+        for path in entries.filter_map(|e| Some(e.ok()?.path())) {
+            let name = path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
+            if !path.is_file() || name.starts_with('.') || !name.ends_with(wanted) {
+                continue;
+            }
+            let bytes = fs::read(&path).unwrap_or_default();
+            let text = if sub == "images" {
+                let mut h = DefaultHasher::new();
+                bytes.hash(&mut h);
+                format!("#{:x}", h.finish())
+            } else {
+                String::from_utf8_lossy(&bytes).into_owned()
+            };
+            out.insert(format!("{sub}/{name}"), text);
+        }
+    }
+    out
+}
+
 /// The game folder as it appears in a [`Stamp`].
 pub(crate) fn game_path(dir: &Path) -> String {
     fs::canonicalize(dir)
@@ -133,7 +175,10 @@ pub(crate) fn generate(
     say: &dyn Fn(&str),
 ) -> Result<Report> {
     let stamp = Stamp::now(dir)?;
+    let sources = snapshot(dir);
     let report = make(dir, out, tex_only, say)?;
+    let sources = serde_json::to_string(&sources).into_diagnostic()?;
+    write(&out.join(SOURCES), &sources)?;
     write(&out.join(STAMP), &stamp.text())?;
     Ok(report)
 }

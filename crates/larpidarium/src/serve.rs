@@ -7,7 +7,8 @@
 //! `Host` of `localhost` or `127.0.0.1`, which stops DNS rebinding.
 //!
 //! The print page (`/print.html`) can also make the PDFs (`POST /api/pdf`, the same as
-//! `larpidarium pdf`) into `dist/pdf` of the folder `serve` started in, served under `/pdf/`.
+//! `larpidarium pdf`) into `dist/pdf/<game>-<hash>` of the folder `serve` started in, served
+//! under `/pdf/`.
 
 use std::collections::hash_map::DefaultHasher;
 use std::fs;
@@ -49,8 +50,9 @@ fn write_lock() -> std::sync::MutexGuard<'static, ()> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// Where the print page writes PDFs: `dist/pdf` in the folder `serve` was started from, like the
-/// `pdf` command. `run` always sets it; only tests leave it unset.
+/// Where the print page writes PDFs: `dist/pdf/<game folder name>-<hash of its path>` in the
+/// folder `serve` was started from, so each game keeps its own files. `run` always sets the base; only tests leave
+/// it unset.
 static PDF_OUT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
 /// Held while PDFs are made, so two clicks never compile into the same folder at once.
@@ -58,10 +60,16 @@ static PDF: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn pdf_out(dir: &Path) -> PathBuf {
     // Tests: a folder next to the temporary game.
-    PDF_OUT
-        .get()
-        .cloned()
-        .unwrap_or_else(|| dir.with_extension("pdf-out"))
+    PDF_OUT.get().map_or_else(
+        || dir.with_extension("pdf-out"),
+        |base| {
+            let path = fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+            let name = path
+                .file_name()
+                .map_or_else(|| "game".to_owned(), |n| n.to_string_lossy().into_owned());
+            base.join(name)
+        },
+    )
 }
 
 /// Largest accepted request body.
@@ -296,6 +304,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", _) if !req.token => Response::text(403, "missing X-Larpidarium header"),
         ("POST", "/api/node") => write_node(dir, &req.body),
         ("POST", "/api/node/delete") => delete_node(dir, &req.body),
+        ("POST", "/api/link") => write_link(dir, &req.body),
         ("POST", "/api/thing") => write_thing(dir, &req.body),
         ("POST", "/api/segment") => write_segment(dir, &req.body),
         ("POST", "/api/person") => write_person(dir, &req.body),
@@ -742,10 +751,72 @@ fn modified(path: &Path) -> Option<u64> {
     Some(time.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs())
 }
 
-/// The `.pdf` and `.tex` files made earlier (a `.tex` only without a newer `.pdf`), with when,
-/// and whether they still fit: `current` is false when the game changed since, or when the folder
-/// holds another game's files (`other_game`); a file is `stale` when it is not current or is left
-/// over from an earlier run.
+/// Game files every sheet is made from: a change in them outdates every file.
+const SHARED: [&str; 8] = [
+    "game.toml",
+    "segments.toml",
+    "rooms.toml",
+    "rules.toml",
+    "factions.toml",
+    "cycles.toml",
+    "counters.toml",
+    "blocks.toml",
+];
+
+/// Whether `text` names `id` as a TOML string.
+fn names(text: &str, id: &str) -> bool {
+    text.contains(&format!("\"{id}\"")) || text.contains(&format!("'{id}'"))
+}
+
+/// Whether a printed file is made from something that changed between `then` (the sources of
+/// the run, see [`crate::pdf::snapshot`]) and `now`. A document with everything (`_…`) depends on
+/// every file. A sheet of one person, place or faction (`<id>.pdf`, `organizers/<id>.pdf`)
+/// depends on the shared files and LaTeX templates, its own file, files that name it (then or
+/// now: removing it from an action counts) and files its own file names (a relation shows the
+/// other person's name).
+fn outdated(
+    then: &std::collections::BTreeMap<String, String>,
+    now: &std::collections::BTreeMap<String, String>,
+    rel: &str,
+) -> bool {
+    let id = Path::new(rel)
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy();
+    let stem = |p: &str| {
+        Path::new(p)
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    };
+    let mine: Vec<&String> = then
+        .iter()
+        .chain(now)
+        .filter(|(p, _)| stem(p) == id && p.contains('/'))
+        .map(|(_, text)| text)
+        .collect();
+    then.keys()
+        .chain(now.keys())
+        .filter(|p| then.get(*p) != now.get(*p))
+        .any(|p| {
+            id.starts_with('_')
+                || SHARED.contains(&p.as_str())
+                || p.starts_with("templates/")
+                || stem(p) == id
+                || [then.get(p), now.get(p)]
+                    .into_iter()
+                    .flatten()
+                    .any(|t| names(t, &id))
+                || (p.contains('/') && mine.iter().any(|t| names(t, &stem(p))))
+        })
+}
+
+/// The `.pdf` and `.tex` files made earlier for this game (a `.tex` only without a newer `.pdf`),
+/// with when, and whether they still fit: `current` is false when the game changed since; a file
+/// is `stale` when something it is made from changed after it (see [`outdated`]) or it is left
+/// over from an earlier run. Files of another game in the same folder are not listed
+/// (`other_game`).
 fn pdf_list(dir: &Path) -> Response {
     let out = pdf_out(dir);
     let stamp = crate::pdf::Stamp::read(&out);
@@ -757,8 +828,13 @@ fn pdf_list(dir: &Path) -> Response {
         _ => false,
     };
     let since = stamp.as_ref().map(|s| s.started);
+    let then: Option<std::collections::BTreeMap<String, String>> =
+        fs::read_to_string(out.join(crate::pdf::SOURCES))
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok());
+    let now = crate::pdf::snapshot(dir);
     let mut files = Vec::new();
-    for sub in ["", "organizers"] {
+    for sub in ["", "organizers"].iter().filter(|_| !other_game) {
         let Ok(entries) = fs::read_dir(out.join(sub)) else {
             continue;
         };
@@ -781,7 +857,11 @@ fn pdf_list(dir: &Path) -> Response {
             } else {
                 format!("{sub}/{name}")
             };
-            let stale = !current || since.is_none_or(|s| made < s);
+            // Without the run's sources (an older larpidarium) only the whole game can tell.
+            let changed = then
+                .as_ref()
+                .map_or(!current, |then| outdated(then, &now, &rel));
+            let stale = since.is_none_or(|s| made < s) || changed;
             files.push(serde_json::json!({ "path": rel, "made": made, "stale": stale }));
         }
     }
@@ -906,6 +986,19 @@ fn write_node(dir: &Path, raw: &str) -> Response {
     };
     let file = dir.join("actions").join(format!("{id}.toml"));
     update(dir, &file, |text| edit::node(text, &e))
+}
+
+/// Adds a thing to `gives` or `needs` of a node or one of its options (a link drawn in the graph).
+fn write_link(dir: &Path, raw: &str) -> Response {
+    let e: edit::LinkEdit = match body(raw) {
+        Ok(e) => e,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&e.node) else {
+        return Response::refused(format!("invalid id `{}`", e.node));
+    };
+    let file = dir.join("actions").join(format!("{id}.toml"));
+    update(dir, &file, |text| edit::link(text, &e))
 }
 
 #[derive(Deserialize)]
@@ -1714,6 +1807,80 @@ mod tests {
         fs::remove_dir_all(out).unwrap();
     }
 
+    /// What `/api/pdfs` answers.
+    fn listed(dir: &Path) -> serde_json::Value {
+        serde_json::from_slice(&get(dir, "/api/pdfs").body).unwrap()
+    }
+
+    /// Whether the listed file `path` is marked outdated.
+    fn stale_of(known: &serde_json::Value, path: &str) -> Option<serde_json::Value> {
+        known["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["path"] == path)
+            .map(|f| f["stale"].clone())
+    }
+
+    #[test]
+    fn only_sheets_made_from_a_changed_file_are_outdated() {
+        let dir = game_dir("pdf-one");
+        let out = pdf_out(&dir);
+        let _ = fs::remove_dir_all(&out);
+        // One character changes: their sheets and the whole documents are
+        // outdated, sheets that do not name them are not.
+        assert_eq!(post(&dir, "/api/pdf", r#"{"tex_only":true}"#).status, 200);
+        assert_eq!(listed(&dir)["current"], true);
+        let marta = dir.join("people/novice-marta.toml");
+        let text = fs::read_to_string(&marta).unwrap();
+        fs::write(&marta, format!("{text}\n# changed\n")).unwrap();
+        let known = listed(&dir);
+        assert_eq!(
+            stale_of(&known, "novice-marta.tex"),
+            Some(true.into()),
+            "{known}"
+        );
+        assert_eq!(
+            stale_of(&known, "_all-players.tex"),
+            Some(true.into()),
+            "{known}"
+        );
+        assert_eq!(
+            stale_of(&known, "organizers/org-petra.tex"),
+            Some(false.into()),
+            "{known}"
+        );
+        // Made again (same second as the edit above: the run's sources tell, not the clock); then
+        // an action naming Hugo is deleted: his sheet is outdated, Petra's still is not.
+        assert_eq!(post(&dir, "/api/pdf", r#"{"tex_only":true}"#).status, 200);
+        assert_eq!(
+            stale_of(&listed(&dir), "novice-marta.tex"),
+            Some(false.into())
+        );
+        let hugo = fs::read_dir(dir.join("actions"))
+            .unwrap()
+            .filter_map(|e| Some(e.ok()?.path()))
+            .find(|p| {
+                let text = fs::read_to_string(p).unwrap();
+                text.contains("\"inspector-hugo\"") && !text.contains("\"org-petra\"")
+            })
+            .unwrap();
+        fs::remove_file(hugo).unwrap();
+        let known = listed(&dir);
+        assert_eq!(
+            stale_of(&known, "inspector-hugo.tex"),
+            Some(true.into()),
+            "{known}"
+        );
+        assert_eq!(
+            stale_of(&known, "organizers/org-petra.tex"),
+            Some(false.into()),
+            "{known}"
+        );
+        fs::remove_dir_all(dir).unwrap();
+        fs::remove_dir_all(out).unwrap();
+    }
+
     #[test]
     fn made_pdfs_stay_listed_and_are_marked_outdated() {
         let dir = game_dir("pdf-list");
@@ -1721,9 +1888,6 @@ mod tests {
         let _ = fs::remove_dir_all(&out);
         assert_eq!(post(&dir, "/api/pdf", r#"{"tex_only":true}"#).status, 200);
         // The page lists what was made, and says when the game changed since.
-        let listed = |dir: &Path| -> serde_json::Value {
-            serde_json::from_slice(&get(dir, "/api/pdfs").body).unwrap()
-        };
         let known = listed(&dir);
         assert_eq!(known["current"], true, "{known}");
         let paths: Vec<&str> = known["files"]
@@ -1741,14 +1905,6 @@ mod tests {
                 .all(|f| f["stale"] == false),
             "{known}"
         );
-        let stale_of = |known: &serde_json::Value, path: &str| {
-            known["files"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|f| f["path"] == path)
-                .map(|f| f["stale"].clone())
-        };
         // A sheet left over from an earlier run (an organizer since deleted) is stale on its own.
         let gone = out.join("organizers/gone.tex");
         fs::write(&gone, "old").unwrap();
@@ -1792,14 +1948,18 @@ mod tests {
             (known["current"].clone(), known["other_game"].clone()),
             (false.into(), true.into())
         );
+        assert_eq!(
+            known["files"],
+            serde_json::json!([]),
+            "only this game's files"
+        );
         // No stamp at all (files from before stamps): as old as the newest file, and outdated.
         fs::remove_file(out.join(crate::pdf::STAMP)).unwrap();
         let known = listed(&dir);
         assert!(known["made"].as_u64().is_some_and(|t| t > 1000), "{known}");
         assert_eq!(known["current"], false);
-        // Made again, then the game changes: everything is outdated.
+        // Made again, then a shared file changes: everything is outdated.
         assert_eq!(post(&dir, "/api/pdf", r#"{"tex_only":true}"#).status, 200);
-        assert_eq!(listed(&dir)["current"], true);
         let game = fs::read_to_string(dir.join("game.toml")).unwrap();
         fs::write(dir.join("game.toml"), format!("{game}\n# changed\n")).unwrap();
         let known = listed(&dir);

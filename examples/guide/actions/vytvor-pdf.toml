@@ -5,7 +5,7 @@ owners = ["stranka-tisk", "ty"]
 needs = ["listy", "noviny"]
 gives = ["pdf"]
 text = """
-Tlačítko Vytvořit PDF (potřebuje tectonic; jinak zaškrtni jen soubory .tex). Soubory jsou v dist/pdf ve složce, odkud běží serve.
-Zůstanou na stránce i později; ⚠ zastaralé znamená, že se hra mezitím změnila.
+Tlačítko Vytvořit PDF (potřebuje tectonic; jinak zaškrtni jen soubory .tex). Soubory jsou v dist/pdf/<složka hry> ve složce, odkud běží serve.
+Zůstanou na stránce i později; ⚠ zastaralé je list, u kterého se mezitím změnilo, z čeho je (třeba postava).
 """
 brief = "Vytvoř PDF."

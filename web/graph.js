@@ -59,7 +59,7 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Důsledek (nové info, nebo název či id existujícího předmětu/info) pro', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
@@ -123,7 +123,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Consequence (a new info, or the name or id of an existing item or info) for', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
@@ -415,12 +415,14 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const lines = [thingLine(t.in, n.needs), thingLine(t.uses, n.uses), thingLine(t.out, n.gives), counterLine(n)].filter(Boolean);
       core.append(...lines);
       node.append(bar, core);
+      if (EDIT && n.kind === 'action') node.append(linkHandle(n, null));
 
       if (n.kind === 'decision') {
         const opts = el('div', 'node-decision-opts');
         n.options.forEach((o, i) => {
           const row = el('div', 'node-opt-row');
           row.dataset.opt = String(i);
+          if (EDIT) row.append(linkHandle(n, i));
           row.append(el('div', 'opt-label', `▶ ${o.label}`));
           const optLines = [thingLine(t.in, o.needs), thingLine(t.uses, o.uses), thingLine(t.out, o.gives), counterLine(o)]
             .filter(Boolean);
@@ -443,6 +445,46 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         renderNodes();
       });
       container.append(node);
+    }
+  }
+
+  /**
+   * A dot to drag a consequence from: dropped on another node, the action (or decision option)
+   * gives a thing the target needs.
+   */
+  function linkHandle(n, option) {
+    const dot = el('div', 'link-handle');
+    dot.title = t.linkHelp;
+    dot.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const start = toGraph(e);
+      const preview = svgEl('path', { class: 'connection-path link-preview', 'marker-end': 'url(#arrowhead)' });
+      $('connections-canvas').append(preview);
+      dragging = { type: 'link', from: n.id, option, start, preview };
+    });
+    return dot;
+  }
+
+  /** Asks what the consequence is (a new info, or an existing item or info) and writes the link. */
+  async function linkNodes(from, option, to) {
+    const source = byId.get(from);
+    const suggested = option === null ? source.title : source.options[option]?.label ?? source.title;
+    const answer = prompt(`${t.linkAsk} „${byId.get(to).title}“`, suggested)?.trim();
+    if (!answer) return;
+    const known = G.things.find((x) => x.id === answer || x.name.toLowerCase() === answer.toLowerCase());
+    try {
+      let thing = known?.id;
+      if (!thing) {
+        thing = slug(answer);
+        while (things.has(thing) || byId.has(thing)) thing = `${thing}-2`;
+        await post('/api/thing', { kind: 'info', id: thing, name: answer, create: true });
+      }
+      await post('/api/link', { node: from, option, key: 'gives', thing });
+      reloadWith(summary(await post('/api/link', { node: to, key: 'needs', thing })));
+    } catch (err) {
+      toast(`${t.saveFailed}: ${err.message}`);
     }
   }
 
@@ -1334,6 +1376,11 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     dragging.moved = true;
     const dx = e.movementX / scale;
     const dy = e.movementY / scale;
+    if (dragging.type === 'link') {
+      const at = toGraph(e);
+      dragging.preview.setAttribute('d', `M ${dragging.start.x} ${dragging.start.y} L ${at.x} ${at.y}`);
+      return;
+    }
     if (dragging.type === 'node') {
       const ids = selected.has(dragging.id) ? [...selected] : [dragging.id];
       for (const id of ids) {
@@ -1352,7 +1399,15 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     }
   });
 
-  window.addEventListener('mouseup', () => {
+  window.addEventListener('mouseup', (e) => {
+    if (dragging?.type === 'link') {
+      const { from, option, preview } = dragging;
+      preview.remove();
+      dragging = null;
+      const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.node')?.id.replace(/^node-/, '');
+      if (target && target !== from && byId.has(target)) linkNodes(from, option, target);
+      return;
+    }
     if (dragging?.moved) storage.save();
     else if (dragging?.type === 'node') showDetails(dragging.id);
     dragging = null;

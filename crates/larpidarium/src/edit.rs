@@ -488,6 +488,65 @@ fn entry<'a>(
     }
 }
 
+/// One link drawn in the graph: `node` (or its decision option `option`, 0-based) gets `thing`
+/// in its `gives` or `needs`.
+#[derive(Debug, Deserialize)]
+pub(crate) struct LinkEdit {
+    pub(crate) node: String,
+    #[serde(default)]
+    pub(crate) option: Option<usize>,
+    /// `gives` or `needs`.
+    pub(crate) key: String,
+    pub(crate) thing: String,
+}
+
+/// New text of an action file with `edit.thing` added to `gives` or `needs` of the node or of
+/// one of its decision options; a thing already there is not added twice. Everything else is
+/// kept.
+pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String> {
+    let Some(current) = current else {
+        return refuse(format!("`{}` not found", edit.node));
+    };
+    if !matches!(edit.key.as_str(), "gives" | "needs") {
+        return refuse(format!("cannot link through `{}`", edit.key));
+    }
+    let thing = id(&edit.thing)?;
+    let mut doc = parse(Some(current), "action")?;
+    let table = if let Some(t) = doc.get_mut("action").and_then(Item::as_table_mut) {
+        if edit.option.is_some() {
+            return refuse("an action has no options");
+        }
+        t
+    } else {
+        let Some(d) = doc.get_mut("decision").and_then(Item::as_table_mut) else {
+            return refuse("neither [action] nor [decision]");
+        };
+        match edit.option {
+            None => d,
+            Some(i) => d
+                .get_mut("option")
+                .and_then(Item::as_array_of_tables_mut)
+                .and_then(|list| list.get_mut(i))
+                .ok_or_else(|| EditError(format!("option {} not found", i + 1)))?,
+        }
+    };
+    let mut list: Vec<Id> = table
+        .get(&edit.key)
+        .and_then(Item::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str())
+                .filter_map(|s| Id::parse(s).ok())
+                .collect()
+        })
+        .unwrap_or_default();
+    if !list.contains(&thing) {
+        list.push(thing);
+    }
+    set_list(table, &edit.key, &list);
+    Ok(doc.to_string())
+}
+
 /// New text of `items.toml` or `info.toml`.
 pub(crate) fn thing(current: Option<&str>, edit: &ThingEdit) -> EditResult<String> {
     let thing_id = id(&edit.id)?;
@@ -1004,6 +1063,36 @@ mod tests {
             !node(Some(&text), &e).unwrap().contains("room ="),
             "empty removes it"
         );
+    }
+
+    #[test]
+    fn a_link_adds_to_an_option_or_a_node_once() {
+        let decision = "[decision]\ntitle = \"Kudy\"\n\n[[decision.option]]\nlabel = \"A\"\n\n[[decision.option]]\nlabel = \"B\"\ngives = [\"x\"]\n";
+        let to = |option, key: &str| LinkEdit {
+            node: "kudy".into(),
+            option,
+            key: key.into(),
+            thing: "dusledek".into(),
+        };
+        let text = link_text(decision, &to(Some(1), "gives"));
+        assert!(text.contains("gives = [\"x\", \"dusledek\"]"), "{text}");
+        assert_eq!(link_text(&text, &to(Some(1), "gives")), text, "not twice");
+        let action = "[action]\ntitle = \"Jdi\" # komentář\n";
+        let text = link_text(action, &to(None, "needs"));
+        assert!(
+            text.contains("needs = [\"dusledek\"]") && text.contains("# komentář"),
+            "{text}"
+        );
+        assert!(
+            link(Some(action), &to(Some(0), "needs")).is_err(),
+            "an action has no options"
+        );
+        assert!(link(Some(decision), &to(Some(5), "gives")).is_err());
+        assert!(link(Some(action), &to(None, "uses")).is_err());
+    }
+
+    fn link_text(current: &str, edit: &LinkEdit) -> String {
+        link(Some(current), edit).unwrap()
     }
 
     #[test]
