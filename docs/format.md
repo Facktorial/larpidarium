@@ -62,12 +62,16 @@ replace them.
 - `uses`: must be present; **is gone** afterwards (burning a letter). Only items can be used up.
 - `gives`: appears afterwards.
 - `text` is for organizers, `brief` is what players read in their destiny.
+- `room` (actions and decisions) is where it happens, `segment` when: the two are independent.
+  The node shows 📍 and the place; the place's organizer sheet and the Místa tab list it, a
+  locked place's key applies to it, and in a game shown by floors it decides the floor.
 
 ```toml
 # actions/search-gate.toml
 [action]
 title  = "Prohledat bránu"
 owners = ["brother-anselm"]       # people or rooms
+room   = "gate"                   # optional: the place where it happens (rooms.toml)
 needs  = []
 gives  = ["rusty-key"]
 text   = """

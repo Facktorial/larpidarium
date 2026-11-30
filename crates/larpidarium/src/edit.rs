@@ -44,6 +44,9 @@ pub(crate) struct NodeEdit {
     pub(crate) owners: Vec<String>,
     #[serde(default)]
     pub(crate) segment: String,
+    /// The place where it happens; `""` for none; absent keeps what the file has.
+    #[serde(default)]
+    pub(crate) room: Option<String>,
     /// Cycle id; when set, `segment` is ignored and `step` places the node.
     #[serde(default)]
     pub(crate) cycle: String,
@@ -318,6 +321,13 @@ pub(crate) fn node(current: Option<&str>, edit: &NodeEdit) -> EditResult<String>
 
     set(table, "title", Value::from(edit.title.trim()));
     set_list(table, "owners", &ids(&edit.owners)?);
+    match edit.room.as_deref().map(str::trim) {
+        None => {}
+        Some("") => {
+            table.remove("room");
+        }
+        Some(room) => set(table, "room", Value::from(id(room)?.as_str())),
+    }
     if edit.cycle.is_empty() {
         table.remove("cycle");
         table.remove("step");
@@ -959,6 +969,28 @@ fn articles(table: &mut Table, edits: &[ArticleEdit]) -> EditResult<()> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn an_action_place_is_set_kept_or_removed() {
+        let mut e = action("cist");
+        e.create = true;
+        e.room = Some("knihovna".into());
+        let text = node(None, &e).unwrap();
+        assert!(text.contains("room = \"knihovna\""), "{text}");
+        e.create = false;
+        e.room = None;
+        assert!(
+            node(Some(&text), &e)
+                .unwrap()
+                .contains("room = \"knihovna\""),
+            "absent keeps it"
+        );
+        e.room = Some(String::new());
+        assert!(
+            !node(Some(&text), &e).unwrap().contains("room ="),
+            "empty removes it"
+        );
+    }
+
     fn action(id: &str) -> NodeEdit {
         NodeEdit {
             id: id.into(),
@@ -966,6 +998,7 @@ mod tests {
             title: "Číst dopis".into(),
             owners: vec!["marta".into()],
             segment: String::new(),
+            room: None,
             cycle: String::new(),
             step: None,
             needs: vec!["letter".into()],

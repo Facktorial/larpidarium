@@ -976,7 +976,8 @@ fn write_room(dir: &Path, raw: &str) -> Response {
     update(dir, &dir.join("rooms.toml"), |text| edit::room(text, &e))
 }
 
-/// What in the game still uses the place `id`: actions, items and info (owners, location) and
+/// What in the game still uses the place `id`: actions (owners, where they happen), items and info
+/// (owners, location) and
 /// people standing in it. Subplaces are checked by [`edit::room_without`].
 fn room_users(dir: &Path, id: &larp_model::Id) -> Vec<String> {
     let Some(game) = read_game_dir(dir)
@@ -989,7 +990,7 @@ fn room_users(dir: &Path, id: &larp_model::Id) -> Vec<String> {
     let nodes = game
         .nodes
         .values()
-        .filter(|n| n.owners().iter().any(is))
+        .filter(|n| n.owners().iter().any(is) || n.room().is_some_and(is))
         .map(|n| n.title().to_owned());
     let things = (game.items.iter().chain(&game.info))
         .filter(|t| t.owners.iter().any(is) || t.location.as_ref().is_some_and(is))

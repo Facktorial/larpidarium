@@ -22,6 +22,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Where an action or decision happens: `room = "<place>"`, independent of its segment (when). Set
+  in the form (Kde se to děje), shown as 📍 on the node and in its details, listed in Místa and on
+  the place's organizer sheet; a locked place's key and the floor view take it into account.
 - Print page: PDFs made earlier stay listed after leaving the page, with when they were made,
   marked ⚠ outdated when the game changed since or when a file is left over from an earlier run.
 - Places and subplaces: a place in `rooms.toml` can be part of another (`parent`) and locked

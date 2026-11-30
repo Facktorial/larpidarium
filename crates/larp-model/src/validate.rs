@@ -89,6 +89,10 @@ pub(crate) fn validate(game: &Game, diags: &mut Vec<Diagnostic>) -> Option<Playt
                 diags,
             );
         }
+        if let Some(room) = node.room() {
+            let place = std::slice::from_ref(room);
+            check_refs(place, &file, &[Kind::Room], "place", &registry, diags);
+        }
         if let Some((cycle, _)) = node.cycle() {
             check_refs(
                 std::slice::from_ref(cycle),

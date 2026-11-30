@@ -74,8 +74,8 @@ pub(crate) fn levels(game: &Game) -> Vec<&Id> {
     tops.into_iter().map(|r| r.id.get_ref()).collect()
 }
 
-/// The level of a node: the last in order among the levels of its owners (a place, or where a
-/// person stands), or `None` when no owner is in one.
+/// The level of a node: that of its own place (`room`), or else the last in order among the
+/// levels of its owners (a place, or where a person stands); `None` when none is in one.
 pub(crate) fn level_of(game: &Game, levels: &[&Id], node: &Node) -> Option<usize> {
     let top = |start: &Id| -> Option<usize> {
         let mut at = start;
@@ -93,6 +93,10 @@ pub(crate) fn level_of(game: &Game, levels: &[&Id], node: &Node) -> Option<usize
         }
         None
     };
+    // Its own place decides; otherwise its owners' places.
+    if let Some(room) = node.room() {
+        return top(room.get_ref());
+    }
     node.owners()
         .iter()
         .filter_map(|o| {

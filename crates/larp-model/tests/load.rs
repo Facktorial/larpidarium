@@ -543,6 +543,33 @@ fn a_starting_thing_needed_also_outside_any_segment_still_counts_its_first_segme
 }
 
 #[test]
+fn an_action_happening_in_a_locked_place_needs_its_key_and_names_a_known_place() {
+    // Owned by nobody in particular, but it happens in the lift (inside the locked Floor 2).
+    let win =
+        placed("lobby", "Win", &[], &["win"]).replace("owners = [\"lobby\"]", "room = \"lift\"");
+    let checked = in_places(&[("actions/finish.toml", &win)]);
+    assert!(
+        checked
+            .diagnostics
+            .iter()
+            .any(|d| d.message.contains("Floor 2 is locked by `open-2`")
+                && d.message.contains("“Win”")),
+        "{:?}",
+        checked.diagnostics
+    );
+    let nowhere =
+        placed("lobby", "Win", &[], &["win"]).replace("owners = [\"lobby\"]", "room = \"attic\"");
+    let checked = in_places(&[("actions/finish.toml", &nowhere)]);
+    assert!(
+        messages(&checked, Severity::Error)
+            .iter()
+            .any(|m| m.contains("attic")),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
 fn places_name_known_parents_keys_and_never_contain_themselves() {
     let rooms = "[[room]]\nid = \"a\"\nname = \"A\"\nparent = \"b\"\n\n[[room]]\nid = \"b\"\nname = \"B\"\nparent = \"a\"\n\n\
                  [[room]]\nid = \"c\"\nname = \"C\"\nparent = \"nowhere\"\nopened_by = \"no-key\"\n";

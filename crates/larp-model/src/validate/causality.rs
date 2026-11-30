@@ -16,6 +16,8 @@ struct Flow<'a> {
     file: String,
     title: &'a str,
     owners: &'a [Ref],
+    /// The place where it happens, if set.
+    room: Option<&'a Id>,
     /// Index of its segment in the game's order, if it is in one.
     segment: Option<usize>,
     /// The action itself, or one entry per option: (what it needs and uses, what it gives, the
@@ -53,6 +55,7 @@ fn flows(game: &Game) -> Vec<Flow<'_>> {
                 file: format!("actions/{id}.toml"),
                 title: node.title(),
                 owners: node.owners(),
+                room: node.room().map(toml::Spanned::get_ref),
                 segment: node.segment().and_then(|s| index.get(s.get_ref()).copied()),
                 parts,
             }
@@ -352,11 +355,13 @@ fn inside(game: &Game, place: &Id, room: &Id) -> bool {
     false
 }
 
-/// Whether an owner of the flow stands in `room` or one of its subplaces.
+/// Whether the flow happens in `room` or one of its subplaces: its place, or where an owner
+/// stands.
 fn in_room(game: &Game, f: &Flow<'_>, room: &Id) -> bool {
     f.owners
         .iter()
         .filter_map(|o| place_of(game, o.get_ref()))
+        .chain(f.room)
         .any(|p| inside(game, p, room))
 }
 

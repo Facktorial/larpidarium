@@ -413,6 +413,8 @@ pub struct NodeView {
     pub owners: Vec<String>,
     /// Segment id, if the node belongs to one.
     pub segment: Option<String>,
+    /// The place where it happens, if set.
+    pub room: Option<String>,
     /// Cycle id, if the node belongs to a cycle; then `x`/`y` are relative to the cycle.
     pub cycle: Option<String>,
     /// Cycle step (1-based).
@@ -932,6 +934,7 @@ fn node_view(id: &Id, node: &Node, p: Point) -> NodeView {
         brief: node.brief().to_owned(),
         owners: ids(node.owners()),
         segment: node.segment().map(|r| r.get_ref().to_string()),
+        room: node.room().map(|r| r.get_ref().to_string()),
         cycle: node.cycle().map(|(c, _)| c.get_ref().to_string()),
         step: node.cycle().and_then(|(_, s)| s.map(|s| *s.get_ref())),
         needs,

@@ -350,3 +350,4 @@ svg.relations .rel-label { fill: var(--text-color, #ddd); font-size: 12px; }
 .p-ok { color: #2e7d32; }
 .p-stale { color: #b26a00; font-weight: 600; }
 .p-stale-list a { opacity: .7; }
+.node-place { font-size: .72em; margin: -2px 0 5px; padding-left: 5px; border-left: 3px solid #888; color: var(--muted); }

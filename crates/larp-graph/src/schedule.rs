@@ -363,12 +363,15 @@ fn identity(game: &Game, owner: &Id) -> (&'static str, Option<&'static str>, Opt
     }
 }
 
-/// The owner's nodes in time order (world segment or cycle step, then id).
+/// The owner's nodes in time order (world segment or cycle step, then id). A place also gets the
+/// nodes that happen in it.
 fn owned<'a>(game: &'a Game, owner: &Id) -> Vec<(&'a Id, &'a Node)> {
     let mut nodes: Vec<(&Id, &Node)> = game
         .nodes
         .iter()
-        .filter(|(_, n)| game.involves(n.owners(), owner))
+        .filter(|(_, n)| {
+            game.involves(n.owners(), owner) || n.room().is_some_and(|r| r.get_ref() == owner)
+        })
         .collect();
     let tick = |n: &Node| larp_model::time::node(game, n).map_or(u32::MAX, |s| s.start);
     nodes.sort_by_key(|(id, n)| (tick(n), *id));

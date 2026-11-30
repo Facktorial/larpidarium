@@ -132,7 +132,11 @@ fn node_common() -> serde_json::Map<String, Value> {
     );
     m.insert(
         "segment".into(),
-        reference("the world segment it belongs to"),
+        reference("the world segment it belongs to (when it happens)"),
+    );
+    m.insert(
+        "room".into(),
+        reference("the place where it happens (rooms.toml)"),
     );
     m.insert(
         "cycle".into(),

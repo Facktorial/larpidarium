@@ -100,3 +100,26 @@ fn story_segments_win_over_levels() {
         data.edges
     );
 }
+
+#[test]
+fn a_node_with_its_own_place_is_on_that_level_and_carries_it() {
+    // Ann stands on Floor 2, but "Top" happens at Floor 1.
+    let mut fs = files(FLOORS);
+    let top = fs
+        .iter_mut()
+        .find(|f| f.path == "actions/top.toml")
+        .unwrap();
+    top.text = top.text.replace(
+        "owners = [\"ann\"]",
+        "owners = [\"ann\"]\nroom = \"floor-1\"",
+    );
+    let checked = load(&fs);
+    let data = build(
+        checked.game.as_ref().expect("loads"),
+        &checked.diagnostics,
+        None,
+    );
+    let node = |id: &str| data.nodes.iter().find(|n| n.id == id).unwrap();
+    assert_eq!(node("top").room.as_deref(), Some("floor-1"));
+    assert_eq!(node("top").y, node("up").y, "same band as Up, on Floor 1");
+}

@@ -284,6 +284,15 @@ impl Node {
         }
     }
 
+    /// The place where the node happens, if set.
+    #[must_use]
+    pub fn room(&self) -> Option<&Ref> {
+        match self {
+            Self::Action(a) => a.room.as_ref(),
+            Self::Decision(d) => d.room.as_ref(),
+        }
+    }
+
     /// Cycle and step this node belongs to, if any.
     #[must_use]
     pub fn cycle(&self) -> Option<(&Ref, Option<&Spanned<u8>>)> {
@@ -492,8 +501,10 @@ pub struct Action {
     /// People, rooms or factions that own the action.
     #[serde(default)]
     pub owners: Vec<Ref>,
-    /// Segment this action belongs to.
+    /// Segment this action belongs to (when it happens).
     pub segment: Option<Ref>,
+    /// The place where it happens (a room from `rooms.toml`).
+    pub room: Option<Ref>,
     /// Cycle this action belongs to (instead of a segment).
     pub cycle: Option<Ref>,
     /// Step (1-based) of the cycle.
@@ -536,6 +547,8 @@ pub struct Decision {
     pub owners: Vec<Ref>,
     /// Segment this decision belongs to.
     pub segment: Option<Ref>,
+    /// The place where it happens (a room from `rooms.toml`).
+    pub room: Option<Ref>,
     /// Cycle this decision belongs to (instead of a segment).
     pub cycle: Option<Ref>,
     /// Step (1-based) of the cycle.
