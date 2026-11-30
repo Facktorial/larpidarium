@@ -1,0 +1,13 @@
+[person]
+name = "Faktoriál"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-3"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Chce, aby Evžen udělal na silvestru adventuru, ale Evžen nemůže pochopit, jak funguje svět (konkrétně peklo), kde se má adventura odehrávat. Faktoriál to vysvětluje Romeovi, že to má Evženovi přetlumočit. Chce scénář na adventuru - pověřil Sysifa, aby ho napsal. Kdykoli mu účastníci předloží novou verzi scénáře, Faktoriál scénář odmítne. Teprve když dostane “Dokonalý scénář”, vydá klíč k dalšímu patru.
+Požaduje: Scénář, Dobrý scénář, Dokonalý scénář
+Nabízí: Klíč k patru IV
+"""

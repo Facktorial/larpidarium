@@ -1,0 +1,6 @@
+[action]
+title = "Zmikund vydá Krabičku sirek na Husa"
+owners = ["zmikund"]
+needs = ["klic-k-patru-6"]
+gives = ["krabicka-sirek"]
+text = "(#)"

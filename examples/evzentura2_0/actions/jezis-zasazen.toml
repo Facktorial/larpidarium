@@ -1,0 +1,5 @@
+[action]
+title = "Zasáhnout Ježíše šípem lásky"
+owners = ["jezis-kristus"]
+needs = ["klic-k-patru-2", "sip-lasky"]
+gives = ["jezis-zamilovany"]

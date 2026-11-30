@@ -1,0 +1,6 @@
+[action]
+title = "Romeo vyslýchá MefiKarla"
+owners = ["mefikarel"]
+needs = ["mefikarel-podvodnik"]
+gives = ["mefikarel-priznal"]
+text = "Přizná, že Karel-agent je v mlze; je třeba se proplížit kolem Doomslayera."

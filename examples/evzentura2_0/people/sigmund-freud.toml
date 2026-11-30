@@ -1,0 +1,14 @@
+[person]
+name = "Sigmund Freud"
+role = "npc"
+played_by = "org-x"
+room = "patro-2"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Slavný, lehce podivínský psycholog. Říká, že může některé postavy “vyléčit” tím, že s nimi bude mít sex. Znamená to, že Romeovi umožňuje přeskočit konkrétní úkol u postavy, kterou vyléčil. Postava pak musí vydat item, který měla vydat za splnění úkolu. Týká se to pouze úkolů, které jsou označeny znakem (#). Aby byl možný sex s Freudem, léčená postava musí být zasažena šípem lásky, Freud být zasažen nemusí. Aby mohl Romeo využít tuto funkci, musí přesně specifikovat, jaký úkol tím chce obejít. Freud mluví o tom, že skutečný vládce podsvětí je Eros - poskytuje slast, která je tím, co každého motivuje. Když mu Romeo předloží “Trauma”, Freud je překvapený a uzná, že s tím jeho teorie nepočítala. Pak vydá “Ucelenou teorii psychologie”. Aby ucelenou teorii Romeovi nastínil, říká, že společně s Erosem vládne v pekle Thanatos. Radí Romeovi, aby obětoval část sebe sama. Podezřívá Romea z rozpolcené osobnosti. Požaduje, aby všichni Romeové v týmu mluvili současně a jednohlasně. Potom vydá “Hypnózu” společně s instrukcemi k použití.
+Požaduje: Trauma
+Nabízí: Hypnóza, Ucelená teorie psychologie
+Defaultně přitahován kým: Všichni
+"""

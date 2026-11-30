@@ -1,0 +1,5 @@
+[action]
+title = "Sňatek Psyché a Erose"
+owners = ["psyche", "eros"]
+needs = ["klic-k-patru-7", "eros-chce-psyche", "svatebni-smlouva"]
+gives = ["zivot"]

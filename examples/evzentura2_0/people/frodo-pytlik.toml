@@ -1,0 +1,13 @@
+[person]
+name = "Frodo Pytlík"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-8"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+Na cestě skrz Mordor zabloudil do pekla - prsten nikdy nezničil, ale zároveň ho ani neztratil, pořád ho má. Je extrémně vyčerpaný a zmučený prožitým utrpením, je těsně před zhroucením. Při prvním setkání Romeovi předá “Prsten Moci”. Dá Romeovi instrukce, že musí prsten zničit, nesmí ho ztratit, za žádnou cenu prsten nesmí dostat Sauron. Může i slíbit, že zničení prstenu představuje postup do posledního patra, což je pravda. Poté, co Frodo všechny tyto informace předá, zemře vyčerpáním. Může být oživen jako ostatní postavy, ale při další interakci s Romeem opět umírá vyčerpáním. Stihne jen ještě zopakovat, jak je důležité, aby byl prsten zničen.
+Požaduje:
+Nabízí: Prsten moci
+"""

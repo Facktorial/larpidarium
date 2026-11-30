@@ -1,0 +1,14 @@
+[person]
+name = "Asmodeus"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-2"
+
+[person.sheet]
+status = "Status: D – démon."
+poznamky = """
+Démon, který svádí lidi k sexuálním neřestem. V patře 2, kde se Asmodeus nachází, požaduje, aby Romeo přinutil Ježíše mít s někým sex. S kýmkoli, jen tak pro legraci, přijde mu, že je Ježíš moc upjatý. Když má Ježíš sex a Asmodeus ho při tom vidí (nebo se sexu přímo účastní), Asmodeus vydá klíč k dalšímu patru. Když se dozví, že Romeo chce zachránit Julii, Asmodeus připustí, že by možná mohl využít svého vlivu a propuštění Julie zařídit. Romeo ale musí dokázat, že je toho hoden. Protože Romeův chtíč bude ukojen, Romeo musí zajistit, aby byl ukojen také chtíč těch, kteří neměli takové štěstí. Konkrétně se jedná o Ivana Mládka, Koledu a Satana - oni sami prý řeknou, co chtějí. Každý z nich vydá item “Chtíč *postavy* ukojen”. Když Asmodeus dostane všechny tři tyto itemy, vydá “Příkaz k propuštění Julie”.
+Požaduje: Chtíč Ivana Mládka ukojen, Chtíč Koledy ukojen, Chtíč Satana ukojen
+Nabízí: Klíč k patru 3, Příkaz k propuštění Julie
+Defaultně přitahován kým: Všichni
+"""

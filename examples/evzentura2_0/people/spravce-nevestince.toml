@@ -1,0 +1,14 @@
+[person]
+name = "Správce nevěstince"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-9"
+
+[person.sheet]
+status = "Status: D – démon."
+poznamky = """
+Spravuje nevěstinec na dně pekla, Julie je v něm zavřená. Když dostane “Příkaz k propuštění Julie”, souhlasí s vydáním Julie. Ovšem má pravomoci jenom k propuštění Julie z nevěstince, jinak k propuštění z pekla je potřeba Satan. Osobně jde za Satanem oznámit mu, že Julie má být propuštěna z pekla. Zároveň by se mu měl omluvit, protože Satan na Julii čeká. Je ochoten propustit Julii i bez příkazu, ale jedině v případě, že za ni dostane zcela ekvivalentní náhradu. Co ve skutečnosti chce, je item “Spící Julie”. Když ho dostane, jde osobně za Satanem oznámit mu, že má být Julie propuštěna.
+● Pozn.: Item “Spící Julie” se dá snadno získat uspáním Julie, ale když Romeo uspí svoji Julii, nepomůže mu to, protože Satan mu ji pak nebude moct vydat. Cesta k této dějové linii vede přes multivesmír, který umožňuje neomezeně kumulovat spící postavy stejného typu.
+Požaduje: Příkaz k propuštění Julie
+Nabízí: Příkaz k propuštění Julie (s podpisem)
+"""

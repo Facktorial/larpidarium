@@ -1,0 +1,5 @@
+[action]
+title = "Správce nevěstince podepíše příkaz"
+owners = ["spravce-nevestince"]
+needs = ["klic-k-patru-9", "prikaz-k-propusteni-julie"]
+gives = ["prikaz-podepsany"]

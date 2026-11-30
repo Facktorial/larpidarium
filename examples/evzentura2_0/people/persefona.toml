@@ -1,0 +1,14 @@
+[person]
+name = "Persefona"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-5"
+
+[person.sheet]
+status = "Status: D – démon."
+poznamky = """
+Údajně nejkrásnější, manželka Satana - Satan ji unesl, aby se s ní oženil, později jí bylo povoleno odejít, pokud v pekle nepozřela žádné jídlo, načež jí Satan násilím vtiskl do pusy jablko a Persefona tak musela zůstat, na zemi se vrací jen přes jaro a léto, personifikuje úrodu (v původní legendě byl namísto Satana Hádes). Má obavy, že jí je Satan nevěrný, a pošle Romea, aby se zeptal kouzelného zrcadla, jestli je pořád nejkrásnější. Když se dozví, že je krásnější Sněhurka, dá Romeovi “Otrávené jablko”, aby ho nabídl Sněhurce. Požaduje důkaz, že je Sněhurka mrtvá, přijímá itemy “Spící Sněhurka”, nebo “Ukřižovaná Sněhurka”. V obou případech item zůstává Romeovi, nepálí se. Tuto dějovou linii lze obejít, pokud Persefona dostane “Zlaté jablko” od Parida - pak má pocit, že je nejkrásnější bez ohledu na názor zrcadla. Když dostane Persefona důkaz, že je nejkrásnější (tj. mrtvou Sněhurku, nebo zlaté jablko), vydá jako odměnu jeden “Život”. Když má Persefona důkaz, že je nejkrásnější (tj. mrtvou Sněhurku, nebo zlaté jablko), chce se Satanovi pomstít, že jí je nevěrný. Vydá “Rozvodové papíry”, Romeo je má odnést Satanovi. (#) Když má Persefona důkaz, že je nejkrásnější (tj. mrtvou Sněhurku, nebo zlaté jablko), na požádání vydá část svojí krásy, ovšem v “Černé krabičce”. V opačném případě má pocit, že by měla svojí krásou šetřit. (#) Když Romeo přijde poprosit o kokosy pro Krále Artuše, Persefona vydá “Vlaštovku”, které mu prý kokosy donesou. (#)
+Požaduje: Spící Sněhurka, Ukřižovaná Sněhurka, Zlaté jablko
+Nabízí: Otrávené jablko, Život, Rozvodové papíry, Černá krabička, Vlaštovka
+Defaultně přitahován kým: Satan
+"""

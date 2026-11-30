@@ -1,0 +1,5 @@
+[action]
+title = "Freud: v pekle vládne Eros"
+owners = ["sigmund-freud"]
+needs = ["klic-k-patru-2"]
+gives = ["eros-vladne"]

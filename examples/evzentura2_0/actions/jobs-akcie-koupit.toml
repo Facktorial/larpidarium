@@ -1,0 +1,6 @@
+[action]
+title = "Koupit akcie Applu"
+owners = ["steve-jobs"]
+needs = ["klic-k-patru-4", "penize"]
+gives = ["apple-akcie"]
+text = "Cena podle nejzazšího patra (100–300, v patře IX 50)."

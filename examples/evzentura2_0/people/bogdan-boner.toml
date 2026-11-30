@@ -1,0 +1,13 @@
+[person]
+name = "Bogdan Boner"
+role = "npc"
+played_by = "org-x"
+room = "patro-7"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+Věčně opilý exorcista ze seriálu Egzorcysta na Netflixu. Naháněl démony v pekle, ale došly mu náboje, teď potřebuje pomoc. Když Romeo zabije 3 démony (resp. když si přijde pro odměnu ve chvíli, kdy jsou alespoň 3 démoni mrtví), Bogdan Boner vydá “Vodku” (#). Když Romeo zabije všechny démony, co jsou ve hře, Boner vydá “Vodku Delux” (#). Oba tyto úkoly lze splnit libovolněkrát.
+Požaduje:
+Nabízí: Vodka, Vodka Delux
+"""

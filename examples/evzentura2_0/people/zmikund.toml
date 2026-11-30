@@ -1,0 +1,13 @@
+[person]
+name = "Zmikund"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-6"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Je král, chtěl by být císař. Jeho plán, jak toho dosáhnout, je spoutat všechny ostatní krále, co jsou ve hře. Týká se to krále Artuše a lorda Farquaada (pokud je král). Kdykoli se Romeo Zmikundovi zmíní o nějakém králi ve hře, Zmikunda zajímá, jestli je spoutaný. Pokud není, Zmikund vydá “Pouta”, aby šel Romeo daného krále spoutat (#). Nijak nekontroluje, jestli král je nebo není spoutaný, ani neřeší, k čemu Romeo pouta nakonec použije. Když se Romeo zmíní o Janu Husovi, Zmikund vydá “Krabičku sirek”, aby Romeo šel na Husa posměšně zachrastit sirkama. (#) Když jsou všichni králové spoutaní, Zmikund vydá “Zmikundovu podporu”. Tu je možné u Zmikunda vyměnit za “Útok”. Podpora se tím pálí. (#)
+Požaduje:
+Nabízí: Pouta, Krabička sirek, Zmikundova podpora, Útok
+"""

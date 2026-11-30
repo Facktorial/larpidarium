@@ -1,0 +1,6 @@
+[action]
+title = "Romeo říká Artušovi „Ni“"
+owners = ["kral-artus"]
+needs = ["klic-k-patru-5"]
+gives = ["krovina"]
+text = "(#)"

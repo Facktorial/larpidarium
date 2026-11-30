@@ -1,0 +1,5 @@
+[action]
+title = "Prodat akcie Applu"
+owners = ["steve-jobs"]
+needs = ["klic-k-patru-4", "apple-akcie"]
+gives = ["penize"]

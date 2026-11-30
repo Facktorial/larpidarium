@@ -1,0 +1,5 @@
+[action]
+title = "Chirurgické náčiní na Detektiva"
+owners = ["detektiv"]
+needs = ["chirurgicke-nacini"]
+gives = ["srdce-detektiva"]

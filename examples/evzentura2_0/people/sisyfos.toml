@@ -1,0 +1,13 @@
+[person]
+name = "Sisyfos"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-3"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Píše scénář pro Faktoriála, ten ale nikdy není spokojený a Sisyfos musí vždycky začít znova. Dokonalý scénář nabídnout nemůže, ale to Romeo neví. Na požádání je ochoten zadarmo poskytnout Sisyfova pouta, kterými se dá spoutat Thanatos, sám je ale nenabízí ani o nich nemluví.
+Požaduje:
+Nabízí: Scénář, Sisyfova pouta
+"""

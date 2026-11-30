@@ -1,0 +1,14 @@
+[person]
+name = "Lord Farquaad"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-4"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Chce se oženit s princeznou, aby se stal nejmocnějším králem. Jako princezna se počítá Psyché, Persefona nebo Sněhurka. Když Romeo sňatek zprostředkuje, Lord Farquaad vydá “Doklad o vlastnictví bažiny” (#). Z lorda Farquaada se tím stává král Farquaad. Lord Farquaad vlastní kouzelné zrcadlo, které tvrdí, že nejkrásnější v pekle je Sněhurka. Lord Farquaad se v kouzelném zrcadle potají dívá na Deadpoola, je do něj zamilovaný. Nemluví o tom, Romeo si toho musí všimnout sám a zprostředkovat sňatek mezi Deadpoolem a lordem Farquaadem. Lord Farquaad je jedním z trpaslíků, které Sněhurka prodala do ZOO. Utekl, vypracoval se a rád by se pomstil. Když se dozví, že Sněhurka je v pekle (ať už skrz zrcadlo nebo to padne mezi řečí), chce, aby mu ji Romeo přivedl. Sněhurka se dá přivést osobně, nebo i jako uspaná (item “Spící Sněhurka”). Farquaad za ni v obou případech vydá itemy “Ukřižovaná Sněhurka” a “Podpora Lorda Farquaada”. Sněhurka tím získává status “uspaná” (i v případě, že předtím byla aktivní). Item “Podpora Lorda Farquaada” u něj lze vyměnit za item “Útok” (podpora se tím spálí).
+Požaduje: Spící Sněhurka, Podpora Lorda Farquaada
+Nabízí: Peníze, Ukřižovaná Sněhurka, Podpora Lorda Farquaada, Útok
+Defaultně přitahován kým: Zlatovláska, Psyché, Persefona, Sněhurka
+"""

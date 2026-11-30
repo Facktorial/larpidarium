@@ -1,0 +1,44 @@
+[decision]
+title = "Ježíš vykupuje jablka (50 zlatých)"
+owners = ["jezis-kristus"]
+text = "Jablko a zlo se řeknou latinsky stejně."
+
+[[decision.option]]
+label = "otravene-jablko"
+needs = ["klic-k-patru-2", "otravene-jablko"]
+gives = ["penize"]
+
+[[decision.option]]
+label = "zlate-jablko"
+needs = ["klic-k-patru-2", "zlate-jablko"]
+gives = ["penize"]
+
+[[decision.option]]
+label = "apple-watch"
+needs = ["klic-k-patru-2", "apple-watch"]
+gives = ["penize"]
+
+[[decision.option]]
+label = "apple-airpods"
+needs = ["klic-k-patru-2", "apple-airpods"]
+gives = ["penize"]
+
+[[decision.option]]
+label = "apple-tv"
+needs = ["klic-k-patru-2", "apple-tv"]
+gives = ["penize"]
+
+[[decision.option]]
+label = "apple-ipad"
+needs = ["klic-k-patru-2", "apple-ipad"]
+gives = ["penize"]
+
+[[decision.option]]
+label = "apple-iphone"
+needs = ["klic-k-patru-2", "apple-iphone"]
+gives = ["penize"]
+
+[[decision.option]]
+label = "apple-macbook"
+needs = ["klic-k-patru-2", "apple-macbook"]
+gives = ["penize"]

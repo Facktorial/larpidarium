@@ -1,0 +1,13 @@
+[person]
+name = "Rick Sanchez"
+role = "npc"
+played_by = "org-x"
+room = "patro-6"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+Chová se chaoticky. Nikdo neví, co Rick v pekle dělá, ani co vlastně nabízí. Může nanejvýš zmínit, že chce chlast. Když dostane “Vodku”, aktivuje multivesmír (#). Když Romeo chce vesmír deaktivovat, Rick za to požaduje nějakej lepší chlast (konkrétně jde o item “Vodka Delux”) (#). Aktivaci a deaktivaci multivesmíru lze provést libovolněkrát.
+Požaduje: Vodka, Vodka Delux
+Nabízí:
+"""

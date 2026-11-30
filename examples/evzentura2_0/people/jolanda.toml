@@ -1,0 +1,18 @@
+[person]
+name = "Jolanda"
+role = "npc"
+played_by = "org-x"
+room = "patro-5"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Sedí, vykládá karty, vede zmatený řeči, prokládá je hláškami skutečné Jolandy. Mezi řečí musí zmínit následující informace:
+● Skutečný Karel je uvízlý v mlze. Ten, koho Romeo považuje za Karla, je podvodník. (musí zaznít v patře 5)
+● Romeo je původem říman, pravý říman, přímý potomek Romula Může zmínit také následující informace:
+● Satan je spoutaný na dně pekla
+● Satan je nevěrný Persefoně
+● V posledním patře se Romeo setká se Sauronem Za 100 zlatých Jolanda vyvolá k životu jakéhokoli mrtvého démona, když ji o to Romeo požádá. Démon tím opět ožívá.
+Požaduje: Peníze
+Nabízí:
+"""

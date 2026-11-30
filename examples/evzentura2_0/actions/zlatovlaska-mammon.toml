@@ -1,0 +1,6 @@
+[action]
+title = "Sňatek Zlatovlásky a Mammona"
+owners = ["zlatovlaska", "mammon"]
+needs = ["klic-k-patru-4", "svatebni-smlouva"]
+gives = ["penize"]
+text = "Zlatovláska vydá 100 zlatých."

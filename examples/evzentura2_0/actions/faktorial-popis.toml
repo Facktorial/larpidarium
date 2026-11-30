@@ -1,0 +1,5 @@
+[action]
+title = "Faktoriál vysvětlí, jak si představuje peklo"
+owners = ["faktorial"]
+needs = ["klic-k-patru-3"]
+gives = ["popis-pekla"]

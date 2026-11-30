@@ -1,0 +1,5 @@
+[action]
+title = "Spoutat krále (Artuš, Farquaad)"
+owners = ["kral-artus", "lord-farquaad"]
+needs = ["klic-k-patru-5", "pouta"]
+gives = ["kralove-spoutani"]

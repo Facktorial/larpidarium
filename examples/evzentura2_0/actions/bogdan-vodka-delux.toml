@@ -1,0 +1,6 @@
+[action]
+title = "Bogdan Boner: odměna za všechny démony"
+owners = ["bogdan-boner"]
+needs = ["klic-k-patru-7", "vsichni-demoni-mrtvi"]
+gives = ["vodka-delux"]
+text = "(#)"

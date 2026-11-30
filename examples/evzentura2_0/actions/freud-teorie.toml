@@ -1,0 +1,6 @@
+[action]
+title = "Freud dostane Trauma"
+owners = ["sigmund-freud"]
+needs = ["klic-k-patru-2", "trauma"]
+gives = ["ucelena-teorie-psychologie"]
+text = "Uzná, že s tím jeho teorie nepočítala; s Erosem vládne Thanatos."

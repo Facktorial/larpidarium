@@ -1,0 +1,6 @@
+[action]
+title = "Frodo předá Prsten Moci"
+owners = ["frodo-pytlik"]
+needs = ["klic-k-patru-8"]
+gives = ["prsten-moci"]
+text = "Pak zemře vyčerpáním."

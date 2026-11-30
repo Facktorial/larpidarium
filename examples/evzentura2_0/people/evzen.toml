@@ -1,0 +1,13 @@
+[person]
+name = "Evžen"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-3"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Chce udělat adventuru, ale nechápe, jak si Faktoriál představuje peklo. Kdykoli mu to hráči vysvětlí, Evžen se ptá na další a další otázky a posílá je zpátky za Faktoriálem. Žádný item nevydá.
+Požaduje:
+Nabízí:
+"""

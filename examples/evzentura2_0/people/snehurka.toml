@@ -1,0 +1,14 @@
+[person]
+name = "Sněhurka"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-6"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Sněhurka podle pohádky ve verzi Ivana Mládka:
+https://www.youtube.com/watch?v=CWtCMjm1FLk Pro hru je zásadní, že poté, co byla Sněhurka zachráněna princem, prodala trpaslíky do ZOO, kde se ukázalo, že je v ZOO koupili na žrádlo pro hrochy. Všichni byli postupně sežráni, jenom jednomu se podařilo uniknout - stal se z něj lord Farquaad. Sněhurka o tom ví, svých činů lituje a s lordem Farquaadem se bojí setkat. Ví, že se jí lord Farquaad bude chtít pomstít velmi krutým způsobem. K lordu Farquaadovi se nechá přivést dobrovolně jedině v případě, že je vůči němu zasažena šípem lásky. Další možnost je, že je přivedena nedobrovolně - po uspání. Uspána může být pomocí “Otráveného jablka” nebo “Černé krabičky”, ani v jednom případě se uspání nebrání (nemá žádný odpor vůči jablkům na základě dřívějších traumat).
+Požaduje: “Otrávené jablko”
+Nabízí:
+"""

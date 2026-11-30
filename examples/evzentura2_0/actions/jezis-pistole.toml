@@ -1,0 +1,6 @@
+[action]
+title = "Romeo střílí na Ježíše"
+owners = ["jezis-kristus"]
+needs = ["klic-k-patru-2", "pistole", "naboj"]
+gives = ["vysvobozeni"]
+text = "Ježíš přežije. (#)"

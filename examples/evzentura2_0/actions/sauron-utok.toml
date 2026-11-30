@@ -1,0 +1,5 @@
+[action]
+title = "Sauron odráží Útok"
+owners = ["krb-sauron"]
+needs = ["sauron-povstal", "utok"]
+gives = ["skreti-zastaveni"]

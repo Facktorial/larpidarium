@@ -1,0 +1,5 @@
+[action]
+title = "Podporu Lorda Farquaada vyměnit za Útok"
+owners = ["lord-farquaad"]
+needs = ["klic-k-patru-4", "podpora-lorda-farquaada"]
+gives = ["utok"]

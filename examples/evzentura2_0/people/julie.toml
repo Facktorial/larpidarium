@@ -1,0 +1,15 @@
+[person]
+name = "Julie"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-9"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Je zavřená v nevěstinci na dně pekla. Prosí Romea, aby ji zachránil. Žádné jiné cíle nemá. Její defaultní stav je “Spoutaná”, nedá se osvobodit jinak než s pomocí Satana. Pohybovat se ale může i ve spoutaném stavu.
+Defaultně je přitahována pouze k Romeovi, ale na sex to nemá vliv. Může mít sex s kýmkoli, kdo souhlasí (Juliin názor je irelevantní). Sňatky ale může uzavírat stejně jako ostatní postavy - jen s tím, ke komu je přitahována.
+Požaduje:
+Nabízí:
+Defaultně přitahována kým: Romeo
+"""

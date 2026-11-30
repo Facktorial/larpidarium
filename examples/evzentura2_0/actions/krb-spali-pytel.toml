@@ -1,0 +1,5 @@
+[action]
+title = "Krb spálí Pytel s odpadky"
+owners = ["krb-sauron"]
+needs = ["pytel-s-odpadky"]
+text = "Krb spálí každý item, který dostane do ruky."

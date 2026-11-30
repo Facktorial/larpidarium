@@ -1,0 +1,5 @@
+[action]
+title = "Kouzelné zrcadlo Lorda Farquaada"
+owners = ["lord-farquaad"]
+needs = ["klic-k-patru-4"]
+gives = ["snehurka-nejkrasnejsi"]

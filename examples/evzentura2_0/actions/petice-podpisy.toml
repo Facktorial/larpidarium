@@ -1,0 +1,6 @@
+[action]
+title = "Podpisy pěti démonů na petici"
+owners = ["eric-cartman"]
+needs = ["klic-k-patru-8", "petice-proti-satanovi"]
+gives = ["petice-podepsana"]
+text = "Démoni: MefiKarel, Asmodeus, Thanatos, Persefona, Eros, Mammon, Správce nevěstince, Satan, Astaroth."

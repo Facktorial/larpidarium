@@ -1,0 +1,11 @@
+[action]
+title = "Král Artuš dostane tři požehnání"
+owners = ["kral-artus"]
+needs = [
+  "klic-k-patru-5",
+  "pozehnani-deda-vseveda",
+  "pozehnani-jezise-krista",
+  "pozehnani-jana-husa",
+]
+gives = ["svaty-gral"]
+text = "Svatý grál nemá ve hře další úlohu. (#)"

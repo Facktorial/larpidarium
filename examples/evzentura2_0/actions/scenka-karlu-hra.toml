@@ -1,0 +1,5 @@
+[action]
+title = "Scénka MefiKarel × Karel-agent"
+owners = ["karel-agent", "mefikarel"]
+needs = ["klic-k-patru-6", "karel-agent-priveden"]
+gives = ["scenka-karlu"]

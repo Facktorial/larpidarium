@@ -1,0 +1,14 @@
+[person]
+name = "Psyché"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-7"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+Randila s Erosem za tmy, protože nechtěl být viděn. Jednou si na něj posvítila, načež Eros utekl a ona teď musí splnit tři úkoly. Zbývá jí poslední úkol - jít do podsvětí pro krásu Persefony. Když dostane “Černou krabičku” (ve které má být schovaná krása Persefony), krabičku otevře a to ji uspí. Když jí Romeo zprostředkuje sňatek s Erosem, Psyché vydá “Život”.
+Požaduje: Černá krabička
+Nabízí: “Život”
+Defaultně přitahována kým: Eros
+"""

@@ -1,0 +1,10 @@
+[action]
+title = "Asmodeus vydá Příkaz k propuštění Julie"
+owners = ["asmodeus"]
+needs = [
+  "klic-k-patru-2",
+  "chtic-ivana-mladka-ukojen",
+  "chtic-koledy-ukojen",
+  "chtic-satana-ukojen",
+]
+gives = ["prikaz-k-propusteni-julie"]

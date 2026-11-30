@@ -1,0 +1,6 @@
+[action]
+title = "Romeo se vzdá Julie ve prospěch Parida"
+owners = ["kecal"]
+needs = ["klic-k-patru-8"]
+gives = ["smlouva-romeo-se-vzdava-julie", "penize"]
+text = "Dostane 300 zlatých."

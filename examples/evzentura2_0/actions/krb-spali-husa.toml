@@ -1,0 +1,6 @@
+[action]
+title = "Krb spálí Spícího Jana Husa"
+owners = ["krb-sauron"]
+needs = ["spici-jan-hus"]
+gives = ["pozehnani-jana-husa"]
+text = "Jan Hus byl spálen, nenávratně odstraněn ze světa, jak si přál, a žehná jim."

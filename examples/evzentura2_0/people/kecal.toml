@@ -1,0 +1,13 @@
+[person]
+name = "Kecal, vesnický dohazovač"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-8"
+
+[person.sheet]
+status = "Status: U – uzavřel smlouvu s peklem, musí tu sloužit."
+poznamky = """
+Domlouvá sňatky za úplatu. Za každý sňatek, který hráči uzavřou mezi dvěma postavami, Kecal nabízí finanční odměnu. Dále Romea přemlouvá, aby se vzdal Julie ve prospěch Parida, potomka Priamova. Když to Romeo udělá a podepíše “Smlouvu”, dostane 300 zlatých. Když Romeo prokáže, že je sám Priamův potomek, Kecal vydá “Příkaz k propuštění Julie”. Jako důkaz Kecal požaduje “Potvrzení o příbuznosti”, nestačí mu svědectví.
+Požaduje: Svatební smlouva; Smlouva; Potvrzení o příbuznosti
+Nabízí: Smlouva; Příkaz k propuštění Julie
+"""

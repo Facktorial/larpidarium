@@ -39,6 +39,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Example game `examples/evzentura2_0`: the old Evžentura 2.0 transcribed from its PDFs (characters,
+  items by value, mechanics as rules, trades and the four ways to free Julie).
 - A cycle can say what starts it: `needs` in `[[cycle]]`, drawn as an arrow from the action or
   option that gives it into the cycle's frame. Drop a link on a cycle's frame (collapsed, or outside
   its steps) to set it; click the arrow to delete it. `POST /api/cycle/needs`.

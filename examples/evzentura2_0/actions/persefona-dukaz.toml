@@ -1,0 +1,18 @@
+[decision]
+title = "Persefona má důkaz, že je nejkrásnější"
+owners = ["persefona"]
+
+[[decision.option]]
+label = "Spící Sněhurka (zůstává Romeovi)"
+needs = ["klic-k-patru-5", "spici-snehurka"]
+gives = ["persefona-nejkrasnejsi", "zivot"]
+
+[[decision.option]]
+label = "Ukřižovaná Sněhurka (zůstává Romeovi)"
+needs = ["klic-k-patru-5", "ukrizovana-snehurka"]
+gives = ["persefona-nejkrasnejsi", "zivot"]
+
+[[decision.option]]
+label = "Zlaté jablko od Parida"
+needs = ["klic-k-patru-5", "zlate-jablko"]
+gives = ["persefona-nejkrasnejsi", "zivot"]

@@ -1,0 +1,6 @@
+[action]
+title = "Ivan Mládek dostane Srdce Euridiky"
+owners = ["ivan-mladek"]
+needs = ["klic-k-patru-5", "srdce-euridiky"]
+gives = ["chtic-ivana-mladka-ukojen", "banjo-ivana-mladka"]
+text = "(#)"

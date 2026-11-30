@@ -1,0 +1,5 @@
+[action]
+title = "Spoutat Thanatose Sisyfovými pouty"
+owners = ["thanatos"]
+needs = ["klic-k-patru-7", "sisyfova-pouta"]
+gives = ["nesmrtelnost"]

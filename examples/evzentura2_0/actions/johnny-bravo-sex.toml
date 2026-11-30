@@ -1,0 +1,6 @@
+[action]
+title = "Johnny Bravo má sex"
+owners = ["johnny-bravo"]
+needs = ["klic-k-patru-2", "sip-lasky"]
+gives = ["pistole"]
+text = "Romeo mu zařídí sex; vydá Pistoli, na kterou chtěl balit holky. (#)"

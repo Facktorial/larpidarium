@@ -1,0 +1,13 @@
+[person]
+name = "Thanatos"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-7"
+
+[person.sheet]
+status = "Status: S – speciální."
+poznamky = """
+Thanatos je bůh smrti, analogie smrťáka, převádí duše z mlhy do pekla. Když mu Romeo dá “Život”, Thanatos přivede zpátky postavu, která je v danou chvíli herně mrtvá. Umožňuje tak Romeovi, aby se vyhnul Doomslayerovi a cestě do mlhy. Když se Thanatos poprvé setká s Romeem, ptá se na Freuda. Když mu Romeo řekne, že podle Freuda v pekle vládne Eros, Thanatos vydá “Trauma”, aby ho Romeo předal Freudovi. Potom Thanatos Romea nabádá k sebedestruktivnímu chování, prý je to občas jediná cesta. Jde mu o to, že Romeo má podepsat smlouvu u Karla - Thanatos to nikdy přímo neřekne, ale může hodně naznačovat. Thanatos se nedá herně zabít ani uspat. Spoutat se dá jedině Sisyfovými pouty. Když je spoutaný, hra probíhá v režimu “Nesmrtelnost”. Znamená to, že žádná postava nemůže umřít a skřeti nemůžou útočit. Když je Thanatos osvobozen, “Nesmrtelnost” se ruší a hra probíhá jako před spoutáním. Může být osvobozen standardně pomocí itemu “Vysvobození”, nebo ho může kdykoli vysvobodit Satan, když to uzná za vhodné.
+Požaduje: Život, Sisyfova pouta, Vysvobození
+Nabízí:
+"""

@@ -1,0 +1,6 @@
+[action]
+title = "Ivan Mládek dostane World Tour Contract"
+owners = ["ivan-mladek"]
+needs = ["klic-k-patru-5", "world-tour-contract"]
+gives = ["lp-ivana-mladka"]
+text = "(#)"

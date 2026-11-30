@@ -1,0 +1,14 @@
+[person]
+name = "Eurydika"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-8"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Je mrtvá a čeká na svého Orfea, až ji přijde vysvobodit. Jediné, co jí po něm zůstalo, je ponožka (ukazuje stejnou ponožku jako detektiv). Když Romeo mluví o Detektivovi, Eurydika pozná, že jde o Orfea. Je imunní vůči šípům lásky a lhostejnosti. Jediný, s kým může uzavřít sňatek nebo mít sex, je Orfeus (tj. Detektiv).
+Požaduje:
+Nabízí:
+Defaultně přitahována kým: Detektiv
+"""

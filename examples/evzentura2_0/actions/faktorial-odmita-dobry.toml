@@ -1,0 +1,4 @@
+[action]
+title = "Faktoriál odmítne Dobrý scénář"
+owners = ["faktorial"]
+needs = ["klic-k-patru-3", "dobry-scenar"]

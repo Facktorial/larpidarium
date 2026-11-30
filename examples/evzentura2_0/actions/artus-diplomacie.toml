@@ -1,0 +1,6 @@
+[action]
+title = "Král Artuš dostane vlaštovku"
+owners = ["kral-artus"]
+needs = ["klic-k-patru-5", "vlastovka"]
+gives = ["diplomacie"]
+text = "(#)"

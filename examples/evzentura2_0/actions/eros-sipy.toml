@@ -1,0 +1,6 @@
+[action]
+title = "Eros rozdává šípy"
+owners = ["eros"]
+needs = ["klic-k-patru-2"]
+gives = ["sip-lasky", "sip-lhostejnosti"]
+text = "Libovolný počet, spíš podle nálady. (#)"

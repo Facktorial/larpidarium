@@ -1,0 +1,53 @@
+# Patra: kruhy pekla. Další patro odemyká „Klíč k patru N“.
+[[room]]
+id = "patro-1"
+name = "1. kruh (předpeklí)"
+color = "#7f8c8d"
+
+[[room]]
+id = "patro-2"
+name = "2. kruh (chtíč)"
+color = "#e84393"
+opened_by = "klic-k-patru-2"
+
+[[room]]
+id = "patro-3"
+name = "3. kruh (obžerství)"
+color = "#e67e22"
+opened_by = "klic-k-patru-3"
+
+[[room]]
+id = "patro-4"
+name = "4. kruh (chamtivost)"
+color = "#f1c40f"
+opened_by = "klic-k-patru-4"
+
+[[room]]
+id = "patro-5"
+name = "5. kruh (hněv)"
+color = "#c0392b"
+opened_by = "klic-k-patru-5"
+
+[[room]]
+id = "patro-6"
+name = "6. kruh (hereze)"
+color = "#8e44ad"
+opened_by = "klic-k-patru-6"
+
+[[room]]
+id = "patro-7"
+name = "7. kruh (násilí)"
+color = "#a93226"
+opened_by = "klic-k-patru-7"
+
+[[room]]
+id = "patro-8"
+name = "8. kruh (podvod)"
+color = "#2c3e50"
+opened_by = "klic-k-patru-8"
+
+[[room]]
+id = "patro-9"
+name = "9. kruh (zrada)"
+color = "#000000"
+opened_by = "klic-k-patru-9"

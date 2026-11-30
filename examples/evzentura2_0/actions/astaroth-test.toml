@@ -1,0 +1,5 @@
+[action]
+title = "Astaroth udělá test DNA"
+owners = ["astaroth"]
+needs = ["klic-k-patru-9", "paridova-krev"]
+gives = ["potvrzeni-o-pribuznosti"]

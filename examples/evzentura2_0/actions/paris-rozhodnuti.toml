@@ -1,0 +1,13 @@
+[decision]
+title = "Prozradí se Romeo Paridovi?"
+owners = ["paris"]
+
+[[decision.option]]
+label = "Prozradí: souboj, Paris umře"
+needs = ["klic-k-patru-7"]
+gives = ["paridova-krev"]
+
+[[decision.option]]
+label = "Zatají: Paris dá Zlaté jablko pro Persefonu"
+needs = ["klic-k-patru-7"]
+gives = ["zlate-jablko"]

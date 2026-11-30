@@ -1,0 +1,6 @@
+[action]
+title = "Persefona pošle Artušovi vlaštovku"
+owners = ["persefona"]
+needs = ["klic-k-patru-5", "artus-chce-kokosy"]
+gives = ["vlastovka"]
+text = "(#)"

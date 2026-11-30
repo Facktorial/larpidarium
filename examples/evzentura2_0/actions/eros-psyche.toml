@@ -1,0 +1,5 @@
+[action]
+title = "Eros uvidí Spící Psyché"
+owners = ["eros"]
+needs = ["klic-k-patru-2", "spici-psyche"]
+gives = ["vysvobozeni", "eros-chce-psyche"]

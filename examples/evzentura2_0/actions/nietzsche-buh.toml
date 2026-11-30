@@ -1,0 +1,5 @@
+[action]
+title = "Nietzsche: Bůh je mrtvý"
+owners = ["friedrich-nietsche"]
+needs = ["klic-k-patru-5"]
+gives = ["buh-je-mrtvy"]

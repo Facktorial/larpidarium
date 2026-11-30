@@ -1,0 +1,5 @@
+[action]
+title = "Deadpool předá Pytel s odpadky"
+owners = ["deadpool"]
+gives = ["pytel-s-odpadky"]
+text = "Při prvním setkání, ať ho Romeo spálí. (#)"

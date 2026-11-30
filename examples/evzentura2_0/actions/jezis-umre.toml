@@ -1,0 +1,6 @@
+[action]
+title = "Ježíš umře ze Souhrnu všech vědeckých poznatků"
+owners = ["jezis-kristus"]
+needs = ["klic-k-patru-2", "souhrn-vsech-vedeckych-poznatku"]
+gives = ["jezis-mrtvy"]
+text = "Item zůstává. Ježíš si spustí stopky a za 20 minut ožívá."

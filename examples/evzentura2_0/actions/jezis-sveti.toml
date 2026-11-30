@@ -1,0 +1,6 @@
+[action]
+title = "Ježíš vysvětí náboj"
+owners = ["jezis-kristus"]
+needs = ["klic-k-patru-2", "naboj"]
+gives = ["vysveceny-naboj"]
+text = "(#)"

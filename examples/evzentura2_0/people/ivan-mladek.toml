@@ -1,0 +1,14 @@
+[person]
+name = "Ivan Mládek"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-5"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+Myslí si, že je Orfeus, chce Euridiku. Konkrétně žádá o její srdce. Když dostane “Srdce Euridiky”, vydá item “Chtíč Ivana Mládka ukojen” a k tomu “Banjo Ivana Mládka”, protože už ho nepotřebuje (#). Vypráví pohádku o Sněhurce, hlavně zdůrazňuje, jak Sněhurka prodala trpaslíky do ZOO. Chce udělat world tour se svými písničkami, ale chybí mu potřebné finance a známosti. Když mu Romeo sežene “World Tour Contract”, Ivan Mládek vydá “LP Ivana Mládka”. (#)
+Požaduje: World Tour Contract, Srdce Euridiky
+Nabízí: Chtíč Ivana Mládka ukojen, Banjo Ivana Mládka, LP Ivana Mládka
+Defaultně přitahován kým: Euridika
+"""

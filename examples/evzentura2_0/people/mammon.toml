@@ -1,0 +1,18 @@
+[person]
+name = "Mammon"
+role = "npc"
+played_by = "org-x"
+room = "patro-4"
+
+[person.sheet]
+status = "Status: D – démon."
+poznamky = """
+Nabízí Romeovi hru čistě náhodného charakteru (kostky, lízání karet apod.), kde jsou v sázce itemy. Romeo si může vybrat, který item Mammon vsadí (musí znát jméno itemu), ale musí jeho hodnotu vyvážit protisázkou. Je možné sázet:
+A. Romeo vsadí 2 itemy hodnoty X proti 1 itemu hodnoty X, co vsadí Mammon.
+B. Romeo vsadí 4 itemy hodnoty X proti 1 itemu hodnoty X+1, co vsadí Mammon.
+C. Romeo vsadí 1 item hodnoty X proti 1 itemu hodnoty X-1, co vsadí Mammon.
+D. Obecně: Romeo vsadí 2^{1-X+Y} itemů hodnoty X proti 1 itemu hodnoty Y, co vsadí Mammon. Pokud 1-X+Y<0, Romeo může vsadit 1 item hodnoty X proti 2^{-1+X-Y} itemům hodnoty Y, co vsadí Mammon. Vítěz bere všechno. Když Mammonovi chybí item, který Romeo požaduje, může si ho vytvořit (napsat tužkou na příslušný papír). Nesmí takto vytvářet itemy hodnoty 5. Ovšem o itemy hodnoty 5, co předtím od Romea vyhrál, hrát může. Může je dokonce nabízet jiným týmům, než od kterých daný item získal - jedná se o slabší verzi multivesmíru. Za každý sňatek, co mu Romeo zprostředkuje, Mammon vydá 50 zlatých.
+Defaultně přitahován kým: Všichni
+Požaduje:
+Nabízí:
+"""

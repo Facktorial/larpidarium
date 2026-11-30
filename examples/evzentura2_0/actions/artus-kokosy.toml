@@ -1,0 +1,5 @@
+[action]
+title = "Král Artuš shání kokosy"
+owners = ["kral-artus"]
+needs = ["klic-k-patru-5"]
+gives = ["artus-chce-kokosy"]

@@ -1,0 +1,6 @@
+[action]
+title = "Smlouva s MefiKarlem"
+owners = ["mefikarel"]
+needs = ["obetovat-se"]
+gives = ["klic-k-patru-8"]
+text = "Jeden hráč z týmu zůstane v MefiKarlových službách do konce hry; Romeo si vybere cokoli kromě Julie."

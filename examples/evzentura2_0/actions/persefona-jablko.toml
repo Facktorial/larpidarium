@@ -1,0 +1,5 @@
+[action]
+title = "Persefona se dozví o Sněhurce"
+owners = ["persefona"]
+needs = ["klic-k-patru-5", "snehurka-nejkrasnejsi"]
+gives = ["otravene-jablko"]

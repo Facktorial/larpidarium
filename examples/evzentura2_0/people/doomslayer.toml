@@ -1,0 +1,13 @@
+[person]
+name = "Doomslayer"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-9"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+S Doomslayerem jako postavou se hráči setkávají až dlouho poté, co se kolem něj museli proplížit. V tu chvíli už se Doomslayer o Romea nestará a bojuje proti skřetům. Když je Romeo v jeho přítomnosti, jsou v bezpečí, protože Doomslayer všechny skřety zabije dřív, než stihnou hráčům ublížit. O tuto Romeo ochranu přichází, když se od Doomslayera vzdálí, nebo když začne interagovat s jinou postavou, kterou hraje stejný org. Může se stát, že skřetů je hodně a Doomslayer je nestíhá odrážet. Pak skřeti mohou Romea napadnout i v přítomnosti Doomslayera. Doomslayer dělá, co může, ale nemůže Romeovi garantovat nedotknutelnost.
+Požaduje:
+Nabízí:
+"""

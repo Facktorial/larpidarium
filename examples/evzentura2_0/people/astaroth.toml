@@ -1,0 +1,13 @@
+[person]
+name = "Astaroth"
+role = "npc"
+played_by = "org-x"
+room = "patro-9"
+
+[person.sheet]
+status = "Status: D – démon."
+poznamky = """
+Je to lékař, pracuje v nevěstinci na dně pekla, dělá testy na pohlavní choroby. Na požádání je ochoten udělat i test DNA, když dostane vzorek krve (ve hře je jenom Paridova krev). Za “Paridovu krev” vydá “Potvrzení o příbuznosti”. Prodává životy, 100 zlatých za kus. Když mu Romeo ukáže jablko (jakéhokoli druhu, stačí, když název obsahuje slovo “Apple”), Astaroth umře.
+Požaduje: Paridova krev, 50 zlatých
+Nabízí: Potvrzení o příbuznosti, Život
+"""

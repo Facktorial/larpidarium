@@ -1,0 +1,21 @@
+[person]
+name = "MefiKarel"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-1"
+
+[person.sheet]
+status = "Status: D – démon."
+poznamky = """
+Je to zlý dvojník Karla-agenta. Svádí živé, aby podepsali smlouvu, ve které prodají svoji duši. Chce svést i Karla-agenta, ale ten je bohužel uvízlý v mlze.
+Kruh I: MefiKarel předstírá, že je Karel-agent. Při prvním setkání Romea přivítá, jako by se právě probral z mlhy a chystá se Romeovi pomáhat. Přemýšlí, jak sehnat klíč k patru 2, najde “Kus drátu” (#). Romeo by z něj mohl vyrobit paklíč. Když si Romeo přijde stěžovat, že mu “Kus drátu” spálil Krb, MefiKarel vydá další “Kus drátu” - lze opakovat libovolněkrát.
+Kruh II-IV: Slouží Romeovi jako psychická podpora, ale chová se při tom podezřele.
+Kruh V: Romeo se od Jolandy doví, že MefiKarel je podvodník, a přijde ho vyslýchat. MefiKarel přizná, že Karel-agent je uvízlý v mlze. Také přizná, že Karla-agenta lákal do pekla. Vysvětlí Romeovi, jak může přivést někoho z mlhy - musí se proplížit kolem Doomslayera. MefiKarel slíbí, že vydá klíč k patru VI, když Romeo přivede Karla-agenta.
+Kruh VI-IX: Začíná scénkou mezi MefiKarlem a Karlem agentem. MefiKarel svádí Karla- agenta, ale neúspěšně. Scénka skončí tím, že se Karlové nepohodnou, dál se nebaví, zato MefiKarel začne projevovat zájem o Romeovu duši. Nabízí Romeovi smlouvu, ve které Romeo zaplatí tím, že jeden z hráčů z týmu musí zůstat v MefiKarlových službách až do konce hry.
+● Romeo si může vybrat, co chce výměnou za svou oběť.
+● Julie není v nabídce, na to MefiKarel nemá pravomoci
+● Klíč od dalšího patra v nabídce je, jakýkoli existující item taky
+● Lze použít víckrát, ale při každém opakování se musí obětovat další člen týmu.
+Požaduje:
+Nabízí: Kus drátu, Jakýkoli item
+"""

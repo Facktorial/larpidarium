@@ -1,0 +1,6 @@
+[action]
+title = "Mammon platí za sňatek"
+owners = ["mammon"]
+needs = ["klic-k-patru-4", "svatebni-smlouva"]
+gives = ["penize"]
+text = "50 zlatých za každý sňatek."

@@ -1,0 +1,14 @@
+[person]
+name = "Koleda"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-7"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Koleda z videa Ponožkový detektiv (ChataGPT). Ukradla ponožku, je neskutečně dramatická a mluví jako Bing AI přes Google překladač. Je to bývalá přítelkyně detektiva, chce se k němu vrátit, chce jeho srdce, ale on ji odmítá. Když jí Romeo přinese “Srdce detektiva”, Koleda vydá item “Chtíč Koledy ukojen”.
+Požaduje: Srdce detektiva
+Nabízí: Chtíč Koledy ukojen
+Defaultně přitahována kým: Detektiv
+"""

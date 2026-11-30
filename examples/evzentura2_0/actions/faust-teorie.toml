@@ -1,0 +1,6 @@
+[action]
+title = "Faust dostane Ucelenou teorii psychologie"
+owners = ["faust"]
+needs = ["klic-k-patru-6", "ucelena-teorie-psychologie"]
+gives = ["zivot", "chirurgicke-nacini"]
+text = "(#)"

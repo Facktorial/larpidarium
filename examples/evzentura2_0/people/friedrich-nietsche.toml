@@ -1,0 +1,13 @@
+[person]
+name = "Friedrich Nietsche"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-5"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Mrzutý starý filosof, všechny nenávidí. Vypráví o svojí filosofii. V jednu chvíli za ním Romeo přijde s prosbou o pomoc s tím, jak se dá zabít Bůh, resp. Ježíš. Nietsche pak vysvětluje filozofii za svým výrokem, že “Bůh je mrtvý a my jsme ho zabili”. Z jeho řeči má vyplynout, že Bůh byl zabit lidským pokrokem a vědomostmi, díky kterým už přestal být potřebný. Závěrem je, že Boha zabíjí věda. Vypráví o teorii nadčlověka. Říká Romeovi, že se má vzbouřit proti řádu, zajistit pokrok, třeba i za cenu vlastního sebeobětování. Hodně zmiňuje Prométhea, dává ho Romeovi za příklad, Romeo se má stát Prométheem. Prý jedině tak Romeo získá život, který má smysl. Když mu Romeo předá “Krabičku sirek”, Nietsche je spokojený, prý se Romeo stal Prométheem, dal lidem oheň. Vydá jeden “Život”. (#) Otravuje ho Ivan Mládek, který je na stejném patře a pořád hraje na banjo. Chce, aby mu Romeo to banjo sebral. Když mu Romeo dá “Banjo Ivana Mládka”, Nietsche vydá “Život”. (#)
+Požaduje: Banjo Ivana Mládka, Krabička sirek
+Nabízí: Život
+"""

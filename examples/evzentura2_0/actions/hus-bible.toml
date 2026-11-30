@@ -1,0 +1,6 @@
+[action]
+title = "Jan Hus vydá Bibli"
+owners = ["jan-hus"]
+needs = ["klic-k-patru-4"]
+gives = ["bible"]
+text = "(#)"

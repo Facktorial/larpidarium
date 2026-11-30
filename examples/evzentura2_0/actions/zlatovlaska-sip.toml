@@ -1,0 +1,5 @@
+[action]
+title = "Zasáhnout Zlatovlásku šípem lásky"
+owners = ["zlatovlaska"]
+needs = ["klic-k-patru-4", "sip-lasky"]
+gives = ["zlatovlaska-zamilovana"]

@@ -1,0 +1,14 @@
+[person]
+name = "Detektiv"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-1"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+Ve skutečnosti je to Orfeus a hledá Euridiku, která je mrtvá. Kdysi se mu ji skoro podařilo odvést z pekla pryč - bylo to pod podmínkou, že s ní musí opustit peklo a nesmí se ohlédnout, ale on se ohlédl. Po letech přišel na způsob, jak se znovu potají dostat do pekla (on sám je živý). Plánuje se s Euridikou oženit a žít s ní v pekle. Nic z toho ale Romeovi nesmí říct. Svůj pravý původ před Romeem tají. Říká jen, že je v utajení a že je na stopě největšího případu svého života, jen čeká, až nadejde jeho pravý čas. Romeo mu může pomoct najít a přivést pachatele. Pachatel prý má u sebe ponožku (detektiv ukazuje jakou). Když Romeo přivede Euridiku, oba se láskyplně vítají. Když jim Romeo zprostředkuje sňatek, Detektiv vydá “Život”. Bývalá přítelkyně detektiva je Koleda - pořád je do něho zamilovaná, ale detektiv ji nemůže ani vidět. Když Romeo přivede Koledu (Koleda má stejnou ponožku), detektiv je rozzuřený. Obviní Koledu, že ponožku ukradla. Pošle ji pryč a vyhrožuje jí, že ji zabije. Pokud Romeo přivede Koledu podruhé, detektiv ji skutečně zastřelí. Detektiv je imunní vůči šípům lásky a lhostejnosti - vždycky chce jenom Euridiku. Umí vyrobit “Kamufláž”. Potřebuje k ní nějaké křoví, konkrétně jde o item “Křovina”. Umí vyrobit “Klíč k patru 2”. Potřebuje k tomu “Kus drátu”.
+Požaduje: Křovina, Kus drátu
+Nabízí: Kamufláž, Klíč k patru 2
+Defaultně přitahován kým: Euridika
+"""

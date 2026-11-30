@@ -1,0 +1,6 @@
+[action]
+title = "Faktoriál dostane Dokonalý scénář"
+owners = ["faktorial"]
+needs = ["klic-k-patru-3", "dokonaly-scenar"]
+gives = ["klic-k-patru-4"]
+text = "Dějová linie uvádí klíč od Evžena; popis Faktoriála říká, že klíč vydá on."

@@ -1,0 +1,6 @@
+[action]
+title = "Ježíš je mrtvý: Karel-agent odchází"
+owners = ["karel-agent"]
+needs = ["klic-k-patru-6", "karel-chce-zabit-jezise", "jezis-mrtvy"]
+gives = ["klic-k-patru-7"]
+text = "Odejde do světa živých; slíbí, že počká u východu z pekla."

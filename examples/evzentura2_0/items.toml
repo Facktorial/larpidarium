@@ -1,0 +1,475 @@
+# Itemy podle „itemy - ohodnocení.pdf“: kategorie = hodnota (1–5, proměnná, není item).
+[[category]]
+id = "hodnota-1"
+color = "#95a5a6"
+
+[[category]]
+id = "hodnota-2"
+color = "#27ae60"
+
+[[category]]
+id = "hodnota-3"
+color = "#2980b9"
+
+[[category]]
+id = "hodnota-4"
+color = "#8e44ad"
+
+[[category]]
+id = "hodnota-5"
+color = "#c0392b"
+
+[[category]]
+id = "promenna-hodnota"
+color = "#f39c12"
+
+[[category]]
+id = "neni-item"
+color = "#7f8c8d"
+
+# hodnota-1
+
+[[item]]
+id = "bankovka-50"
+name = "50$ bankovka"
+category = "hodnota-1"
+text = "V dokumentu se dál nevyskytuje."
+
+[[item]]
+id = "sip-lasky"
+name = "Šíp lásky"
+category = "hodnota-1"
+
+[[item]]
+id = "sip-lhostejnosti"
+name = "Šíp lhostejnosti"
+category = "hodnota-1"
+
+[[item]]
+id = "pytel-s-odpadky"
+name = "Pytel s odpadky"
+category = "hodnota-1"
+
+[[item]]
+id = "scenar"
+name = "Scénář"
+category = "hodnota-1"
+
+[[item]]
+id = "dobry-scenar"
+name = "Dobrý scénář"
+category = "hodnota-1"
+
+[[item]]
+id = "kus-dratu"
+name = "Kus drátu"
+category = "hodnota-1"
+
+[[item]]
+id = "bible"
+name = "Bible"
+category = "hodnota-1"
+
+[[item]]
+id = "vlastovka"
+name = "Vlaštovka"
+category = "hodnota-1"
+
+[[item]]
+id = "apple-watch"
+name = "Apple Watch"
+category = "hodnota-1"
+
+[[item]]
+id = "apple-airpods"
+name = "Apple AirPods"
+category = "hodnota-1"
+
+[[item]]
+id = "apple-tv"
+name = "Apple TV"
+category = "hodnota-1"
+
+[[item]]
+id = "apple-ipad"
+name = "Apple iPad"
+category = "hodnota-1"
+
+[[item]]
+id = "apple-iphone"
+name = "Apple iPhone"
+category = "hodnota-1"
+
+[[item]]
+id = "apple-macbook"
+name = "Apple MacBook"
+category = "hodnota-1"
+
+# hodnota-2
+
+[[item]]
+id = "naboj"
+name = "Náboj"
+category = "hodnota-2"
+
+[[item]]
+id = "dokonaly-scenar"
+name = "Dokonalý scénář"
+category = "hodnota-2"
+
+[[item]]
+id = "world-tour-contract"
+name = "World Tour Contract"
+category = "hodnota-2"
+starting = true
+text = "Zdroj v dokumentu není."
+
+[[item]]
+id = "lp-ivana-mladka"
+name = "LP Ivana Mládka"
+category = "hodnota-2"
+
+[[item]]
+id = "vysvobozeni"
+name = "Vysvobození"
+category = "hodnota-2"
+
+[[item]]
+id = "zivot"
+name = "Život"
+category = "hodnota-2"
+
+[[item]]
+id = "trauma"
+name = "Trauma"
+category = "hodnota-2"
+
+[[item]]
+id = "krabicka-sirek"
+name = "Krabička sirek"
+category = "hodnota-2"
+
+[[item]]
+id = "kamuflaz"
+name = "Kamufláž"
+category = "hodnota-2"
+
+[[item]]
+id = "krovina"
+name = "Křovina"
+category = "hodnota-2"
+
+[[item]]
+id = "vysveceny-naboj"
+name = "Vysvěcený náboj"
+category = "hodnota-2"
+
+[[item]]
+id = "souhrn-vsech-vedeckych-poznatku"
+name = "Souhrn všech vědeckých poznatků"
+category = "hodnota-2"
+
+[[item]]
+id = "smlouva-romeo-se-vzdava-julie"
+name = "Smlouva - Romeo se vzdává Julie ve prospěch potomka Priamova"
+category = "hodnota-2"
+
+[[item]]
+id = "pozehnani-deda-vseveda"
+name = "Požehnání Děda Vševěda"
+category = "hodnota-2"
+
+[[item]]
+id = "diplomacie"
+name = "Diplomacie"
+category = "hodnota-2"
+
+[[item]]
+id = "paridova-krev"
+name = "Paridova krev"
+category = "hodnota-2"
+
+[[item]]
+id = "hypnoza"
+name = "Hypnóza"
+category = "hodnota-2"
+
+[[item]]
+id = "odlakani-pozornosti"
+name = "Odlákání pozornosti"
+category = "hodnota-2"
+
+[[item]]
+id = "pouta"
+name = "Pouta"
+category = "hodnota-2"
+
+# hodnota-3
+
+[[item]]
+id = "pistole"
+name = "Pistole"
+category = "hodnota-3"
+
+[[item]]
+id = "banjo-ivana-mladka"
+name = "Banjo Ivana Mládka"
+category = "hodnota-3"
+
+[[item]]
+id = "potvrzeni-o-pribuznosti"
+name = "Potvrzení o příbuznosti"
+category = "hodnota-3"
+
+[[item]]
+id = "rozvodove-papiry"
+name = "Rozvodové papíry"
+category = "hodnota-3"
+
+[[item]]
+id = "ucelena-teorie-psychologie"
+name = "Ucelená teorie psychologie"
+category = "hodnota-3"
+
+[[item]]
+id = "chirurgicke-nacini"
+name = "Chirurgické náčiní"
+category = "hodnota-3"
+
+[[item]]
+id = "otravene-jablko"
+name = "Otrávené Jablko"
+category = "hodnota-3"
+
+[[item]]
+id = "zlate-jablko"
+name = "Zlaté jablko"
+category = "hodnota-3"
+
+[[item]]
+id = "cerna-krabicka"
+name = "Černá krabička"
+category = "hodnota-3"
+
+[[item]]
+id = "vodka"
+name = "Vodka"
+category = "hodnota-3"
+
+[[item]]
+id = "vodka-delux"
+name = "Vodka Delux"
+category = "hodnota-3"
+
+# hodnota-4
+
+[[item]]
+id = "ukrizovana-snehurka"
+name = "Ukřižovaná Sněhurka"
+category = "hodnota-4"
+
+[[item]]
+id = "pozehnani-jezise-krista"
+name = "Požehnání Ježíše Krista"
+category = "hodnota-4"
+
+[[item]]
+id = "pozehnani-jana-husa"
+name = "Požehnání Jana Husa"
+category = "hodnota-4"
+
+[[item]]
+id = "podpora-lorda-farquaada"
+name = "Podpora Lorda Farquaada"
+category = "hodnota-4"
+
+[[item]]
+id = "zmikundova-podpora"
+name = "Zmikundova podpora"
+category = "hodnota-4"
+
+[[item]]
+id = "utok"
+name = "Útok"
+category = "hodnota-4"
+
+[[item]]
+id = "svaty-gral"
+name = "Svatý grál"
+category = "hodnota-4"
+ending = true
+
+# hodnota-5
+
+[[item]]
+id = "spici-snehurka"
+name = "Spící Sněhurka"
+category = "hodnota-5"
+
+[[item]]
+id = "spici-psyche"
+name = "Spící Psyché"
+category = "hodnota-5"
+
+[[item]]
+id = "spici-jan-hus"
+name = "Spící Jan Hus"
+category = "hodnota-5"
+
+[[item]]
+id = "spici-julie"
+name = "Spící Julie"
+category = "hodnota-5"
+
+[[item]]
+id = "srdce-euridiky"
+name = "Srdce Euridiky"
+category = "hodnota-5"
+
+[[item]]
+id = "srdce-detektiva"
+name = "Srdce detektiva"
+category = "hodnota-5"
+
+[[item]]
+id = "prikaz-k-propusteni-julie"
+name = "Příkaz k propuštění Julie"
+category = "hodnota-5"
+
+[[item]]
+id = "chtic-ivana-mladka-ukojen"
+name = "Chtíč Ivana Mládka ukojen"
+category = "hodnota-5"
+
+[[item]]
+id = "chtic-koledy-ukojen"
+name = "Chtíč Koledy ukojen"
+category = "hodnota-5"
+
+[[item]]
+id = "chtic-satana-ukojen"
+name = "Chtíč Satana ukojen"
+category = "hodnota-5"
+
+[[item]]
+id = "sisyfova-pouta"
+name = "Sisyfova pouta"
+category = "hodnota-5"
+
+[[item]]
+id = "prsten-moci"
+name = "Prsten Moci"
+category = "hodnota-5"
+
+[[item]]
+id = "duse"
+name = "Duše"
+category = "hodnota-5"
+ending = true
+
+[[item]]
+id = "petice-proti-satanovi"
+name = "Petice proti Satanovi"
+category = "hodnota-5"
+
+[[item]]
+id = "mrtvy-demon"
+name = "Mrtvý démon"
+category = "hodnota-5"
+text = "V dokumentu se dál nevyskytuje."
+
+# promenna-hodnota
+
+[[item]]
+id = "apple-akcie"
+name = "Apple akcie"
+category = "promenna-hodnota"
+text = "Hodnota podle patra: 4–6 hodnota 2, 7–8 hodnota 3, 9 hodnota 1."
+
+# neni-item
+
+[[item]]
+id = "svatebni-smlouva"
+name = "Svatební smlouva"
+category = "neni-item"
+
+[[item]]
+id = "papir-k-vytvoreni-itemu"
+name = "Papír k vytvoření libovolného itemu"
+category = "neni-item"
+starting = true
+text = "Mammon a Butters si itemy umí vytvořit (viz jejich listy)."
+
+[[item]]
+id = "seznam-zaprodanych-dusi"
+name = "Seznam osob, co uzavřely smlouvu s peklem"
+category = "neni-item"
+
+[[item]]
+id = "klic-k-patru-2"
+name = "Klíč k patru 2"
+category = "neni-item"
+
+[[item]]
+id = "klic-k-patru-3"
+name = "Klíč k patru 3"
+category = "neni-item"
+
+[[item]]
+id = "klic-k-patru-4"
+name = "Klíč k patru 4"
+category = "neni-item"
+
+[[item]]
+id = "klic-k-patru-5"
+name = "Klíč k patru 5"
+category = "neni-item"
+
+[[item]]
+id = "klic-k-patru-6"
+name = "Klíč k patru 6"
+category = "neni-item"
+
+[[item]]
+id = "klic-k-patru-7"
+name = "Klíč k patru 7"
+category = "neni-item"
+
+[[item]]
+id = "klic-k-patru-8"
+name = "Klíč k patru 8"
+category = "neni-item"
+
+[[item]]
+id = "klic-k-patru-9"
+name = "Klíč k patru 9"
+category = "neni-item"
+
+[[item]]
+id = "penize"
+name = "Peníze (zlaťáky)"
+category = "neni-item"
+text = "Zlaté: vydávají je Ježíš, Lord Farquaad, Zlatovláska, Kecal, Mammon, Steve Jobs; berou Deadpool, Jolanda, Astaroth."
+
+[[item]]
+id = "doklad-o-vlastnictvi-baziny"
+name = "Doklad o vlastnictví bažiny"
+category = "neni-item"
+text = "Vydá Lord Farquaad za sňatek; v tabulce hodnot není."
+
+[[item]]
+id = "prikaz-podepsany"
+name = "Příkaz k propuštění Julie (s podpisem)"
+category = "hodnota-5"
+text = "Podepsaný Správcem nevěstince."
+
+[[item]]
+id = "nesmrtelnost"
+name = "Nesmrtelnost"
+category = "neni-item"
+text = "Vydá Thanatos, když je spoutaný (viz pravidlo Nesmrtelnost)."
+
+[[item]]
+id = "petice-podepsana"
+name = "Petice proti Satanovi (podepsaná pěti démony)"
+category = "hodnota-5"

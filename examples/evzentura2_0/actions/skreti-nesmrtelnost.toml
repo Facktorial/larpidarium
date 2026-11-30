@@ -1,0 +1,6 @@
+[action]
+title = "Odrazit skřety Nesmrtelností"
+owners = ["krb-sauron"]
+needs = ["sauron-povstal", "nesmrtelnost"]
+gives = ["skreti-odrazeni"]
+text = "Item zůstává, skřet se musí vrátit za Sauronem."

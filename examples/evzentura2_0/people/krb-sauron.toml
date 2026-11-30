@@ -1,0 +1,13 @@
+[person]
+name = "Krb/Sauron"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-1"
+
+[person.sheet]
+status = "Status: S – speciální."
+poznamky = """
+Je to primárně Krb, jako byl v adventuře na JŠMF 2018. Slibuje cokoli, nabízí jakýkoli item, co Romeo právě shání, ale přitom kdykoli dostane jakýkoli item do ruky (i když ho třeba má jenom podržet), okamžitě ho nenávratně spálí. Opodstatňuje to tím, že co se dalo čekat, vždyť je to krb. Když spálí item “Spící Jan Hus”, vydá “Požehnání Jana Husa”. Je to proto, že Jan Hus tím byl spálen, nenávratně odstraněn ze světa, jak si přál, a žehná jim. V patře 8 za ním dřív nebo později přijde Romeo a předá mu “Prsten Moci”, aby ho krb spálil. Ve chvíli, kdy dostane do ruky Prsten Moci, vyjeví svoji pravou podstatu - je to ve skutečnosti Sauron, co se za krb jenom vydával. Teď, když dostal svůj prsten, je připraven zahájit invazi, ovládnout peklo a potom celý svět. Jako odměnu za prokázanou službu dá Romeovi klíč k dalšímu patru. Dále Romeovi vysvětlí pravidla války se Sauronem (viz Herní mechaniky) a dá mu půl minuty náskok, než vypustí první skřety. Když Romeo dá Sauronovi “Útok”, Sauron zastaví útoky skřetů přesně na 5 minut, protože je zaneprázdněn odrážením útoku. Sauron se nedá herně zabít, uspat ani spoutat. Při přechodu mezi patry 7 a 8 musí každý Romeo obětovat jednoho hráče z týmu - tento hráč si přijde sednout ke krbu. V patře 9 se z těchto hráčů stanou skřeti. Krb jim musí vysvětlit pravidla války se Sauronem dřív, než Romeo přinese prsten. Když to nestihne, nevadí, vysvětlí pravidla jim i Romeovi současně.
+Požaduje: Spící Jan Hus, Prsten Moci, Útok
+Nabízí: Požehnání Jana Husa, Klíč k patru 9
+"""

@@ -1,0 +1,13 @@
+[person]
+name = "Eric Cartman"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-8"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Sedí v kotli a brečí, extrémně zoufale naříká. Peklo ve Faktoriálově pojetí neslouží k trestání hříšníků, ale v Cartmanově případě byla udělána výjimka. Kotel je napojen na alarm, co se spustí, když se Cartman zvedne. Když Romeo nabídne Cartmanovi pomoc, Cartman chce “Bibli”, aby si získal Romeovu důvěru, že se chce polepšit. S biblí pak předvede rituál (navrhuji do rituálu zahrnout písničku Baba Yetu - text je otčenáš ve svahilštině), během kterého se Cartman musí zvednout z kotle a některý hráč ho musí nahradit. Ve chvíli, kdy hráč sedne do kotle, Cartman přivolá čerta, který hráče násilím udrží v kotli. Pro hráče tím končí hra (jde si sednout ke Krbu a hraje dál jako obětovaní hráči). Cartman už nemusí sedět v kotli. Při každé interakci se Cartman ptá na Satana. Když mu Romeo předloží “Rozvodové papíry”, Cartman se zaraduje a začne svolávat revoluci, protože je to vhodná chvíle, kdy je jejich třídní nepřítel v oslabené pozici (#). Vydá “Petici proti Satanovi”, kterou musí podepsat aspoň 5 démonů. Až bude podepsaná, Romeo ji má donést Satanovi.
+Požaduje: Bibli, Rozvodové papíry
+Nabízí: Petice proti Satanovi
+"""

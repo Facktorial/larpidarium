@@ -1,0 +1,6 @@
+[action]
+title = "Faust vydá Souhrn všech vědeckých poznatků"
+owners = ["faust"]
+needs = ["klic-k-patru-6"]
+gives = ["souhrn-vsech-vedeckych-poznatku"]
+text = "(#)"

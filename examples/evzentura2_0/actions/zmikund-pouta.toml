@@ -1,0 +1,6 @@
+[action]
+title = "Zmikund vydá Pouta na krále"
+owners = ["zmikund"]
+needs = ["klic-k-patru-6"]
+gives = ["pouta"]
+text = "(#)"

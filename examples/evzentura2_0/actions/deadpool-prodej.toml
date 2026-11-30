@@ -1,0 +1,13 @@
+[decision]
+title = "Deadpool prodává vybavení"
+owners = ["deadpool"]
+
+[[decision.option]]
+label = "Náboj za 100 zlatých"
+needs = ["penize"]
+gives = ["naboj"]
+
+[[decision.option]]
+label = "Pistole za 500 zlatých"
+needs = ["penize"]
+gives = ["pistole"]

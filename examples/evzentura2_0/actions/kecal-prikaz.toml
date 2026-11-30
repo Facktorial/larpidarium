@@ -1,0 +1,5 @@
+[action]
+title = "Romeo prokáže, že je Priamův potomek"
+owners = ["kecal"]
+needs = ["klic-k-patru-8", "smlouva-romeo-se-vzdava-julie", "potvrzeni-o-pribuznosti"]
+gives = ["prikaz-k-propusteni-julie"]

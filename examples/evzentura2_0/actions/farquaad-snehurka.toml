@@ -1,0 +1,6 @@
+[action]
+title = "Farquaad dostane Sněhurku"
+owners = ["lord-farquaad"]
+needs = ["klic-k-patru-4", "spici-snehurka"]
+gives = ["ukrizovana-snehurka", "podpora-lorda-farquaada"]
+text = "Sněhurku lze přivést i osobně; získá status uspaná."

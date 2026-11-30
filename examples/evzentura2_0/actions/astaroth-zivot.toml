@@ -1,0 +1,5 @@
+[action]
+title = "Astaroth prodává Život (100 zlatých)"
+owners = ["astaroth"]
+needs = ["klic-k-patru-9", "penize"]
+gives = ["zivot"]

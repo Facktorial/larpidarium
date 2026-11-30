@@ -1,0 +1,7 @@
+# Evžentura 2.0: přepis dokumentu „Evžentura 2-2.pdf“ (rozpis postav, herní mechaniky, dějové
+# linie) a „itemy - ohodnocení.pdf“ (hodnoty itemů), obojí v zdroj/. Romeo = tým hráčů.
+# Texty postav jsou doslovně v listech organizátorů; akce níže jsou výměny a dějové linie z nich.
+[game]
+title = "Evžentura 2.0"
+language = "cs"
+kind = "evzentura"

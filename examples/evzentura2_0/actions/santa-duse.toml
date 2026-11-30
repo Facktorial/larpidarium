@@ -1,0 +1,6 @@
+[action]
+title = "Santa Klaus dostane seznam"
+owners = ["santa-klaus"]
+needs = ["klic-k-patru-8", "seznam-zaprodanych-dusi"]
+gives = ["duse"]
+text = "Tolik Duší, kolik je jmen na seznamu."

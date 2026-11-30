@@ -1,0 +1,6 @@
+[action]
+title = "Persefona vydá krásu v Černé krabičce"
+owners = ["persefona"]
+needs = ["klic-k-patru-5", "persefona-nejkrasnejsi"]
+gives = ["cerna-krabicka"]
+text = "(#)"

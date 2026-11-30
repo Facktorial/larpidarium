@@ -1,0 +1,13 @@
+[person]
+name = "Faust"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-6"
+
+[person.sheet]
+status = "Status: U – uzavřel smlouvu s peklem, musí tu sloužit."
+poznamky = """
+Zaprodal svoji duši ďáblu výměnou za dokonalé pochopení přírodních zákonů. Když se Romeo ptá hlouběji na vědu nebo na Faustovu práci, Faust mu vydá “Souhrn všech vědeckých poznatků” (#). Navzdory všem vědeckým úspěchům mu stále chybí ucelená teorie psychologie. Když dostane “Ucelenou teorii psychologie”, vydá “Život” a “Chirurgické náčiní”. (#) Mluví o tom, proč peklo skupuje duše živých lidí. Peklo chystá válku proti nebi, proto buduje armádu ze schopných lidí, kteří nejsou mrtví ani démoni (Faktoriál ví proč). Když člověk upíše svoji duši peklu, je automaticky naverbován do armády. Až Satan zavelí, zahájí se útočná operace proti nebi. Faust byl v rámci operace proti nebi pověřen inventurou. Potřebuje od Romea pomoc se sestavením seznamu všech postav adventury, které jsou v pekle díky smlouvě s ďáblem. Když je seznam hotový, Romeo ho má předat Satanovi. To jsou aspoň instrukce, které dostal Faust (písemně); seznam má dostat do ruky Satan.
+Požaduje:
+Nabízí: Souhrn všech vědeckých poznatků
+"""

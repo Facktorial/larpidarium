@@ -1,0 +1,15 @@
+[person]
+name = "Zlatovláska"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-4"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+ChatGPT vytvořil dekadentní verzi Zlatovlásky. Ve zkratce je Zlatovláska v této verzi chamtivá a manipulativní, touží po moci, zneužívá své krásy a soucitu ostatních lidí ke svému prospěchu. A nemá nic společného s pohádkou o Zlatovlásce, je to holčička z pohádky o třech medvědech. Plný popis vize, se kterou přišel ChatGPT, je tady:
+https://docs.google.com/document/d/15k7iw1lSl0wwU5JaxdeCGj6B5klP8Z-mXJfUuabB7Kg Zlatovláska je zamilovaná do Mammona. Ve volných chvílích recituje báseň Manon Lescaut od Nezvala, jen všechny výskyty slova “Manon” nahradí slovem “Mammon”.
+https://www.psanci.cz/literatura_dilo.php?id=151. Když Romeo zprostředkuje sňatek mezi Zlatovláskou a Mammonem, Zlatovláska vydá 100 zlatých. Sňatek se Zlatovláskou má na ostatní postavy stejný účinek jako pouta. Tento účinek lze zvrátit zabitím nebo uspáním Zlatovlásky.
+Požaduje:
+Nabízí: Život
+"""

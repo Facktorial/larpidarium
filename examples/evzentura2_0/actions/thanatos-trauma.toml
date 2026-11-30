@@ -1,0 +1,5 @@
+[action]
+title = "Thanatos se ptá na Freuda"
+owners = ["thanatos"]
+needs = ["klic-k-patru-7", "eros-vladne"]
+gives = ["trauma"]

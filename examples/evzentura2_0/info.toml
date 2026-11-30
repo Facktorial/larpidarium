@@ -1,0 +1,137 @@
+# Stavy a to, co postavy řeknou. Konce hry a vedlejší výsledky mají ending = true.
+[[info]]
+id = "jezis-zamilovany"
+name = "Ježíš zasažen šípem lásky"
+
+[[info]]
+id = "popis-pekla"
+name = "Jak si Faktoriál představuje peklo"
+
+[[info]]
+id = "zlatovlaska-zamilovana"
+name = "Zlatovláska zasažena šípem lásky k Lordu Farquaadovi"
+
+[[info]]
+id = "snehurka-nejkrasnejsi"
+name = "Kouzelné zrcadlo: nejkrásnější v pekle je Sněhurka"
+
+[[info]]
+id = "snehurka-prodala-trpasliky"
+name = "Sněhurka prodala trpaslíky do ZOO"
+
+[[info]]
+id = "mefikarel-podvodnik"
+name = "Skutečný Karel je uvízlý v mlze; MefiKarel je podvodník"
+
+[[info]]
+id = "mefikarel-priznal"
+name = "MefiKarel přiznal a vysvětlil, jak přivést někoho z mlhy"
+
+[[info]]
+id = "karel-agent-priveden"
+name = "Karel-agent přiveden z mlhy"
+
+[[info]]
+id = "scenka-karlu"
+name = "Scénka MefiKarel × Karel-agent"
+
+[[info]]
+id = "karel-chce-zabit-jezise"
+name = "Karel-agent potřebuje zabít Ježíše"
+
+[[info]]
+id = "buh-je-mrtvy"
+name = "Boha zabíjí věda (Nietzsche)"
+
+[[info]]
+id = "jezis-mrtvy"
+name = "Ježíš je mrtvý (za 20 minut ožívá)"
+
+[[info]]
+id = "obetovat-se"
+name = "Romeo musí obětovat sebe sama (náznaky)"
+
+[[info]]
+id = "sauron-povstal"
+name = "Sauron povstal: válka se Sauronem"
+
+[[info]]
+id = "eros-vladne"
+name = "Podle Freuda v pekle vládne Eros"
+
+[[info]]
+id = "persefona-nejkrasnejsi"
+name = "Persefona má důkaz, že je nejkrásnější"
+
+[[info]]
+id = "artus-chce-kokosy"
+name = "Král Artuš shání kokosy"
+
+[[info]]
+id = "kralove-spoutani"
+name = "Všichni králové jsou spoutaní"
+
+[[info]]
+id = "eros-chce-psyche"
+name = "Eros chce s Psyché uzavřít sňatek"
+
+[[info]]
+id = "tri-demoni-mrtvi"
+name = "Alespoň 3 démoni jsou mrtví"
+
+[[info]]
+id = "vsichni-demoni-mrtvi"
+name = "Všichni démoni ve hře jsou mrtví"
+
+[[info]]
+id = "multivesmir-aktivni"
+name = "Multivesmír je aktivní"
+
+[[info]]
+id = "spravce-ohlasil"
+name = "Správce nevěstince jde ohlásit Satanovi propuštění Julie"
+
+[[info]]
+id = "romeo-potomek-romula"
+name = "Romeo je původem říman, přímý potomek Romula"
+
+[[info]]
+id = "julie-propustena"
+name = "Satan propustí Julii (konec hry)"
+ending = true
+text = "Tým vyhraje, když vysvobodí Julii dřív, než všichni jeho hráči zemřou."
+
+[[info]]
+id = "deadpool-vysvobozen"
+name = "Deadpool vysvobozen ze zrcadla"
+ending = true
+
+[[info]]
+id = "skreti-zastaveni"
+name = "Sauron na 5 minut zastaví skřety"
+ending = true
+
+[[info]]
+id = "skreti-odrazeni"
+name = "Skřet odražen Nesmrtelností"
+ending = true
+
+[[info]]
+id = "postava-ozivena"
+name = "Thanatos přivede zpátky mrtvou postavu"
+ending = true
+
+[[info]]
+id = "cartman-volny"
+name = "Cartman z kotle, hráč v kotli (končí hru u Krbu)"
+ending = true
+
+[[info]]
+id = "astaroth-mrtvy"
+name = "Astaroth umře (při pohledu na jablko)"
+ending = true
+
+[[info]]
+id = "multivesmir-deaktivovan"
+name = "Multivesmír deaktivován"
+ending = true

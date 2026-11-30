@@ -1,0 +1,6 @@
+[action]
+title = "Nietzsche dostane banjo"
+owners = ["friedrich-nietsche"]
+needs = ["klic-k-patru-5", "banjo-ivana-mladka"]
+gives = ["zivot"]
+text = "(#)"

@@ -1,0 +1,43 @@
+[decision]
+title = "Ukázat Astarothovi jablko"
+owners = ["astaroth"]
+
+[[decision.option]]
+label = "otravene-jablko"
+needs = ["klic-k-patru-9", "otravene-jablko"]
+gives = ["astaroth-mrtvy"]
+
+[[decision.option]]
+label = "zlate-jablko"
+needs = ["klic-k-patru-9", "zlate-jablko"]
+gives = ["astaroth-mrtvy"]
+
+[[decision.option]]
+label = "apple-watch"
+needs = ["klic-k-patru-9", "apple-watch"]
+gives = ["astaroth-mrtvy"]
+
+[[decision.option]]
+label = "apple-airpods"
+needs = ["klic-k-patru-9", "apple-airpods"]
+gives = ["astaroth-mrtvy"]
+
+[[decision.option]]
+label = "apple-tv"
+needs = ["klic-k-patru-9", "apple-tv"]
+gives = ["astaroth-mrtvy"]
+
+[[decision.option]]
+label = "apple-ipad"
+needs = ["klic-k-patru-9", "apple-ipad"]
+gives = ["astaroth-mrtvy"]
+
+[[decision.option]]
+label = "apple-iphone"
+needs = ["klic-k-patru-9", "apple-iphone"]
+gives = ["astaroth-mrtvy"]
+
+[[decision.option]]
+label = "apple-macbook"
+needs = ["klic-k-patru-9", "apple-macbook"]
+gives = ["astaroth-mrtvy"]

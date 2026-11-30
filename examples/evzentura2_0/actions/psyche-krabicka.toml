@@ -1,0 +1,5 @@
+[action]
+title = "Psyché otevře Černou krabičku"
+owners = ["psyche"]
+needs = ["klic-k-patru-7", "cerna-krabicka"]
+gives = ["spici-psyche"]

@@ -1,0 +1,6 @@
+[action]
+title = "Náznaky: Romeo musí obětovat sebe sama"
+owners = ["thanatos"]
+needs = ["klic-k-patru-7"]
+gives = ["obetovat-se"]
+text = "Naznačují MefiKarel, Thanatos, Freud, Faust."

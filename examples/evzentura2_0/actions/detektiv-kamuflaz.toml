@@ -1,0 +1,5 @@
+[action]
+title = "Detektiv vyrobí Kamufláž"
+owners = ["detektiv"]
+needs = ["krovina"]
+gives = ["kamuflaz"]

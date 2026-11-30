@@ -1,0 +1,5 @@
+[action]
+title = "Sisyfos dá Scénář"
+owners = ["sisyfos"]
+needs = ["klic-k-patru-3"]
+gives = ["scenar"]

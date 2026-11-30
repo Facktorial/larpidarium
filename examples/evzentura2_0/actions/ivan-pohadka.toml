@@ -1,0 +1,5 @@
+[action]
+title = "Ivan Mládek vypráví pohádku o Sněhurce"
+owners = ["ivan-mladek"]
+needs = ["klic-k-patru-5"]
+gives = ["snehurka-prodala-trpasliky"]

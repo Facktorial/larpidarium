@@ -1,0 +1,5 @@
+[action]
+title = "Správce nevěstince dostane Spící Julii"
+owners = ["spravce-nevestince"]
+needs = ["klic-k-patru-9", "spici-julie"]
+gives = ["spravce-ohlasil"]

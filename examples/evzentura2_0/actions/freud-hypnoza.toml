@@ -1,0 +1,5 @@
+[action]
+title = "Všichni Romeové mluví jednohlasně"
+owners = ["sigmund-freud"]
+needs = ["klic-k-patru-2"]
+gives = ["hypnoza"]

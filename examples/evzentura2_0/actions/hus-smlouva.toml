@@ -1,0 +1,6 @@
+[action]
+title = "Jan Hus vydá svatební smlouvu"
+owners = ["jan-hus"]
+needs = ["klic-k-patru-4"]
+gives = ["svatebni-smlouva"]
+text = "Libovolný počet."

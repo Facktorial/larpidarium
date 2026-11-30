@@ -1,0 +1,13 @@
+[person]
+name = "Karel-agent"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-6"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+V patře 5 ho Romeo musí přivést z mlhy do pekla. Když je přiveden, jeho první interakce je scénka, kterou sehraje s MefiKarlem. Ve scénce se MefiKarel snaží svést Karla-agenta a obrátit ho proti nebi. To se mu nepovede a oba Karlové se na konci scénky rozejdou v rozladěné náladě. Karel-agent vystupuje jako postava pouze v patře 6. Pochybuje o nebi, přemýšlí nad tím, jestli MefiKarel neměl přece jen pravdu. Karel se sám leká svých myšlenek a ještě víc ho děsí přítomnost Ježíše v patře 2. Chtěl by uniknout, ale ví, že Ježíš ho vidí. Jediný způsob, jak se Karel může nepozorován vrátit do mlhy, je zabít Ježíše. Karel však neví, jak to udělat, a potřebuje Romeovu pomoc. Když je Ježíš mrtvý a Karel předá Romeovi klíč od dalšího patra a odejde zpátky do světa živých, pořád plný pochybností. Romeovi slíbí, že na něj počká u východu z pekla. Dál se ve hře nevyskytuje, vrátit se do pekla nedá.
+Požaduje:
+Nabízí: Klíč k patru 7
+"""

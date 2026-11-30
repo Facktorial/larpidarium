@@ -1,0 +1,6 @@
+[action]
+title = "Jolanda vykládá karty"
+owners = ["jolanda"]
+needs = ["klic-k-patru-5"]
+gives = ["mefikarel-podvodnik", "romeo-potomek-romula"]
+text = "Musí zaznít v patře 5."

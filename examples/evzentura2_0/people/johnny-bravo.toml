@@ -1,0 +1,14 @@
+[person]
+name = "Johnny Bravo"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-2"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Hrozně chce balit holky, ale vůbec mu to nejde. Když mu Romeo zařídí sex, Johnny Bravo vydá “Pistoli” (#), že na ni chtěl balit holky, ale nefungovalo to.
+Požaduje:
+Nabízí: Pistoli
+Defaultně přitahován kým: Zlatovláska, Psyché, Persefona, Sněhurka, Eurydika, Julie, Koleda
+"""

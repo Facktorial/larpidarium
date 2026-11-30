@@ -1,0 +1,13 @@
+[person]
+name = "Jan Hus"
+role = "npc"
+played_by = "org-faktorial"
+room = "patro-4"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Odpustky byly legální, i Bůh si musí nějak přivydělat. Tím, že Jan Hus kázal proti odpustkům, připravil Boha o zisk, naštval ho a teď nemůže být spasen. Kdykoli v pekle zemře, objeví se v mlze, kde zůstává tak dlouho, než se probudí zpátky do pekla. Hledá způsob, jak může jeho duše dojít pokoje, zmizet nadobro, ne jen se dočasně přesunout do mlhy. Uvědomuje si, že cesta nejspíš povede skrz plameny - děsí ho to, ale po 600 letech zatracení to považuje za přijatelnou oběť. Slibuje, že vydá “Požehnání Jana Husa”, když mu to Romeo zařídí. Je to kněz, může oddávat postavy, na požádání vydá svatební smlouvu. Může jich vydat libovolný počet. Na požádání vydá “Bibli” (#). Hus káže levicové názory uzpůsobené potřebám dnešního světa. Varuje svět před miliardáři, kteří hromadí moc, a před majiteli nemovitostí, kteří vykořisťují chudé lidi tím, že jim odpírají jejich základní potřeby. Hus by prý všechny takové poslal ještě hloub do pekla. Když mu Romeo předloží “Doklad o vlastnictví bažiny”, Hus vydá klíč k dalšímu patru.
+Požaduje: Doklad o vlastnictví bažiny
+Nabízí: Svatební smlouva, Bible, Klíč k patru 5
+"""

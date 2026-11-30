@@ -1,0 +1,6 @@
+[action]
+title = "Captain Hindsight radí (každá třetí rada)"
+owners = ["captain-hindsight"]
+needs = ["klic-k-patru-3"]
+gives = ["odlakani-pozornosti"]
+text = "(#)"

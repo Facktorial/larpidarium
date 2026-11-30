@@ -1,0 +1,5 @@
+[action]
+title = "Koleda dostane Srdce detektiva"
+owners = ["koleda"]
+needs = ["klic-k-patru-7", "srdce-detektiva"]
+gives = ["chtic-koledy-ukojen"]

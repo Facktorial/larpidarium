@@ -1,0 +1,5 @@
+[action]
+title = "Sňatek Detektiva (Orfea) a Eurydiky"
+owners = ["detektiv", "eurydika"]
+needs = ["klic-k-patru-8", "svatebni-smlouva"]
+gives = ["zivot"]

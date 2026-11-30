@@ -1,0 +1,5 @@
+[action]
+title = "MefiKarel najde Kus drátu"
+owners = ["mefikarel"]
+gives = ["kus-dratu"]
+text = "Lze opakovat, když drát spálí Krb."

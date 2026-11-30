@@ -1,0 +1,161 @@
+# Herní mechaniky a dějové linie ze stejného dokumentu, doslovně.
+[[rule]]
+id = "pravidlo-stav-postavy"
+name = "Stav postavy"
+text = "Každá postava se nachází v jednom ze čtyř možných stavů: “Aktivní”, “Spoutaná”, “Uspaná”, “Mrtvá”. Mezi nimi lze přecházet pomocí herních mechanik, které jsou popsány v odstavcích „Pouta“, „Uspání“ a „Zabíjení“. Možné stavy postavy lze seřadit vzestupně dle závažnosti jako “Aktivní” < “Spoutaná” < “Uspaná” < “Mrtvá”. Z méně zavážného stavu A lze přejít do závažnějšího stavu B standardní mechanikou iniciace stavu B. Ze závažnějšího stavu B lze přejít do méně závažného stavu A jedině mechanikou, která ruší stavu B. Při zrušení stavu „Mrtvá“ se postava přesouvá do svého posledního stavu před tím, než byla zabita. Při zrušení jakéhokoli jiného stavu se postava přesouvá do stavu “Aktivní”."
+
+[[rule]]
+id = "pravidlo-sip-lasky-a-lhostejnosti"
+name = "Šíp lásky a lhostejnosti"
+text = "Mezi postavami jsou od začátku rozmístěna jednostranná nebo oboustranná zamilování. Pomocí šípů lásky nebo lhostejnosti je lze upravovat. Když je postava A zasažena šípem lásky, musí jí být sděleno, k jaké postavě B se zasažení vztahuje. Tím vznikne jednostranné zamilování postavy A k postavě B. Šíp lhostejnosti takové zamilování ruší. Vícenásobné zasažení nehraje roli. Na genderu postav nezáleží. Jednostranné zasažení může pozměnit chování dané postavy. Pokud má postava A nepřátelské úmysly s postavou B a je zasažena šípem lásky, nepřátelské úmysly postavy A se ruší. Pokud není uvedeno jinak, postava A zasažená šípem se nijak aktivně nepokouší o svedení postavy B. Nefunguje taktika “udělej, co říkám, a postava B se do tebe zamiluje”. Oboustranné zasažení umožňuje mít sex nebo uzavřít sňatek (viz příslušné odstavce). Pokud u postavy není uvedeno, ke kterým postavám je přitahována, není defaultně přitahována k nikomu."
+
+[[rule]]
+id = "pravidlo-sex"
+name = "Sex"
+text = "Aby dvě postavy mohly mít sex, musí obě souhlasit. Postava A souhlasí se sexem s postavou B, pokud je do postavy B zamilovaná. Samotný akt probíhá tak, že se postavy setkají a řeknou si, že mají sex. V případě dvou postav, které hraje stejný org, je setkání automatické. Sex mohou mít pouze aktivní postavy (= postavy, co nejsou mrtvé, ani uspané, ani spoutané). Výjimkou jsou Satan a Julie."
+
+[[rule]]
+id = "pravidlo-snatky"
+name = "Sňatky"
+text = "Sňatek mezi dvěma postavami se uzavírá tak, že obě postavy podepíšou svatební smlouvu. Jejich setkání při tom není potřeba. Při předložení svatební smlouvy hráči specifikují, jaké postavy chtějí oddat. První postava, která smlouvu podepisuje, napíše na smlouvu také jméno druhé postavy, aby hráči neoddávali postavy bez jejich vědomí. Postava A je ochotná podepsat svatební smlouvu s postavou B, pokud to má herně dané (je to uvedeno v popisu postavy A), nebo pokud je do postavy B zamilovaná (stačí přes šíp lásky). Na genderu postav nezáleží. Každá postava může uzavřít libovolný počet sňatků, není potřeba se rozvádět. Daná dvojice postav však může uzavřít sňatek jen jednou. Sňatky mohou uzavírat pouze aktivní postavy (= postavy, co nejsou mrtvé, ani uspané, ani spoutané)."
+
+[[rule]]
+id = "pravidlo-pouta"
+name = "Pouta"
+text = "Běžný předmět “Pouta” jde uplatnit na jakoukoli postavu kromě Saurona a Thanatose. Pouta se při použití spálí. Když je postava spoutaná, může mluvit, ale nemůže provádět žádné akce (tj. nemůže vydávat ani přijímat itemy, uzavírat sňatky, mít sex, ani nemůže být zasažena šípem lásky nebo lhostejnosti), nemůže se ani přesouvat. Osvobodit postavu lze pomocí itemu “Vysvobození”. Item se tím spálí. Ke spoutání některých postav může být potřeba speciální typ pout, jejich účinek je však stejný. Tato speciální pouta lze využít i ve smyslu obyčejných “Pout” (nejsou vázána na danou postavu). Spoutat lze pouze aktivní postavy (= postavy, co nejsou mrtvé, ani uspané, ani spoutané). Sňatek se Zlatovláskou účinkuje stejně jako “Pouta”. Choť Zlatovlásky má status “spoutaná” a jediný způsob, jak může přejít do stavu “aktivní”, je, když se Zlatovláska dostane do stavu “uspaná” nebo “mrtvá”."
+
+[[rule]]
+id = "pravidlo-uspani"
+name = "Uspání"
+text = "Postavu lze uspat pomocí “Otráveného jablka” nebo “Černé krabičky”. “Otrávené jablko” se při použití pálí, “Černou krabičku” lze používat neomezeně. Při uspání se z postavy stává item “Spící *jméno postavy*” a postava tím přestává interagovat. Item lze přenášet a vůbec používat jako jiné itemy. Uspání lze zrušit tak, že je orgovi, který postavu hraje, předložen item se spící postavou společně s itemem “Vysvobození”. Oba itemy se tím pálí. Uspat lze pouze postavy, které nejsou mrtvé (= jsou aktivní nebo spoutané)."
+
+[[rule]]
+id = "pravidlo-zabijeni"
+name = "Zabíjení"
+text = "Romeo může zabít postavy tak, že předloží “Pistoli” a “Náboj”. “Náboj” se při použití spálí, “Pistole” zůstává. K zabití démonů je potřeba namísto náboje použít “Vysvěcený náboj” (ten funguje i na normální postavy). Některé postavy mají další mechaniky, kterými jdou zabít, jsou uvedeny v popisu těchto postav. Sauron a Thanatos herně zabít nejdou. Když umře postava, která není Ježíš ani démon, přesouvá se do mlhy (herně jen přestává interagovat). Postava se dá oživit tím, že ji Romeo přivede z mlhy zpátky do pekla. K tomu je potřeba projít kolem Doomslayera (viz odpovídající odstavec) na určené místo mimo objekt. Na tomto místě jsou umístěny papírky oživení. Hráči vezmou jeden papírek, napíšou na něj jméno postavy, kterou chtějí oživit, a vrací se na objekt. Papírek se jménem předají postavě, kterou oživili. Při cestě zpátky kolem Doomslayera už se nemusí plížit. Alternativně lze postavy přivézt z mlhy s pomocí Thanatose. Pokud je postava přivedena z mlhy zpět, pokračuje ve hře ve stejném stavu, v jakém byla ve chvíli, kdy byla zabita (co se týče spoutání/uspání, zamilování apod.). Když umře démon, může být opět vyvolán Jolandou. Když umře Ježíš, ožívá po 20 minutách sám."
+
+[[rule]]
+id = "pravidlo-chirurgicke-nacini"
+name = "Chirurgické náčiní"
+text = "Když je na postavu A uplatněno „Chirurgické náčiní“, postava přejde do stavu “mrtvá” a vydá item “Srdce postavy A”. Jestliže postava B žádala o zprostředkování sňatku s postavou A, přijme “Srdce postavy A” jako náhradu za tento sňatek. Vydá za něj to, co slibovala. Svatební smlouva tím ale nevzniká. Chirurgické náčiní lze uplatnit pouze na postavu, která je v jiném stavu než “mrtvá”."
+
+[[rule]]
+id = "pravidlo-doomslayer"
+name = "Doomslayer"
+text = """
+Cestu mezi “peklem” a “mlhou” střeží Doomslayer s plamenometem a zabíjí všechno, co potká. Pokud se hráči chtějí dostat do mlhy, musí se kolem něj proplížit. Herně to znamená, že všichni členové týmu musí projít skrz střeženou místnost, aniž by je Doomslayer zasáhl. Když Doomslayer hráče neuvidí, nemůže ho zasáhnout. Když hráče uvidí, začne ho pronásledovat s plamenometem. Hráč může stále uniknout, pokud se dostane na konec místnosti, aniž by při tom byl zasažen. Když je alespoň jeden člen týmu zasažen, všichni se musí vrátit a pokusit se o proplížení znova. Při plížení mohou hráči využívat akční karty. Hráč může zahrát kartu tak, že vykřikne název karty a viditelně ji ukáže. Zahrání karty ovlivní chování Doomslayera. Každou kartu lze během jednoho opakování zahrát pouze jednou. Při neúspěšném pokusu o proplížení se karty resetují (lze je zahrát znova). Před zahájením hry musejí hráči Doomslayerovi předložit všechny své karty, aby mohl kontrolovat, že hráči nepodvádějí. Ve hře jsou následující karty:
+● Kamufláž - Hráč, který zahraje Kamufláž, je pro Doomslayera neviditelný pokaždé, když se zrovna nehýbe.
+● Odlákání pozornosti - Když je zahráno Odlákání pozornosti, Doomslayer na několik sekund obrátí svoji pozornost jinam a umožní hráčům posunout se dál.
+● Hypnóza - Když je zahrána Hypnóza, Doomslayer ztratí část kontroly nad sebou a musí provést předem nacvičenou sérii pohybů (např. může nabít zbraň), která trvá několik sekund. Hráčům karta umožní využít chvíle, kdy je Doomslayer předvídatelný, aby kolem něj prošli. Doomslayer však stále vnímá - pokud někoho uvidí, když je pod vlivem této karty, sérii pohybů sice dokončí, ale hned potom začne hráče pronásledovat. Kartu lze zahrát i v situaci, kdy už Doomslayer někoho pronásleduje.
+● Diplomacie - Hráč, který zahraje Diplomacii, může beztrestně jít za Doomslayerem a mluvit s ním. Doomslayer ho po několika větách požádá, aby odešel. Hráč se potom musí vrátit na začátek, ale může mezitím ostatním poskytnout dost času k proplížení. Pokud hráč neposlechne Doomslayerovy výzvy, Doomslayer na něj zaútočí.
+● LP Ivana Mládka - Když je zahráno “LP Ivana Mládka”, na zařízení uprostřed místnosti začne hrát hudba Ivana Mládka a Doomslayer ji jde vypnout. Na cestě zpátky do pekla už se hráči plížit nemusejí. Doomslayer se týká primárně první cesty do mlhy, kdy jde Romeo pro Karla. Když jdou hráči oživit další postavu a Doomslayer je pořád přítomen, musejí se plížit znova. Od určité chvíle ale už přítomen nebude (záleží na fázi hry nejrychlejší skupiny). Potom cesty do mlhy už nejsou možné a postavy lze oživovat jedině s pomocí Thanatose.
+"""
+
+[[rule]]
+id = "pravidlo-nesmrtelnost"
+name = "Nesmrtelnost"
+text = "Nesmrtelnost je aktivována právě tehdy, když je Thanatos spoutaný. Při aktivaci Thanatos vydá item „Nesmrtelnost“. Samotná aktivace nemá žádný vliv na stav ostatních postav. Ovšem po celou dobu, co je “Nesmrtelnost” aktivována, všechny postavy jsou imunní vůči mechanikám, které by je jinak zabily. “Nesmrtelnost” nemá žádný vliv na spoutávání a uspávání. Pokud je “Nesmrtelnost” aktivní během války se Sauronem, hráči mohou skřety odrazit tak, že ukáží item „Nesmrtelnost“. Thanatos může být kdykoli osvobozen Satanem, režim “Nesmrtelnost” se tím ruší."
+
+[[rule]]
+id = "pravidlo-valka-se-sauronem"
+name = "Válka se Sauronem"
+text = """
+Když Sauron dostane svůj prsten, začíná válka se Sauronem. Ze všech hráčů, co byli dříve obětováni v rámci smlouvy s MefiKarlem, nebo jinak zabiti, se stávají skřeti. Každý skřet může interagovat jedině se svým bývalým týmem. Skřet se pohybuje pomalu (jako zombie). Skřet může zaútočit tak, že libovolného hráče týmu chytne za rameno. Hráč pak může reagovat několika způsoby:
+● Hráč může skřeta zastřelit tím, že předloží “Pistoli” a “Náboj”. “Náboj” tím ztrácí, skřet “Náboj” odnáší k Sauronovi (zase pomalu), pak může zase útočit. Pokud jsou hráči právě ve stejné místnosti jako Sauron, skřet musí obejít místnost podél stěn kolem dokola.
+● Hráč odhodí “Život”. Skřet musí “Život” odnést Sauronovi (zase pomalu), pak může zase útočit. Pokud jsou hráči právě ve stejné místnosti jako Sauron, skřet musí obejít místnost podél stěn kolem dokola.
+● Hráč použije “Nesmrtelnost”. Item mu zůstává, ale skřet se stejně musí vrátit za Sauronem, než může znova útočit. Pokud hráč žádný z požadovaných itemů nemá, tak umírá a stává se z něj skřet. Item nemusí mít u sebe přímo napadený hráč. Stačí, aby ho měl někdo z týmu (tým zůstává pohromadě). Dále mohou hráči zahrát item “Útok” tak, že ho předají Sauronovi. Sauron pak přesně na 5 minut zastaví všechny skřety, protože je zaneprázdněn odrážením útoku spřátelených vojsk. Pokud jsou hráči v přítomnosti Doomslayera, tak Doomslayer útočí na skřety. Když je skřet zasažen Doomslayerem, musí se jít za Sauronem oživit. Pokud je aktivován multivesmír, skřeti mohou útočit na všechny skupiny (i na ty, které ještě Saurona neodemkly). Z mrtvých hráčů se ale stávají skřeti teprve ve chvíli, kdy jejich skupina odemkne Saurona. Pokud jsou všichni hráči z týmu mrtví, tým hru prohrál a Sauron vítězí. Jediný způsob, jak může tým hru vyhrát, je, že vysvobodí Julii dřív, než všichni jeho hráči zemřou.
+"""
+
+[[rule]]
+id = "pravidlo-multivesmir"
+name = "Multivesmír"
+text = """
+Když je aktivován multivesmír, sjednotí se herní postup pro všechny skupiny hráčů, které jsou aktuálně ve hře. Sjednocení se řídí následujícími pravidly:
+● Stav postavy po sjednocení odpovídá nejzávažnějšímu z jejích stavů před sjednocením.
+○ Připomenutí: Možné stavy postavy řazené vzestupně dle závažnosti jsou: “Aktivní” < “Spoutaná” < “Uspaná” < “Mrtvá”
+○ Pokud je Ježíš mrtvý pro více než jednu skupinu (stopuje si čas resurekce), platí pro něj ten čas, podle kterého ožívá nejpozději.
+● Pokud je postava A před sjednocením zamilovaná do postavy B alespoň pro jednu skupinu, je po sjednocení zamilovaná do postavy B pro všechny skupiny.
+● Pokud dvojice postav A a B před sjednocením uzavřela sňatek alespoň pro jednu skupinu, sňatek je po sjednocení platný pro všechny skupiny.
+● Patra jednotlivých skupin se NESJEDNOCUJÍ.
+● Pokud je “Nesmrtelnost” aktivní aspoň pro jednu skupinu před sjednocením, po sjednocení je aktivní pro všechny skupiny. Po celou dobu, co je multivesmír aktivní, platí následující pravidla:
+● Pokud postavu zabije/spoutá/uspí/zasáhne šípem jedna skupina, postava umírá/ožívá/je spoutaná/uspaná/zasažená šípem pro všechny skupiny. To samé platí pro inverzní akce k těmto akcím (oživení apod.). V případě uspání item s postavou získává pouze skupina, která postavu uspala.
+● Pokud jsou dvě postavy oddány jednou skupinou, efekt oddání pozorují všechny skupiny.
+○ Svatební smlouvu získá pouze skupina, která oddání zprostředkovala.
+○ Dané dvě postavy nemůžou být oddány podruhé. Některé dějové linie se tím mohou uzavřít pro skupiny, které nestihly tyto postavy oddat včas.
+● Postava nemůže interagovat s více než jednou skupinou hráčů zároveň.
+● Sex je jednorázová aktivita - nikde se neeviduje. Efekt sexu proto pozoruje pouze skupina, která právě interaguje s postavami, co mají sex.
+● Jednotlivé skupiny hráčů mezi sebou mohou interagovat. Mohou si předávat informace nebo itemy. Mohou se mezi sebou i zabíjet.
+○ Jeden náboj stačí na zabití právě jednoho hráče. Účinek jednoho náboje lze odvrátit použitím jednoho “Životu”.
+○ Když chce skupina A zaútočit na skupinu B, postup je následující:
+i.  Všichni hráči skupiny A se musí držet za ruce.
+ii.  Alespoň jeden hráč skupiny A musí libovolného hráče skupiny B chytit za rameno a říct, že ho vyzývá na duel.
+iii.  Skupina B musí přijmout. Odteď se skupina A už nemusí držet za ruce.
+iv.    Skupina A řekne, které hráče ze skupiny B chce zasáhnout, a předloží pistoli a odpovídající počet nábojů.
+v.   Skupina B na to může reagovat tím, že řekne, které hráče ze skupiny A chce zasáhnout, a předloží pistoli a odpovídající počet nábojů. Také může ochránit některé zasažené spoluhráče tím, že předloží odpovídající počet “Životů” a řekne, koho tím chrání.
+vi.    Obě skupiny střídavě opakují krok „v.“, dokud jedna skupina neřekne, že svoji nabídku nechce dále měnit.
+vii.    Skupina A má pak poslední příležitost od útoku odstoupit. Pokud tak učiní, předchozí dohoda se ruší. Skupina B může hned útok opětovat.
+viii.   Pokud skupina A neodstoupí, všichni hráči, kteří byli v rámci dohody označeni jako zasažení, umírají. Jdou si sednout ke Krbu. Všechny použité “Náboje” a “Životy” se spálí.
+○ Jiné interakce (jako spoutání, uspání apod.) na sebe skupiny uplatňovat nemůžou.
+● Pokud je aktivován Sauron, kombinace s multivesmírem je popsána v sekci “Válka se Sauronem”. Když je multivesmír deaktivován, každá skupina pokračuje ve hře zase nezávisle na ostatních. Výchozí stav postav je pro každou skupinu stejný - je to stav v okamžiku deaktivace multivesmíru. Stav před aktivací multivesmíru nehraje roli.
+● Opakovanou aktivací a deaktivací multivesmíru je možné kumulovat spící postavy stejného typu, ale proč by to kdo dělal?
+"""
+
+[[rule]]
+id = "linie-patro-1"
+name = "Dějová linie: patro 1"
+text = "Získat kus drátu (MefiKarel) -> Detektiv z něj udělá paklíč (Detektiv) -> Klíč k patru 2 (Detektiv)"
+
+[[rule]]
+id = "linie-patro-2"
+name = "Dějová linie: patro 2"
+text = "Získat šíp lásky (Eros) -> Zasáhnout Ježíše -> Sex Ježíš a Asmodeus -> Klíč k patru 3 (Asmodeus)"
+
+[[rule]]
+id = "linie-patro-3"
+name = "Dějová linie: patro 3"
+text = "Vyslechnout si popis pekla (Faktoriál) -> Popsat peklo (Butters) -> Dokonalý scénář (Butters) -> Klíč k patru 4 (Evžen)"
+
+[[rule]]
+id = "linie-patro-4"
+name = "Dějová linie: patro 4"
+text = "Získat svatební smlouvu (Jan Hus) -> Získat šíp lásky (Eros) -> Zasáhnout Zlatovlásku -> Oddat Zlatovlásku a Lorda Farquaada (Zlatovláska, Lord Farquaad) -> Získat bažinu (Lord Farquaad) -> Ukázat doklad o vlastnictví bažiny (Jan Hus) -> Klíč k patru 5 (Jan Hus)"
+
+[[rule]]
+id = "linie-patro-5"
+name = "Dějová linie: patro 5"
+text = "Vidět cut-scene s Doomslayerem -> Postava, co uvede Doomslayera, vysvětlí, jak se dostat do mlhy -> Zjistit, že MefiKarel není Karel-agent (Jolanda) -> MefiKarel chce, aby Romeo přivedl Karla-agenta (MefiKarel) -> Doomslayer minihra -> předložit Karla-agenta MefiKarlovi (MefiKarel) -> Klíč k patru 6"
+
+[[rule]]
+id = "linie-patro-6"
+name = "Dějová linie: patro 6"
+text = "Vyslechnout si scénku mezi MefiKarlem a Karlem-agentem -> Zjistit, že Karel potřebuje zabít Ježíše (Karel-agent) -> Zjistit, jak se dá zabít Ježíš (Nietsche) -> Souhrn všech vědeckých poznatků (Faust) -> Zabít Ježíše -> Klíč k patru 7 (Karel-agent)"
+
+[[rule]]
+id = "linie-patro-7"
+name = "Dějová linie: patro 7"
+text = "Vyslechnout hinty, že Romeo musí obětovat sebe sama (MefiKarel, Thanatos, Freud, Faust) -> Uzavřít smlouvu s MefiKarlem -> Klíč k patru 8 (MefiKarel)"
+
+[[rule]]
+id = "linie-patro-8"
+name = "Dějová linie: patro 8"
+text = "Získat prsten (Frodo) -> Hodit ho do ohně (Plamen) -> Sauron povstal (Sauron) -> Do prdele (Romeo) -> Klíč k patru 9 (Sauron)"
+
+[[rule]]
+id = "linie-patro-9-varianta-1"
+name = "Dějová linie: patro 9 (varianta 1)"
+text = "Uzavřít smlouvu, že se Romeo vzdá Julie ve prospěch Parida (Kecal) - > Zabít Parida (Paris) -> Vypadne Paridova krev (Paris) -> Krevní test (Astaroth) -> Získat Potvrzení o příbuznosti (Astaroth) -> Prokázat, že Romeo je potomek Priamův (Kecal) -> Příkaz k vydání Julie (Kecal) -> Předat příkaz (Správce nevěstince) -> Předat příkaz (Satan) -> Satan předá Julii"
+
+[[rule]]
+id = "linie-patro-9-varianta-2"
+name = "Dějová linie: patro 9 (varianta 2)"
+text = "Persefona chce vědět, jestli je v pekle nejkrásnější (Persefona) -> Zrcadlo říká, že Sněhurka je krásnější (Lord Farquaad) -> Persefona vydá otrávené jablko (Persefona) -> Uspat Sněhurku (Sněhurka) -> Persefona vydá Rozvodové papíry (Persefona) -> Cartman vydá Petici proti Satanovi (Cartman) -> Podpisy od 5 démonů -> Předat petici (Satan) -> Satan předá Julii"
+
+[[rule]]
+id = "linie-patro-9-varianta-3"
+name = "Dějová linie: patro 9 (varianta 3)"
+text = "Zatajit Paridovi, že Romeo miluje Julii (Paris) -> Dostat Zlaté jablko (Paris) -> Předat ho Persefoně (Persefona) -> Požádat ji o krásu pro Psyché (Persefona) -> Dostat Černou krabičku (Persefona) -> Zabít 3 démony -> Dostat vodku (Bogdan Boner) -> Aktivovat multivesmír (Rick Sanchez) -> Domluvit s jiným týmem, aby uspal svoji Julii -> Zabít všechny démony -> Dostat Vodku delux (Bogdan Boner) -> Deaktivovat multivesmír (Rick Sanchez) -> Uspat Julii pomocí Černé krabičky (Julie) -> Dostat Vodku delux (Bogdan Boner) -> Aktivovat multivesmír -> Druhý tým probudí Julii -> Předat item “Spící Julie” správci nevěstince (Správce nevěstince) -> Správce vás dovede za Satanem -> Satan předá Julii"
+
+[[rule]]
+id = "linie-patro-9-varianta-4"
+name = "Dějová linie: patro 9 (varianta 4)"
+text = "Zjistit, čí chtíč chce Asmodeus ukojit (Asmodeus) -> Získat Trauma (Thanatos) -> Získat Ucelenou teorii psychologie (Freud) -> Získat Chirurgické náčiní (Faust) -> Vyoperovat srdce Detektiva (Detektiv) -> Uspokojit chtíč Koledy (Koleda) -> Vyoperovat srdce Euridiky (Euridika) -> Uspokojit chtíč Ivana Mládka (Ivan Mládek) -> Sex Satan a Julie -> Získat Příkaz k propuštění Julie (Asmodeus) -> Předat příkaz (Správce nevěstince) -> Předat příkaz (Satan) -> Satan předá Julii"

@@ -1,0 +1,6 @@
+[action]
+title = "Všichni králové spoutaní"
+owners = ["zmikund"]
+needs = ["klic-k-patru-6", "kralove-spoutani"]
+gives = ["zmikundova-podpora"]
+text = "(#)"

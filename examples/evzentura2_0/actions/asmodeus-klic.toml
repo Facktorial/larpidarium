@@ -1,0 +1,6 @@
+[action]
+title = "Sex Ježíše a Asmodea"
+owners = ["asmodeus", "jezis-kristus"]
+needs = ["klic-k-patru-2", "jezis-zamilovany"]
+gives = ["klic-k-patru-3"]
+text = "Asmodeus to musí vidět (nebo se účastnit)."

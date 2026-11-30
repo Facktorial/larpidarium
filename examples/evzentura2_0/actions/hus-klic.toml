@@ -1,0 +1,5 @@
+[action]
+title = "Doklad o vlastnictví bažiny pro Jana Husa"
+owners = ["jan-hus"]
+needs = ["klic-k-patru-4", "doklad-o-vlastnictvi-baziny"]
+gives = ["klic-k-patru-5"]

@@ -1,0 +1,6 @@
+[action]
+title = "Rick Sanchez dostane Vodku Delux: konec multivesmíru"
+owners = ["rick-sanchez"]
+needs = ["klic-k-patru-6", "multivesmir-aktivni", "vodka-delux"]
+gives = ["multivesmir-deaktivovan"]
+text = "(#)"

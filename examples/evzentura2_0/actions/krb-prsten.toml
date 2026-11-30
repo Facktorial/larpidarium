@@ -1,0 +1,6 @@
+[action]
+title = "Krb dostane Prsten Moci: je to Sauron"
+owners = ["krb-sauron"]
+needs = ["prsten-moci"]
+gives = ["klic-k-patru-9", "sauron-povstal"]
+text = "Vyjeví pravou podstatu, vysvětlí pravidla války se Sauronem a dá půl minuty náskok."

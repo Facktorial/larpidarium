@@ -1,0 +1,5 @@
+[action]
+title = "Butters si představí správně popsaný scénář"
+owners = ["butters"]
+needs = ["klic-k-patru-3", "popis-pekla"]
+gives = ["dokonaly-scenar"]

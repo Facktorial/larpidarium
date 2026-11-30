@@ -1,0 +1,5 @@
+[action]
+title = "Kecal platí za sňatek"
+owners = ["kecal"]
+needs = ["klic-k-patru-8", "svatebni-smlouva"]
+gives = ["penize"]

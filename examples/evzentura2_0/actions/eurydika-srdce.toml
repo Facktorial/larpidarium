@@ -1,0 +1,5 @@
+[action]
+title = "Chirurgické náčiní na Eurydiku"
+owners = ["eurydika"]
+needs = ["klic-k-patru-8", "chirurgicke-nacini"]
+gives = ["srdce-euridiky"]

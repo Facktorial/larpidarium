@@ -1,0 +1,13 @@
+[decision]
+title = "Uspat Jana Husa"
+owners = ["jan-hus"]
+
+[[decision.option]]
+label = "Otráveným jablkem"
+needs = ["klic-k-patru-4", "otravene-jablko"]
+gives = ["spici-jan-hus"]
+
+[[decision.option]]
+label = "Černou krabičkou"
+needs = ["klic-k-patru-4", "cerna-krabicka"]
+gives = ["spici-jan-hus"]

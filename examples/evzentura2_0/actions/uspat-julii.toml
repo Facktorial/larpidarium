@@ -1,0 +1,6 @@
+[action]
+title = "Uspat Julii Černou krabičkou (přes multivesmír)"
+owners = ["julie"]
+needs = ["klic-k-patru-9", "cerna-krabicka", "multivesmir-aktivni"]
+gives = ["spici-julie"]
+text = "Cesta vede přes multivesmír: jiný tým uspí svoji Julii."

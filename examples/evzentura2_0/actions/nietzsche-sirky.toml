@@ -1,0 +1,6 @@
+[action]
+title = "Romeo se stal Prométheem"
+owners = ["friedrich-nietsche"]
+needs = ["klic-k-patru-5", "krabicka-sirek"]
+gives = ["zivot"]
+text = "(#)"

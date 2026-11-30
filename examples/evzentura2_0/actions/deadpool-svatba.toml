@@ -1,0 +1,6 @@
+[action]
+title = "Deadpool se ožení s lordem Farquaadem"
+owners = ["deadpool", "lord-farquaad"]
+needs = ["klic-k-patru-4", "svatebni-smlouva"]
+gives = ["deadpool-vysvobozen"]
+text = "Farquaad se v zrcadle potají dívá na Deadpoola; Romeo si toho musí všimnout sám."

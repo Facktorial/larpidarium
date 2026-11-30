@@ -1,0 +1,13 @@
+[person]
+name = "Santa Klaus"
+role = "npc"
+played_by = "org-x"
+room = "patro-8"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+Odpočívá po Vánocích, měl teď spoustu práce. Když dostane seznam osob, co zaprodaly svoji duši, plácne se do čela, prý na ně úplně zapomněl. Všem jim chtěl k Vánocům nadělit nové duše, když o ty staré přišli. Romeovi vydá tolik itemů “Duše”, kolik je na seznamu jmen (ani nekontroluje, jestli jména skutečně odpovídají postavám, které zaprodaly duši). Romeo je má předat právoplatným majitelům.
+Požaduje:
+Nabízí: Duše
+"""

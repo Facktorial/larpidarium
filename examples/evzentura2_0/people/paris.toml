@@ -1,0 +1,16 @@
+[person]
+name = "Paris"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-7"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Paris z Trojské války a současně Paris z Romea a Julie. Chystá se unést Julii ze Satanovy moci a uprchnout s ní. Jedná podle toho, jestli Romeo prozradí, že je Juliin milenec:
+A. Pokud se Romeo prozradí, Paris ho vyzve na souboj (meče dodá) a umře, vydá “Paridovu krev”.
+B. Pokud Romeo svůj vztah k Julii zatají, Paris dá Romeovi “Zlaté jablko” (které má být předáno nejkrásnější ženě), aby ho Romeo předal Persefoně. Jeho plán je, že tím Persefonu dojme a ta mu pomůže Julii unést.
+Požaduje:
+Nabízí: Paridova krev, Zlaté jablko
+Defaultně přitahován kým: Julie
+"""

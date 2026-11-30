@@ -1,0 +1,19 @@
+[person]
+name = "Steve Jobs"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-4"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Opakovaně dává Romeovi Apple produkty, aby pro ně Romeo našel zákazníky. Výtěžek z prodeje si Romeo může nechat, Steve Jobs z toho má reklamu. Prodává a nakupuje akcie Applu. Cena nákupu je vždycky stejná jako cena prodeje, ale mění se podle fáze hry (podle nejzazšího patra, kterého bylo dosaženo).
+Patro IV: 1 akcie = 100 zlatých
+Patro V: 1 akcie = 150 zlatých
+Patro VI: 1 akcie = 200 zlatých
+Patro VII: 1 akcie = 250 zlatých
+Patro VIII: 1 akcie = 300 zlatých
+Patro IX: 1 akcie = 50 zlatých (cena spadla, protože je válka)
+Požaduje: Apple akcie
+Nabízí: Apple akcie, Apple Watch, Apple AirPods, Apple TV, Apple iPad, Apple iPhone, Apple MacBook
+"""

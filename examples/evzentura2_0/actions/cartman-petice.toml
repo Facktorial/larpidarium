@@ -1,0 +1,6 @@
+[action]
+title = "Cartman dostane Rozvodové papíry"
+owners = ["eric-cartman"]
+needs = ["klic-k-patru-8", "rozvodove-papiry"]
+gives = ["petice-proti-satanovi"]
+text = "Svolává revoluci. (#)"

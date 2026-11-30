@@ -1,0 +1,14 @@
+[person]
+name = "Satan"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-9"
+
+[person.sheet]
+status = "Status: D – démon."
+poznamky = """
+Sedí v nevěstinci na dně pekla. Je spoutaný, protože čeká BDSM s Julií. Nestará se o nic, ani o to, že mu peklo přebírá Sauron. Nepohnou jím ani “Rozvodové papíry”, Satan nad nimi jen mávne rukou, ani o ně se nestará. Když mu Romeo nabízí seznam postav, co zaprodaly svoji duši, Satan neví, o co jde, prý žádný takový seznam nechtěl. Když mu Romeo zařídí sex s Julií, Satan vydá item “Chtíč Satana ukojen”. Jediný item, který ho přinutí spolupracovat, je “Petice proti Satanovi”, když je podepsaná pěti démony. Když ji Romeo předloží, Satan je rozrušen, chce se vyprostit z pout, Romeo musí předložit “Vysvobození” (pokud to neudělal předtím) (#). Když je Satan volný, uklidní se, s chladnou hlavou začne rozmýšlet, jak potlačí revoluci. Jakoby mimochodem si vzpomene, že Romeo chtěl Julii, přejde k propuštění Julie. Když Romeo předloží “Příkaz k propuštění Julie” s podpisem od Správce nevěstince, Satan taky potřebuje “Vysvobození”, aby se uvolnil z pout (#). Pak přejde k propuštění Julie. Propuštění Julie: Satan důstojně slíbí Romeovi, že Julie je propuštěna z pekla. Dovede Romea k Julii, pak s Romeem a Julií dojde na kraj pekla (vchod do objektu). Vypráví při tom o Orfeovi a Eurydice. Prý chce vyzkoušet, jestli se lidé poučili, udělají to stejně. Romeo musí jít první, Julie půjde za ním, ale Romeo se nesmí ohlédnout, dokud nedojde do mlhy (předem dané místo), jinak o Julii přijde. Ve skutečnosti nechá Romea vyrazit a pak se s Julií vrátí sám na objekt do hry. Aby bylo možné provést propuštění Julie, musí být Julie ve stavu “spoutaná”. Pokud není “spoutaná”, Satan ji odmítne propustit a dá Romeovi instrukce, co má udělat.
+Požaduje: Rozvodové papíry, Vysvobození
+Nabízí: Chtíč Satana ukojen
+Defaultně přitahován kým: Persefona, Julie
+"""

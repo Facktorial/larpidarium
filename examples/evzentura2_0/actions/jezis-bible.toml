@@ -1,0 +1,5 @@
+[action]
+title = "Ježíš vydá Bibli"
+owners = ["jezis-kristus"]
+needs = ["klic-k-patru-2"]
+gives = ["bible"]

@@ -1,0 +1,6 @@
+[action]
+title = "Sňatek Zlatovlásky a Lorda Farquaada"
+owners = ["lord-farquaad", "zlatovlaska"]
+needs = ["klic-k-patru-4", "zlatovlaska-zamilovana", "svatebni-smlouva"]
+gives = ["doklad-o-vlastnictvi-baziny"]
+text = "Z lorda se stává král Farquaad; sňatek se Zlatovláskou působí jako pouta."

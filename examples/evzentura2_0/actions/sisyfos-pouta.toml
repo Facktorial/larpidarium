@@ -1,0 +1,5 @@
+[action]
+title = "Sisyfos dá Sisyfova pouta (na požádání)"
+owners = ["sisyfos"]
+needs = ["klic-k-patru-3"]
+gives = ["sisyfova-pouta"]

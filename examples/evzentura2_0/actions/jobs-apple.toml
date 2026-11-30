@@ -1,0 +1,5 @@
+[action]
+title = "Steve Jobs dá Apple produkty k prodeji"
+owners = ["steve-jobs"]
+needs = ["klic-k-patru-4"]
+gives = ["apple-watch", "apple-airpods", "apple-tv", "apple-ipad", "apple-iphone", "apple-macbook"]

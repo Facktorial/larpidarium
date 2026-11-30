@@ -1,0 +1,19 @@
+[decision]
+title = "Satan propustí Julii"
+owners = ["satan"]
+text = "Satan musí být vysvobozen z pout. Romeo jde první a nesmí se ohlédnout."
+
+[[decision.option]]
+label = "Podepsaný Příkaz k propuštění Julie"
+needs = ["klic-k-patru-9", "prikaz-podepsany", "vysvobozeni"]
+gives = ["julie-propustena"]
+
+[[decision.option]]
+label = "Petice podepsaná pěti démony"
+needs = ["klic-k-patru-9", "petice-podepsana", "vysvobozeni"]
+gives = ["julie-propustena"]
+
+[[decision.option]]
+label = "Správce ohlásil Spící Julii"
+needs = ["klic-k-patru-9", "spravce-ohlasil", "vysvobozeni"]
+gives = ["julie-propustena"]

@@ -1,0 +1,13 @@
+[person]
+name = "Děda Vševěda"
+role = "npc"
+played_by = "org-x"
+room = "patro-1"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Děda Vševěda ze hry Dlouhý Široký a Krátkozraký - je senilní, mluví pomalu, zdlouhavě a mimo kontext. Romeo s ním musí mluvit ve verších, jinak se Děda Vševěda rozčílí. Děda Vševěda varuje Romea před Sauronem, prý se s ním Romeo setká v posledním patře. Když s ním Romeo jedná slušně a ve verších a zazpívá písničku, děda Vševěda vydá “Požehnání děda Vševěda” (#).
+Požaduje:
+Nabízí: Požehnání Děda Vševěda
+"""

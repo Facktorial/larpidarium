@@ -1,0 +1,5 @@
+[action]
+title = "Detektiv udělá z drátu paklíč"
+owners = ["detektiv"]
+needs = ["kus-dratu"]
+gives = ["klic-k-patru-2"]

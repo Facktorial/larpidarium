@@ -1,0 +1,13 @@
+[person]
+name = "Král Artuš"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-5"
+
+[person.sheet]
+status = "Status: Ž – živý (do pekla se dostal jiným způsobem)."
+poznamky = """
+Říká, že střeží nejvzácnější poklad světa na místě, kde ho nikdo nebude hledat - v pekle. Poklad může získat jedině ten, kdo je třikrát požehnaný. Požaduje “Požehnání Děda Vševěda”, “Požehnání Ježíše Krista” a “Požehnání Jana Husa”. Když je dostane, vydá “Svatý grál”, který nemá žádnou další úlohu v rámci hry (#). Je mu nepříjemné, když někdo říká “Ni”. Když mu Romeo hodně říká “Ni”, Artuš vydá “Křovinu” (#). Shání kokosy, aby mohl jezdit na koni. Romeo se má zeptat Persefony, která je bohyně úrody, jestli by mu nějaké kokosy nevěnovala. Persefona mu pošle vlaštovky. Král Artuš za to vydá item “Diplomacie” (#).
+Požaduje: Požehnání Děda Vševěda, Požehnání Ježíše Krista, Požehnání Jana Husa, Vlaštovky
+Nabízí: Svatý grál, Křovina, Diplomacie
+"""

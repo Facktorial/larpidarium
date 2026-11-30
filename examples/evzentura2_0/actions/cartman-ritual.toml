@@ -1,0 +1,6 @@
+[action]
+title = "Cartmanův rituál s Biblí"
+owners = ["eric-cartman"]
+needs = ["klic-k-patru-8", "bible"]
+gives = ["cartman-volny"]
+text = "Hráč, který sedne do kotle, končí hru."

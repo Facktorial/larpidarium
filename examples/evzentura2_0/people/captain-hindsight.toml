@@ -1,0 +1,13 @@
+[person]
+name = "Captain Hindsight"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-3"
+
+[person.sheet]
+status = "Status: U – uzavřel smlouvu s peklem, musí tu sloužit."
+poznamky = """
+Když mu Romeo popíše svoji situaci (jako že má s něčím nějaký problém), Captain Hindsight mu řekne, co Romeo udělal špatně, ale neřekne, jak to napravit. Jeho rady mají být Romeovi k ničemu. Captain Hindsight si dělá evidenci, kolik rad už kterému týmu dal. Při každé třetí radě, co danému týmu dává, vydá “Odlákání pozornosti” (#) (lze vydat libovolný počet).
+Požaduje:
+Nabízí: Odlákání pozornosti
+"""

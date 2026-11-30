@@ -1,0 +1,15 @@
+[person]
+name = "Butters"
+role = "npc"
+played_by = "org-x"
+room = "patro-3"
+
+[person.sheet]
+status = "Status: M – mrtvý (umřel a probudil se z mlhy)."
+poznamky = """
+Je vyvolený vyšší mocí, že si umí představit cokoli, co je mu dostatečně dobře popsáno. Co si Butters představí, to se zhmotní. Do tvorby adventury (patro 3) neměl být nijak zapojen, proto svou pomoc nenabízí.
+Patro 3: Když Romeo správně popíše, jak si Faktoriál představuje scénář, a poprosí Butterse, aby si scénář představil, Butters vydá “Dokonalý scénář k adventuře”. Když mu to Romeo popíše špatně, Butters vydá “Dobrý scénář k adventuře”, který Faktoriál neuzná.
+Patro 4-9: Když Romeo chce, aby Butters použil svoji schopnost, Butters odmítá, protože mu to Faktoriál zakázal a Butters se bojí, že by dostal zaracha. Nenechá se zviklat ani výhrůžkami smrtí. Leda když Romeo přijde s nějakým opravdu kreativním způsobem, jak Butterse přesvědčit, Butters může nechat zhmotnit nějaký item (ne item hodnoty 5, ani ne klíč k žádnému patru!). V takovém případě ale od té chvíle až do konce hry přestává interagovat, protože má zaracha.
+Požaduje:
+Nabízí: Dobrý scénář k adventuře, Dokonalý scénář k adventuře
+"""

@@ -1,0 +1,14 @@
+[person]
+name = "Eros"
+role = "npc"
+played_by = "org-dalibor"
+room = "patro-2"
+
+[person.sheet]
+status = "Status: D – démon."
+poznamky = """
+Střílí šípy lásky a lhostejnosti. Rozdává jich libovolný počet, ne přímo na požádání, spíš podle nálady (#). Miluje Psyché, ale skrývá se před ní, protože ho Psyché předtím neposlechla a viděla ho, když měli rande potmě a on nechtěl být viděn. Když mu Romeo předloží “Spící Psyché”, Eros změní názor a chce s ní uzavřít sňatek. Vydá “Vysvobození”, aby ji Romeo šel zachránit. Klidně hned podepíše svatební smlouvu, když to Romeo navrhne.
+Požaduje: spící Psyché
+Nabízí: Šíp lásky, šíp lhostejnosti, Vysvobození
+Defaultně přitahován kým: Psyché
+"""

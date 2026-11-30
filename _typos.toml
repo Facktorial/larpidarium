@@ -33,3 +33,7 @@ daty = "daty"
 musel = "musel"
 policie = "policie"
 tlak = "tlak"
+# Czech words without diacritics from examples/evzentura2_0
+rady = "rady"
+objekt = "objekt"
+sice = "sice"

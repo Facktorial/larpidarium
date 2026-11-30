@@ -1,0 +1,34 @@
+[decision]
+title = "Proplížit se kolem Doomslayera a přivést Karla-agenta z mlhy"
+owners = ["mefikarel"]
+text = "Minihra s Doomslayerem (viz pravidlo Doomslayer); každou kartu lze během jednoho pokusu zahrát jednou."
+
+[[decision.option]]
+label = "Bez karet"
+needs = ["mefikarel-priznal"]
+gives = ["karel-agent-priveden"]
+
+[[decision.option]]
+label = "S kartou Kamufláž"
+needs = ["mefikarel-priznal", "kamuflaz"]
+gives = ["karel-agent-priveden"]
+
+[[decision.option]]
+label = "S kartou Odlákání pozornosti"
+needs = ["mefikarel-priznal", "odlakani-pozornosti"]
+gives = ["karel-agent-priveden"]
+
+[[decision.option]]
+label = "S kartou Hypnóza"
+needs = ["mefikarel-priznal", "hypnoza"]
+gives = ["karel-agent-priveden"]
+
+[[decision.option]]
+label = "S kartou Diplomacie"
+needs = ["mefikarel-priznal", "diplomacie"]
+gives = ["karel-agent-priveden"]
+
+[[decision.option]]
+label = "S kartou LP Ivana Mládka"
+needs = ["mefikarel-priznal", "lp-ivana-mladka"]
+gives = ["karel-agent-priveden"]

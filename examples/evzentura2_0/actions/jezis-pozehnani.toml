@@ -1,0 +1,6 @@
+[action]
+title = "Ježíš polituje Ukřižovanou Sněhurku"
+owners = ["jezis-kristus"]
+needs = ["klic-k-patru-2", "ukrizovana-snehurka"]
+gives = ["pozehnani-jezise-krista"]
+text = "(#)"

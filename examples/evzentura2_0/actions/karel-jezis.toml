@@ -1,0 +1,5 @@
+[action]
+title = "Karel-agent potřebuje zabít Ježíše"
+owners = ["karel-agent"]
+needs = ["klic-k-patru-6", "scenka-karlu"]
+gives = ["karel-chce-zabit-jezise"]

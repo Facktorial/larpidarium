@@ -1,0 +1,6 @@
+[action]
+title = "Seznam postav, které uzavřely smlouvu s peklem"
+owners = ["faust"]
+needs = ["klic-k-patru-6"]
+gives = ["seznam-zaprodanych-dusi"]
+text = "Má ho dostat Satan."

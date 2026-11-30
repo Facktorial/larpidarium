@@ -1,0 +1,5 @@
+[action]
+title = "Zmikundovu podporu vyměnit za Útok"
+owners = ["zmikund"]
+needs = ["klic-k-patru-6", "zmikundova-podpora"]
+gives = ["utok"]

@@ -1,0 +1,13 @@
+[person]
+name = "Ježíš Kristus"
+role = "npc"
+played_by = "org-sisi"
+room = "patro-2"
+
+[person.sheet]
+status = "Status: S – speciální."
+poznamky = """
+Mluví latinsky, má automatický překladač hlasu - to musí zmínit. Přijel do pekla, aby vykoupil všechno zlo, co tam je. Ve výsledku to vypadá tak, že vykupuje jablka (jablko a zlo se řeknou latinsky stejně). Za každý item, co má v názvu “jablko” (včetně produktů Apple), Ježíš vydá 50 zlatých. Ve svém vyjadřování je nekonečně shovívavý, ale zároveň neskutečně nudný. Kdykoli se ho Romeo pokusí zabít pistolí, Ježíš přežije a vydá “Vysvobození” (#). Ježíš náboje neprodává, ale je ochoten je na požádání vysvětit (z itemu “Náboj” udělá “Vysvěcený náboj”) (#). Když mu Romeo předloží “Souhrn všech vědeckých poznatků”, Ježíš umře. Item Romeovi zůstává, dá se použít znovu. Ježíš si spustí stopky a přesně za 20 minut zase ožívá (má schopnost resurekce). Když Romeo předloží “Ukřižovanou Sněhurku”, Ježíš ji polituje a vydá “Požehnání Ježíše Krista” (#). Tuto nabídku může i předem inzerovat. Na požádání vydá „Bibli“.
+Požaduje: Otrávené jablko, Zlaté jablko, Apple produkty, Náboj, Souhrn všech vědeckých poznatků
+Nabízí: Peníze, Vysvobození, Vysvěcený náboj, Požehnání Ježíše Krista, Bible
+"""

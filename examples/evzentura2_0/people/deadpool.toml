@@ -1,0 +1,14 @@
+[person]
+name = "Deadpool"
+role = "npc"
+played_by = "org-evzen"
+room = "patro-1"
+
+[person.sheet]
+status = "Status: U – uzavřel smlouvu s peklem, musí tu sloužit."
+poznamky = """
+Zjevuje se v kouzelném zrcadle a dává Romeovi rady do hry, ne z hlediska příběhu, ale z hlediska efektivního dokončení. Do zrcadla je zakletý, může být vysvobozen, když se ožení s lordem Farquaadem. Při prvním setkání Romeovi předá “Pytel s odpadky”, ať ho Romeo spálí. (#) Je ochoten prodat nějaké své vybavení, konkrétně “Náboje” za 100 zlatých na kus a “Pistoli” za 500 zlatých na kus.
+Požaduje: Peníze
+Nabízí: Pytel s odpadky, Náboj, Pistole
+Defaultně přitahován kým: Všichni
+"""
