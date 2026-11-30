@@ -802,6 +802,38 @@ pub(crate) fn cycle(current: Option<&str>, edit: &CycleEdit) -> EditResult<Strin
     Ok(doc.to_string())
 }
 
+/// New text of `cycles.toml` with `thing` added to (or, with `remove`, taken from) what starts the
+/// cycle `cycle_id` (its `needs`).
+pub(crate) fn cycle_needs(
+    current: &str,
+    cycle_id: &Id,
+    thing: &Id,
+    remove: bool,
+) -> EditResult<String> {
+    let mut doc = parse(Some(current), "cycles.toml")?;
+    let t = entry(&mut doc, "cycle", cycle_id.as_str(), false)?;
+    let list = t
+        .entry("needs")
+        .or_insert_with(|| Item::Value(Value::Array(Array::new())));
+    let Some(array) = list.as_array_mut() else {
+        return refuse("`needs` of the cycle is not a list");
+    };
+    let at = array
+        .iter()
+        .position(|v| v.as_str() == Some(thing.as_str()));
+    match (at, remove) {
+        (None, false) => array.push(thing.as_str()),
+        (Some(i), true) => {
+            array.remove(i);
+        }
+        _ => {}
+    }
+    if array.is_empty() {
+        t.remove("needs");
+    }
+    Ok(doc.to_string())
+}
+
 /// New text of `cycles.toml` with the kind of cycle added or changed.
 pub(crate) fn cycle_kind(current: Option<&str>, edit: &CycleKindEdit) -> EditResult<String> {
     let kind_id = id(&edit.id)?;

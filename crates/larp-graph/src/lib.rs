@@ -242,6 +242,8 @@ pub struct CycleView {
     pub from: String,
     /// Last world segment id.
     pub to: String,
+    /// What starts the cycle (item and info ids); the viewer draws an arrow from what gives it.
+    pub needs: Vec<String>,
     /// Time range in ticks, as (start, end); `None` if its segments do not resolve.
     pub span: Option<(u32, u32)>,
     /// Step at which the hero dies, if they do.
@@ -331,6 +333,7 @@ fn cycles(game: &Game, timeline: Option<&layout::Timeline<'_>>) -> Vec<CycleView
                 text: c.text.clone(),
                 from: c.from.get_ref().to_string(),
                 to: c.to.as_ref().unwrap_or(&c.from).get_ref().to_string(),
+                needs: c.needs.iter().map(|r| r.get_ref().to_string()).collect(),
                 span: time::cycle(game, c).map(|s| (s.start, s.end)),
                 death_step: hero.and_then(|h| match h.death() {
                     Some(Death::Step(k)) => Some(*k),

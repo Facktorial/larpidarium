@@ -393,6 +393,7 @@ pub(crate) fn schemas() -> Vec<Schema> {
                         "hero": reference("the character who goes through it"),
                         "from": reference("the world segment where it starts"),
                         "to": reference("the world segment where it ends (default: from)"),
+                        "needs": refs("items or info that start it, given by an action or option"),
                         "color": color(), "text": text("Notes for organizers."),
                     })), "[[cycle]]: one hero's journey on the world timeline."),
                 }),

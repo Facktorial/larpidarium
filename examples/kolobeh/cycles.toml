@@ -36,6 +36,8 @@ name = "Komisař: Složka Koloběh"
 kind = "vysetrovani"
 hero = "komisar"
 from = "noc-2"
+# What starts it: the visit to the bar in night 1.
+needs = ["komisar-podezira"]
 color = "#2e7d32"
 text = "Komisař bere obálky, ale dvě mrtvá těla mu nedají spát. Vyslechne taxikáře, na pohřbu zpěvačky ho postřelí a v nemocnici, za přítomnosti sestry, rozhodne, co s pravdou: uloží knihu do archivu (má-li ji taxikář), zapíše pravdu do složky, nebo vezme obálku. Hráč se vrací jako mladý komisař."
 

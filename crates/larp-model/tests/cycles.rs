@@ -679,3 +679,40 @@ fn kinds_whose_steps_do_not_share_a_time_axis_are_a_warning() {
         checked.diagnostics
     );
 }
+
+#[test]
+fn what_starts_a_cycle_is_checked_and_counts_as_needed() {
+    let cycles = format!("{CYCLES}needs = [\"klic\"]\n");
+    let start = "[action]\nsegment = \"one\"\ntitle = \"Najde klíč\"\nowners = [\"a\"]\ngives = [\"klic\"]\n";
+    let item = "[[item]]\nid = \"klic\"\nname = \"Klíč\"\n";
+    let g = game(&[
+        ("cycles.toml", &cycles),
+        ("actions/najde.toml", start),
+        ("items.toml", item),
+    ]);
+    // Only the cycle needs the key, and that is enough: no "never needed".
+    assert_eq!(cycle(&g, "long").needs.len(), 1);
+    let unknown = format!("{CYCLES}needs = [\"nikde\"]\n");
+    let checked = run(&[("cycles.toml", &unknown)]);
+    assert!(
+        has(&checked, Severity::Error, "nikde"),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
+fn a_cycle_start_that_nothing_gives_is_reported() {
+    let cycles = format!("{CYCLES}needs = [\"klic\"]\n");
+    let item = "[[item]]\nid = \"klic\"\nname = \"Klíč\"\n";
+    let checked = run(&[("cycles.toml", &cycles), ("items.toml", item)]);
+    assert!(
+        has(
+            &checked,
+            Severity::Warning,
+            "starts the cycle `long`, but nothing gives it"
+        ),
+        "{:?}",
+        checked.diagnostics
+    );
+}

@@ -608,6 +608,7 @@ fn check_cycle_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<
             .chain(cycle.to.clone())
             .collect();
         check_refs(&when, file, &[Kind::Segment], "segment", registry, diags);
+        check_refs(&cycle.needs, file, THING, "item or info", registry, diags);
         if let Some(kind) = &cycle.kind {
             let kind = std::slice::from_ref(kind);
             check_refs(
@@ -883,15 +884,39 @@ fn check_room_tree(game: &Game, diags: &mut Vec<Diagnostic>) {
     }
 }
 
+/// Warns at every cycle `needs` naming `id`, which nothing gives.
+fn cycle_start_not_given(game: &Game, id: &Id, diags: &mut Vec<Diagnostic>) {
+    for cycle in &game.cycles {
+        for r in cycle.needs.iter().filter(|r| r.get_ref() == id) {
+            diags.push(
+                Diagnostic::warning(
+                    "cycles.toml",
+                    Some(r.span()),
+                    format!(
+                        "`{id}` starts the cycle `{}`, but nothing gives it",
+                        cycle.id.get_ref()
+                    ),
+                )
+                .about(Topic::Missing)
+                .with_help(format!(
+                    "add `{id}` to `gives` of the action that starts it, or remove it from the cycle's `needs`"
+                )),
+            );
+        }
+    }
+}
+
 fn check_flow(game: &Game, steps: &[Step<'_>], diags: &mut Vec<Diagnostic>) {
     let given: HashSet<&Id> = steps
         .iter()
         .flat_map(|s| s.gives)
         .map(Spanned::get_ref)
         .collect();
+    // What starts a cycle is needed too.
     let needed: HashSet<&Id> = steps
         .iter()
         .flat_map(|s| s.needs.iter().chain(s.uses))
+        .chain(game.cycles.iter().flat_map(|c| &c.needs))
         .map(Spanned::get_ref)
         .collect();
     let starting: HashSet<&Id> = things(game)
@@ -953,6 +978,7 @@ fn check_flow(game: &Game, steps: &[Step<'_>], diags: &mut Vec<Diagnostic>) {
                     );
                 }
             }
+            cycle_start_not_given(game, id, diags);
         } else if file == "info.toml" && (available || !thing.owners.is_empty()) {
             // Info is knowledge: it may just be said or shown, with no action needing it.
         } else if available && !needed.contains(id) && !thing.ending {

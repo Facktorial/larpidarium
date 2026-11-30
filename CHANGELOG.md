@@ -26,12 +26,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Fixed
 
+- With cycles, world cards placed by hand earlier (in this browser or in `layout.toml`) no longer
+  land in another segment's colour when segments widen: they are kept inside their own segment.
 - An opened cycle (columns view) no longer sticks out of its segment: segment columns widen to fit
   the cycles that run in them. In a game with cycles, world cards placed by hand may then sit left of
   their segment; drag them back, or drop their positions from `layout.toml`.
 
 ### Added
 
+- A cycle can say what starts it: `needs` in `[[cycle]]`, drawn as an arrow from the action or
+  option that gives it into the cycle's frame. Drop a link on a cycle's frame (collapsed, or outside
+  its steps) to set it; click the arrow to delete it. `POST /api/cycle/needs`.
 - **↦ Jen šipka** in a line's menu turns the info it carries into a plain connection (`link = true`,
   `POST /api/link/arrow`), so it leaves Dává/Potřebuje and the sheets; for links drawn before
   connections existed. Not offered for an info known from the start, an ending or a lock key.

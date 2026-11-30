@@ -256,6 +256,7 @@ name  = "Dokařův cyklus"
 hero  = "dokar"        # the character who goes through it
 from  = "noc-1"        # world segment where it starts
 to    = "noc-2"        # optional, where it ends (default: from)
+needs = ["vyhazov"]    # optional, what starts it: given by an action or option
 color = "#c0392b"      # optional, default: the hero's color
 text  = "…"            # optional, for organizers
 ```
@@ -294,9 +295,13 @@ from = "noc-1"
 `step`, `dies = <step>` and phases count the steps of the hero's own cycle. In the browser,
 **+ Cyklus** adds a cycle (in a game with no kind and no `steps`, it also makes the kind "Cesta hrdiny" with 8 steps), and the
 **Cykly** tab lists kinds with their steps and cycles, each with ✎ to edit (delete in the form: a
-kind once no cycle uses it, a cycle once nothing depends on it). Dragging a link onto a cycle opens
-a collapsed one; dropped into an empty spot of a step, it makes a new action there, connected. An
-opened cycle fits its time: the segments it runs in are widened for its step columns.
+kind once no cycle uses it, a cycle once nothing depends on it). A cycle's `needs` say what starts
+it: the graph draws an arrow from the action or option that gives it into the cycle's frame
+(`needs` counts as needed, and is not required by the actions in the cycle). Dragging a link onto a
+cycle's frame (collapsed, or outside its steps) sets this, with a new connection; dropped into an
+empty spot of a step of an opened cycle, it makes a new action there, connected. An opened cycle
+fits its time: the segments it runs in are widened for its step columns, and cards placed by hand
+are put back inside their segment when the page loads. A `needs` that nothing gives is a warning.
 
 ### Lives
 

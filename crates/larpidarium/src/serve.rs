@@ -444,6 +444,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/segment") => write_segment(dir, &req.body),
         ("POST", "/api/cycle") => write_cycle(dir, &req.body),
         ("POST", "/api/cycle/delete") => delete_cycle(dir, &req.body, "cycle"),
+        ("POST", "/api/cycle/needs") => write_cycle_needs(dir, &req.body),
         ("POST", "/api/cycle-kind") => write_cycle_kind(dir, &req.body),
         ("POST", "/api/cycle-kind/delete") => delete_cycle(dir, &req.body, "kind"),
         ("POST", "/api/person") => write_person(dir, &req.body),
@@ -1257,6 +1258,29 @@ fn delete_room(dir: &Path, raw: &str) -> Response {
     })
 }
 
+/// What starts a cycle, from the browser: `{cycle, thing, remove}`.
+#[derive(Deserialize)]
+struct CycleNeeds {
+    cycle: String,
+    thing: String,
+    #[serde(default)]
+    remove: bool,
+}
+
+/// Adds a thing to (or takes it from) what starts a cycle.
+fn write_cycle_needs(dir: &Path, raw: &str) -> Response {
+    let n: CycleNeeds = match body(raw) {
+        Ok(n) => n,
+        Err(response) => return response,
+    };
+    let (Ok(cycle), Ok(thing)) = (edit::id(&n.cycle), edit::id(&n.thing)) else {
+        return Response::refused("invalid id");
+    };
+    update(dir, &dir.join("cycles.toml"), |text| {
+        edit::cycle_needs(text.unwrap_or_default(), &cycle, &thing, n.remove)
+    })
+}
+
 /// Makes an info only a connection (`link = true`).
 fn info_as_link(dir: &Path, raw: &str) -> Response {
     let d: Delete = match body(raw) {
@@ -1283,21 +1307,24 @@ fn forget_link(dir: &Path, raw: &str) -> Response {
     let used = read_game_dir(dir).is_ok_and(|files| {
         let checked = larp_model::load(&files);
         checked.game.or(checked.draft).is_some_and(|g| {
-            g.nodes.values().any(|n| match n {
-                larp_model::model::Node::Action(a) => a
-                    .needs
-                    .iter()
-                    .chain(&a.uses)
-                    .chain(&a.gives)
-                    .any(|r| *r.get_ref() == id),
-                larp_model::model::Node::Decision(d) => d.options.iter().any(|o| {
-                    o.needs
+            g.cycles
+                .iter()
+                .any(|c| c.needs.iter().any(|r| *r.get_ref() == id))
+                || g.nodes.values().any(|n| match n {
+                    larp_model::model::Node::Action(a) => a
+                        .needs
                         .iter()
-                        .chain(&o.uses)
-                        .chain(&o.gives)
-                        .any(|r| *r.get_ref() == id)
-                }),
-            })
+                        .chain(&a.uses)
+                        .chain(&a.gives)
+                        .any(|r| *r.get_ref() == id),
+                    larp_model::model::Node::Decision(d) => d.options.iter().any(|o| {
+                        o.needs
+                            .iter()
+                            .chain(&o.uses)
+                            .chain(&o.gives)
+                            .any(|r| *r.get_ref() == id)
+                    }),
+                })
         })
     });
     if used {
@@ -2314,6 +2341,35 @@ mod tests {
         );
         let nothing = post(&dir, "/api/undo", "");
         assert_eq!(nothing.status, 400, "{}", text(&nothing));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn what_starts_a_cycle_is_added_and_taken_away() {
+        let dir = game_dir("cycle-needs");
+        fs::write(
+            dir.join("cycles.toml"),
+            "[[cycle]]\nid = \"c1\"\nname = \"C\"\nhero = \"brother-anselm\"\nfrom = \"x\" # hand\n",
+        )
+        .unwrap();
+        let add = r#"{"cycle":"c1","thing":"rumor-ghost"}"#;
+        assert_eq!(post(&dir, "/api/cycle/needs", add).status, 200);
+        assert_eq!(post(&dir, "/api/cycle/needs", add).status, 200);
+        let file = fs::read_to_string(dir.join("cycles.toml")).unwrap();
+        assert!(
+            file.contains(r#"needs = ["rumor-ghost"]"#) && file.contains("# hand"),
+            "{file}"
+        );
+        let remove = r#"{"cycle":"c1","thing":"rumor-ghost","remove":true}"#;
+        assert_eq!(post(&dir, "/api/cycle/needs", remove).status, 200);
+        let file = fs::read_to_string(dir.join("cycles.toml")).unwrap();
+        assert!(!file.contains("needs"), "{file}");
+        // A connection a cycle still needs is not forgotten.
+        assert_eq!(post(&dir, "/api/cycle/needs", add).status, 200);
+        let kept = post(&dir, "/api/link/forget", r#"{"id":"rumor-ghost"}"#);
+        assert_eq!(kept.status, 400, "{}", text(&kept));
+        let unknown = r#"{"cycle":"nic","thing":"rumor-ghost"}"#;
+        assert_eq!(post(&dir, "/api/cycle/needs", unknown).status, 400);
         fs::remove_dir_all(dir).unwrap();
     }
 

@@ -59,13 +59,13 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', onlyArrow: '↦ Jen šipka (skrýt z Dává/Potřebuje a z listů)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', anywhere: 'kdekoli (bez místa)', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', startsCycle: 'Spouští cyklus {x}', startCycleAsk: 'Spustí tohle cyklus „{x}“? (Šipka povede do cyklu; do akce v něm pusť šipku na akci nebo do prázdného místa kroku otevřeného cyklu.)', onlyArrow: '↦ Jen šipka (skrýt z Dává/Potřebuje a z listů)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', anywhere: 'kdekoli (bez místa)', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
       newPerson: '+ Postava', editPerson: 'Upravit postavu', hintsField: 'Dává nápovědy (mimo hru)',
       goalsField: 'Cíle (jeden na řádek)', secretsField: 'Tajemství (jedno na řádek)', linesHelp: 'zbytek listu (vzhled, minulost…) piš v souboru people/<id>.toml',
-      newCycle: '+ Cyklus', editCycle: 'Upravit cyklus', newCycleKind: '+ Druh cyklu', editCycleKind: 'Upravit druh cyklu', cycleKinds: 'Druhy cyklů', cycleKind: 'Druh cyklu', cycleKindHelp: 'Kterými kroky cyklus prochází. Druhy a jejich kroky se upravují na kartě Cykly.', stepsField: 'Kroky (jeden na řádek)', stepsHelp: 'Pořadí je pořadí kroků; akce v cyklu mají krok 1 až počet kroků.', stepsShort: 'kroků', gameSteps: 'Kroky z game.toml', heroJourney: 'Cesta hrdiny', heroJourneySteps: 'Ty|Potřeba|Odchod|Hledání|Nález|Cena|Návrat|Změna', madeNow: 'vytvoří se', noCycleKinds: 'Zatím žádný druh cyklu. Vytvoř ho (předvyplní se 8 kroků cesty hrdiny), nebo rovnou + Cyklus.', cycleFrom: 'Začíná v segmentu', cycleTo: 'Končí v segmentu', cycleToHelp: 'Prázdné = ve stejném segmentu, kde začíná.', cycleColorHelp: 'Bez změny se použije barva hrdiny.', cycleOpened: 'Cyklus je otevřený: pusť šipku na akci v něm, nebo do prázdného místa kroku (vznikne tam nová akce).', newInStep: 'Nová akce v kroku {x}, napojená šipkou. Název:', cycleFill: 'Vyplň jméno, hrdinu a segment, kde cyklus začíná.', cycleNeedsSegment: 'Cyklus leží na časové ose segmentů: nejdřív přidej segment (+ Segment).',
+      newCycle: '+ Cyklus', editCycle: 'Upravit cyklus', newCycleKind: '+ Druh cyklu', editCycleKind: 'Upravit druh cyklu', cycleKinds: 'Druhy cyklů', cycleKind: 'Druh cyklu', cycleKindHelp: 'Kterými kroky cyklus prochází. Druhy a jejich kroky se upravují na kartě Cykly.', stepsField: 'Kroky (jeden na řádek)', stepsHelp: 'Pořadí je pořadí kroků; akce v cyklu mají krok 1 až počet kroků.', stepsShort: 'kroků', gameSteps: 'Kroky z game.toml', heroJourney: 'Cesta hrdiny', heroJourneySteps: 'Ty|Potřeba|Odchod|Hledání|Nález|Cena|Návrat|Změna', madeNow: 'vytvoří se', noCycleKinds: 'Zatím žádný druh cyklu. Vytvoř ho (předvyplní se 8 kroků cesty hrdiny), nebo rovnou + Cyklus.', cycleFrom: 'Začíná v segmentu', cycleTo: 'Končí v segmentu', cycleToHelp: 'Prázdné = ve stejném segmentu, kde začíná.', cycleColorHelp: 'Bez změny se použije barva hrdiny.', newInStep: 'Nová akce v kroku {x}, napojená šipkou. Název:', cycleFill: 'Vyplň jméno, hrdinu a segment, kde cyklus začíná.', cycleNeedsSegment: 'Cyklus leží na časové ose segmentů: nejdřív přidej segment (+ Segment).',
       newSegment: '+ Segment', saveLayout: 'Uložit rozložení do hry', writing: '✍ Psaní a nápady', edit: 'Upravit', remove: 'Smazat',
       save: 'Uložit', cancel: 'Zrušit', id: 'Id (název souboru)', title: 'Název', name: 'Název',
       owner: 'Kdo', add: '+ přidat…', option: 'Možnost', addOption: '+ Možnost', label: 'Popisek',
@@ -124,13 +124,13 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', onlyArrow: '↦ Only the arrow (hide from Gives/Needs and sheets)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', anywhere: 'anywhere (no place)', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', startsCycle: 'Starts cycle {x}', startCycleAsk: 'Does this start the cycle “{x}”? (The arrow goes into the cycle; to link an action in it, drop on the action or on an empty spot of a step in the opened cycle.)', onlyArrow: '↦ Only the arrow (hide from Gives/Needs and sheets)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', anywhere: 'anywhere (no place)', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
       newPerson: '+ Person', editPerson: 'Edit person', hintsField: 'Gives hints (outside the game)',
       goalsField: 'Goals (one per line)', secretsField: 'Secrets (one per line)', linesHelp: 'write the rest of the sheet (appearance, backstory…) in people/<id>.toml',
-      newCycle: '+ Cycle', editCycle: 'Edit cycle', newCycleKind: '+ Kind of cycle', editCycleKind: 'Edit kind of cycle', cycleKinds: 'Kinds of cycles', cycleKind: 'Kind of cycle', cycleKindHelp: 'Which steps the cycle goes through. Kinds and their steps are edited on the Cycles tab.', stepsField: 'Steps (one per line)', stepsHelp: 'The order is the order of the steps; actions in a cycle have step 1 to the number of steps.', stepsShort: 'steps', gameSteps: 'Steps from game.toml', heroJourney: "Hero's journey", heroJourneySteps: 'You|Need|Go|Search|Find|Take|Return|Change', madeNow: 'made now', noCycleKinds: "No kind of cycle yet. Make one (the 8 steps of the hero's journey are filled in), or go straight to + Cycle.", cycleFrom: 'Starts in segment', cycleTo: 'Ends in segment', cycleToHelp: 'Empty = in the segment where it starts.', cycleColorHelp: "Left as is, the hero's color is used.", cycleOpened: 'The cycle is open: drop the arrow on an action in it, or on an empty spot of a step (a new action is made there).', newInStep: 'New action in step {x}, connected by the arrow. Title:', cycleFill: 'Fill in the name, the hero and the segment where the cycle starts.', cycleNeedsSegment: 'A cycle lies on the timeline of segments: add a segment first (+ Segment).',
+      newCycle: '+ Cycle', editCycle: 'Edit cycle', newCycleKind: '+ Kind of cycle', editCycleKind: 'Edit kind of cycle', cycleKinds: 'Kinds of cycles', cycleKind: 'Kind of cycle', cycleKindHelp: 'Which steps the cycle goes through. Kinds and their steps are edited on the Cycles tab.', stepsField: 'Steps (one per line)', stepsHelp: 'The order is the order of the steps; actions in a cycle have step 1 to the number of steps.', stepsShort: 'steps', gameSteps: 'Steps from game.toml', heroJourney: "Hero's journey", heroJourneySteps: 'You|Need|Go|Search|Find|Take|Return|Change', madeNow: 'made now', noCycleKinds: "No kind of cycle yet. Make one (the 8 steps of the hero's journey are filled in), or go straight to + Cycle.", cycleFrom: 'Starts in segment', cycleTo: 'Ends in segment', cycleToHelp: 'Empty = in the segment where it starts.', cycleColorHelp: "Left as is, the hero's color is used.", newInStep: 'New action in step {x}, connected by the arrow. Title:', cycleFill: 'Fill in the name, the hero and the segment where the cycle starts.', cycleNeedsSegment: 'A cycle lies on the timeline of segments: add a segment first (+ Segment).',
       newSegment: '+ Segment', saveLayout: 'Save layout into the game', writing: '✍ Writing and ideas', edit: 'Edit', remove: 'Delete',
       save: 'Save', cancel: 'Cancel', id: 'Id (file name)', title: 'Title', name: 'Name',
       owner: 'Who', add: '+ add…', option: 'Option', addOption: '+ Option', label: 'Label',
@@ -265,6 +265,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   let sides = structuredClone(G.sides || {});
   /** Lines as drawn (see oneLinePerDecision), and the one clicked last. */
   let shownEdges = [];
+  /** Arrows into a cycle from what starts it (its `needs`), as drawn. */
+  let startEdges = [];
   let selectedEdge = null;
   /** The local layout (positions, bends, sides) before each change in this browser, for Ctrl+Z. */
   const moves = [];
@@ -296,6 +298,15 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     for (const n of nodes) if (saved.pos?.[n.id]) Object.assign(n, saved.pos[n.id]);
     if (saved.knees) knees = saved.knees;
     if (saved.sides) sides = saved.sides;
+  }
+  // With cycles the segments are columns whose widths change as cycles grow; a card placed by hand
+  // earlier (here or in layout.toml) is put back inside its own segment's column.
+  if (G.timeline) {
+    for (const n of nodes) {
+      const seg = !G.cycles.some((c) => c.id === n.cycle) && segments.get(n.segment);
+      if (!seg || seg.width === undefined) continue;
+      n.x = Math.min(Math.max(n.x, seg.x + 20), seg.x + Math.max(20, seg.width - NODE_W - 20));
+    }
   }
 
   // ---------- helpers ----------
@@ -398,6 +409,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   function edgeMatches(e) {
     if (!filter) return true;
     if (filter.kind === 'thing') return e.items.includes(filter.id);
+    // An arrow into a cycle (what starts it) has only a node at its start.
+    if (e.start) return nodeMatches(byId.get(e.from));
     if (filter.kind === 'segment') return nodeMatches(byId.get(e.from)) || nodeMatches(byId.get(e.to));
     return nodeMatches(byId.get(e.from)) && nodeMatches(byId.get(e.to));
   }
@@ -472,7 +485,9 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     document.querySelector('.edge-menu')?.remove();
     const menu = el('div', 'edge-menu');
     Object.assign(menu.style, { left: `${e.clientX}px`, top: `${e.clientY}px` });
-    menu.append(el('div', 'edge-menu-title', edge.back ? `↻ ${t.backLoop}` : edge.items.map(thingName).join(', ')));
+    menu.append(el('div', 'edge-menu-title', edge.back ? `↻ ${t.backLoop}`
+      : edge.start ? `${t.startsCycle.replace('{x}', cycles.get(edge.to)?.name ?? edge.to)}: ${edge.items.map(thingName).join(', ')}`
+        : edge.items.map(thingName).join(', ')));
     const item = (label, run) => {
       const b = el('button', null, label);
       b.addEventListener('click', () => { menu.remove(); run(); });
@@ -480,7 +495,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     };
     const top = sides[edge.id] === 'top';
     // A loop into itself has a fixed shape.
-    if (edge.from !== edge.to) item(top ? t.enterLeft : t.enterTop, () => {
+    if (edge.from !== edge.to && !edge.start) item(top ? t.enterLeft : t.enterTop, () => {
       moves.push(layoutSnapshot());
       if (top) delete sides[edge.id]; else sides[edge.id] = 'top';
       storage.save();
@@ -525,6 +540,28 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
    */
   async function unlink(edge) {
     const group = `unlink-${Date.now()}`;
+    if (edge.start) {
+      try {
+        let last = null;
+        for (const thing of edge.items) {
+          // Another arrow into the cycle carries it too: only this source stops giving it.
+          const otherStart = startEdges.some((x) => x !== edge && x.to === edge.to && x.items.includes(thing));
+          if (!otherStart) last = await post(`/api/cycle/needs?group=${group}`, { cycle: edge.to, thing, remove: true });
+          const same = (a, b) => (a ?? null) === (b ?? null);
+          const elsewhere = G.edges.some((x) => x.from === edge.from && same(x.from_port, edge.from_port) && x.items.includes(thing))
+            || G.cycles.some((c) => c.id !== edge.to && c.needs.includes(thing))
+            || G.owners.some((o) => o.opened_by === thing);
+          if (!elsewhere) {
+            last = await post(`/api/link?group=${group}`, { node: edge.from, option: edge.from_port ?? null, key: 'gives', thing, remove: true });
+            if (isLink(thing)) last = await post(`/api/link/forget?group=${group}`, { id: thing }).catch(() => last);
+          }
+        }
+        if (last) reloadWith(summary(last));
+      } catch (err) {
+        toast(`${t.saveFailed}: ${err.message}`);
+      }
+      return;
+    }
     if (edge.back) {
       try {
         reloadWith(summary(await post(`/api/link?group=${group}`, { node: edge.from, option: edge.from_port, key: 'back', thing: '', remove: true })));
@@ -613,20 +650,14 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     const frame = under?.closest('.cycle-frame');
     const c = frame && cycles.get(frame.dataset.cycle);
     if (!c) return;
-    if (viewOf(c.id) === 'collapsed') {
-      setCycleView(c.id, 'columns');
-      toast(t.cycleOpened);
-      return;
-    }
     // Step columns let the mouse through to the canvas, so find the one under the drop.
     const col = [...frame.querySelectorAll('.step-col')].find((x) => {
       const r = x.getBoundingClientRect();
       return at.clientX >= r.left && at.clientX <= r.right && at.clientY >= r.top && at.clientY <= r.bottom;
     });
     if (!col) {
-      // The ring has no step columns to drop into: show the columns.
-      if (viewOf(c.id) === 'ring') setCycleView(c.id, 'columns');
-      toast(t.cycleOpened);
+      // A cycle does not start itself.
+      if (cycleOf(byId.get(from)) !== c.id) startCycle(from, option, c);
       return;
     }
     const step = Number(col.dataset.step);
@@ -645,6 +676,28 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       reloadWith(summary(await post(`/api/link?group=${group}`, { node: id, key: 'needs', thing })));
     } catch (err) {
       // Part of it was written: show what is there (Ctrl+Z takes it all back).
+      if (made) reloadWith(`${t.saveFailed}: ${err.message}`);
+      else toast(`${t.saveFailed}: ${err.message}`);
+    }
+  }
+
+  /** `from` (or its option) starts the cycle `c`: a connection it gives and the cycle needs. */
+  async function startCycle(from, option, c) {
+    const source = byId.get(from);
+    const gives = option === null ? source.gives : source.options[option]?.gives ?? [];
+    // It already gives what starts the cycle: the arrow is there.
+    if (c.needs.some((x) => gives.includes(x))) return;
+    if (!confirm(t.startCycleAsk.replace('{x}', c.name))) return;
+    const thing = freeId(slug(`start-${c.id}`) || 'start');
+    const group = `start-${Date.now()}`;
+    let made = false;
+    try {
+      const label = option === null ? source.title : `${source.title} · ${source.options[option]?.label ?? ''}`;
+      await post(`/api/thing?group=${group}`, { kind: 'info', id: thing, name: `${label} → ${c.name}`, link: true, create: true });
+      made = true;
+      await post(`/api/link?group=${group}`, { node: from, option, key: 'gives', thing });
+      reloadWith(summary(await post(`/api/cycle/needs?group=${group}`, { cycle: c.id, thing })));
+    } catch (err) {
       if (made) reloadWith(`${t.saveFailed}: ${err.message}`);
       else toast(`${t.saveFailed}: ${err.message}`);
     }
@@ -707,6 +760,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
    * (edges touching a collapsed or ring cycle, or crossing a cycle frame).
    */
   function kneeOrigin(edge) {
+    if (edge.start) return null;
     const a = cycleOf(byId.get(edge.from));
     const b = cycleOf(byId.get(edge.to));
     if (!a && !b) return { x: 0, y: 0 };
@@ -734,7 +788,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     tip.textContent = (edge.back ? `↻ ${t.backLoop}` : edge.items.map(thingName).join(', ')) + (edge.cross ? ` (${t.crossing})` : '');
     hit.append(tip);
     hit.addEventListener('click', (e) => {
-      if (!EDIT || e.shiftKey || !shownEdges.includes(edge)) return;
+      if (!EDIT || e.shiftKey || !(shownEdges.includes(edge) || startEdges.includes(edge))) return;
       selectedEdge = edge.id;
       renderConnections();
       edgeMenu(edge, e);
@@ -905,6 +959,29 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         const st = stubs.get(k) ?? { start: { x: tb.x + 4, y }, end: { x: to.x - 5, y }, items: [], out: false };
         st.items.push(...e.items.filter((i) => !st.items.includes(i)));
         stubs.set(k, st);
+      }
+    }
+    // What starts a cycle: from the action or option that gives it to the top of the cycle's frame.
+    startEdges = [];
+    for (const c of G.cycles) {
+      const box = cycleBoxes.get(c.id);
+      if (!box || !c.needs.length) continue;
+      for (const n of nodes) {
+        if (hiddenNode(n)) continue;
+        const ports = n.options.length ? n.options.map((o, i) => [i, o.gives]) : [[null, n.gives]];
+        for (const [port, gives] of ports) {
+          const items = c.needs.filter((x) => gives.includes(x));
+          if (!items.length) continue;
+          const edge = { id: `start:${c.id}<${n.id}.${port ?? ''}`, from: n.id, from_port: port, to: c.id, items, start: true, cross: true };
+          startEdges.push(edge);
+          const out = { x: n.x + NODE_W, y: n.y + portY(n.id, port, 40) };
+          const endX = Math.min(Math.max(out.x + 24, box.x + 40), box.x + box.w - 40);
+          const end = { x: endX, y: box.y - 5 };
+          const height = document.getElementById(`node-${n.id}`)?.offsetHeight ?? 80;
+          // Out to the right, then down between the cards and the frame.
+          const turnY = out.y < box.y - 20 ? Math.max(out.y, Math.min(box.y - 20, n.y + height + 16)) : box.y - 20;
+          drawLine(svg, edge, out, end, [{ x: out.x + 24, y: out.y }, { x: out.x + 24, y: turnY }, { x: endX, y: turnY }]);
+        }
       }
     }
     for (const m of merged.values()) {
@@ -2405,7 +2482,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       }
       if (e.key !== 'Delete') return;
       if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
-      const edge = shownEdges.find((x) => x.id === selectedEdge);
+      const edge = [...shownEdges, ...startEdges].find((x) => x.id === selectedEdge);
       if (!edge || !$('workspace-graph').offsetParent) return;
       e.preventDefault();
       document.querySelector('.edge-menu')?.remove();

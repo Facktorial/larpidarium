@@ -461,6 +461,10 @@ pub struct Cycle {
     pub from: Ref,
     /// World segment in which the cycle ends; defaults to `from`.
     pub to: Option<Ref>,
+    /// What starts the cycle: items or infos some action or option gives (drawn as an arrow from
+    /// it into the cycle).
+    #[serde(default)]
+    pub needs: Vec<Ref>,
     /// Color of the cycle in the graph, `#rrggbb`.
     pub color: Option<Spanned<String>>,
     /// Description for organizers.
