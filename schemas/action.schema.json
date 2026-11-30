@@ -153,6 +153,10 @@
           "items": {
             "additionalProperties": false,
             "properties": {
+              "back": {
+                "description": "After this option the decision comes again (a loop); after other options it is closed.",
+                "type": "boolean"
+              },
               "change": {
                 "additionalProperties": {
                   "type": "integer"

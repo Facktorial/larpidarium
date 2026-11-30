@@ -99,9 +99,12 @@ gives = ["rumor-ghost"]
 
 A decision is taken once, choosing one option, unless it has `repeatable = true`: then it may be
 made again, with another option or with the same one when that changes something (the check
-simulates it so). An option may then need what another option of the same decision gives: the
-graph draws that as a loop over the decision. Dragging an option's dot onto its own decision makes
-such a loop and sets `repeatable = true`. Repeats are never required: the check counts a state
+simulates it so). `back = true` on an option says that after it the same decision comes again
+("Pokračovat?" → the decision once more): the graph draws a loop from that option over the node
+into its top. After an option without `back` the decision is closed (unless `repeatable`), and a
+decision whose every option has `back` gets a warning, since it never ends. Dragging an option's dot onto its own
+decision sets it; deleting the loop removes it. An option may also need what another option of
+the same decision gives; that is drawn as a loop too. Repeats are never required: the check counts a state
 with only repeats left as a possible end. Many repeatable decisions changing counters can reach
 the simulation's limit of states, after which some warnings are not given.
 

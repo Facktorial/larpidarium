@@ -927,6 +927,53 @@ fn a_repeatable_decision_can_be_made_again() {
 }
 
 #[test]
+fn an_option_that_leads_back_lets_the_decision_be_made_again() {
+    // Only "Again" says it leads back; that is enough for "Rest" (which needs `tired`) to happen.
+    let decision = "[decision]\ntitle = \"Run\"\n\n[[decision.option]]\nlabel = \"Again\"\nback = true\ngives = [\"tired\"]\n\n[[decision.option]]\nlabel = \"Rest\"\nneeds = [\"tired\"]\ngives = [\"won\"]\n";
+    let info = "[[info]]\nid = \"tired\"\nname = \"Tired\"\n\n[[info]]\nid = \"won\"\nname = \"Won\"\nending = true\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("info.toml", info),
+        ("actions/run.toml", decision),
+    ]);
+    assert_eq!(messages(&checked, Severity::Warning), Vec::<&str>::new());
+}
+
+#[test]
+fn after_an_option_without_back_the_decision_is_closed() {
+    // "Die" ends it: "Go on" (which leads back) cannot come after it, so "Ghost" never happens.
+    let decision = "[decision]\ntitle = \"Run\"\n\n[[decision.option]]\nlabel = \"Go on\"\nback = true\nneeds = [\"dead\"]\ngives = [\"ghost\"]\n\n[[decision.option]]\nlabel = \"Die\"\ngives = [\"dead\"]\n";
+    let ghost = "[action]\ntitle = \"Haunt\"\nneeds = [\"ghost\"]\n";
+    let info =
+        "[[info]]\nid = \"dead\"\nname = \"Dead\"\n\n[[info]]\nid = \"ghost\"\nname = \"Ghost\"\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("info.toml", info),
+        ("actions/run.toml", decision),
+        ("actions/haunt.toml", ghost),
+    ]);
+    let warnings = messages(&checked, Severity::Warning);
+    assert!(
+        warnings
+            .iter()
+            .any(|w| w.contains("Go on") && w.contains("never")),
+        "{warnings:?}"
+    );
+}
+
+#[test]
+fn a_decision_where_every_option_leads_back_is_a_warning() {
+    let decision =
+        "[decision]\ntitle = \"Run\"\n\n[[decision.option]]\nlabel = \"Again\"\nback = true\n";
+    let checked = run(&[("game.toml", GAME), ("actions/run.toml", decision)]);
+    let warnings = messages(&checked, Severity::Warning);
+    assert!(
+        warnings.contains(&"every option of “Run” leads back to it: the decision never ends"),
+        "{warnings:?}"
+    );
+}
+
+#[test]
 fn options_that_undo_each_other_still_reach_the_ending() {
     // Nice and Rude undo each other, so the decision can always be made again; Win still counts.
     let talk = "[decision]\ntitle = \"Talk\"\nrepeatable = true\n\n[[decision.option]]\nlabel = \"Nice\"\nchange = { trust = 1 }\n\n[[decision.option]]\nlabel = \"Rude\"\nchange = { trust = -1 }\n";

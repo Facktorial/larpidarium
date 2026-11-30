@@ -19,5 +19,6 @@ gives = ["texty"]
 
 [[decision.option]]
 label = "Návrh od AI: Použít ve hře"
+back = true                          # after an AI draft, you choose again how to go on
 needs = ["navrh"]
 gives = ["texty"]

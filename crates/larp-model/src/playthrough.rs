@@ -8,7 +8,8 @@
 //! - When two ready actions compete for an item that one of them uses up, the order is a choice.
 //! - A decision is taken only when no plain action can happen any more. Every ready decision and
 //!   every option whose needs are met is a separate branch. A decision is taken at most once,
-//!   unless it is `repeatable`: then it may be taken again when that changes the state. Such
+//!   unless it is `repeatable`: then it may be taken again when that changes the state. An
+//!   option with `back` leaves the decision open (offered while it changes the state). Such
 //!   repeats are never required, so a state with only repeats left also ends a playthrough (its
 //!   endings count; it is not reported as stuck).
 //! - Counters start at their `start` value. An action or option is ready only when every counter
@@ -48,6 +49,8 @@ struct Step {
     node: usize,
     /// An option of a repeatable decision: it stays ready after the decision was made.
     again: bool,
+    /// An option that leads back (`back = true`): taking it leaves the decision open.
+    back: bool,
     label: String,
     needs: Vec<usize>,
     uses: Vec<usize>,
@@ -107,7 +110,9 @@ impl Step {
                 .saturating_add(amount)
                 .clamp(min, max.max(min));
         }
-        s.done[self.node] = true;
+        if !self.back {
+            s.done[self.node] = true;
+        }
     }
 
     /// True when firing this step can make `other` ready: it gives something `other` needs or
@@ -201,6 +206,7 @@ impl<'a> Sim<'a> {
                 Node::Action(a) => sim.actions.push(Step {
                     node,
                     again: false,
+                    back: false,
                     label: a.title.clone(),
                     needs: refs(&a.needs),
                     uses: refs(&a.uses),
@@ -216,6 +222,7 @@ impl<'a> Sim<'a> {
                         .map(|o| Step {
                             node,
                             again: d.repeatable,
+                            back: o.back,
                             label: format!("{} → {}", d.title, o.label),
                             needs: refs(&o.needs),
                             uses: refs(&o.uses),
@@ -351,7 +358,7 @@ impl<'a> Sim<'a> {
                     opt.apply(&mut next);
                     next != *s
                 };
-                if opt.ready(s) && (!opt.again || changes()) {
+                if opt.ready(s) && (!(opt.again || opt.back) || changes()) {
                     out.push(Choice::Option(d, o));
                 }
             }
@@ -398,7 +405,7 @@ pub(crate) fn check(
         let repeats_only = choices.iter().all(|c| match c {
             Choice::Option(d, o) => {
                 let step = &sim.decisions[*d].options[*o];
-                step.again && state.done[step.node]
+                step.back || (step.again && state.done[step.node])
             }
             Choice::Action(_) => false,
         });

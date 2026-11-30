@@ -163,6 +163,10 @@ fn decision() -> Value {
     let mut p = node_common();
     let mut option = serde_json::Map::new();
     option.insert("label".into(), text("What the option is called."));
+    option.insert(
+        "back".into(),
+        json!({ "type": "boolean", "description": "After this option the decision comes again (a loop); after other options it is closed." }),
+    );
     if let Value::Object(f) = flow() {
         option.extend(f);
     }

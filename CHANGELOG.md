@@ -27,8 +27,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 ### Added
 
 - Repeatable decisions: `repeatable = true` (a checkbox in the form, ↻ on the node) lets a decision
-  be made again; the check simulates it. Dragging an option onto its own decision makes a loop and
-  sets it (ADR 0017).
+  be made again; the check simulates it. `back = true` on an option ("after it the decision comes
+  again") is drawn as a loop over the node; dragging an option onto its own decision sets it and
+  deleting the loop removes it (ADR 0017).
 - Connections: a drag with an empty name links two actions with an info marked `link = true`, shown
   only as the arrow; Dává/Potřebuje on nodes, sheets, profiles, Znalosti and the item lists leave
   such info out.

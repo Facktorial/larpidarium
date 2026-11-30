@@ -149,6 +149,7 @@ pub(crate) fn validate(game: &Game, diags: &mut Vec<Diagnostic>) -> Option<Playt
     }
 
     check_state_refs(game, &registry, diags);
+    check_back(game, diags);
     check_flow(game, &steps, diags);
     let explained = causality::check(game, diags);
     check_colors(game, diags);
@@ -747,6 +748,26 @@ fn check_refs(
                 }
                 diags.push(d);
             }
+        }
+    }
+}
+
+/// A decision whose every option leads back to it never ends.
+fn check_back(game: &Game, diags: &mut Vec<Diagnostic>) {
+    for (id, node) in &game.nodes {
+        let Node::Decision(d) = node else { continue };
+        if !d.options.is_empty() && d.options.iter().all(|o| o.back) {
+            diags.push(
+                Diagnostic::warning(
+                    node_file(id),
+                    None,
+                    format!(
+                        "every option of “{}” leads back to it: the decision never ends",
+                        d.title
+                    ),
+                )
+                .with_help("remove `back = true` from an option that moves the game on"),
+            );
         }
     }
 }

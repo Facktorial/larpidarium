@@ -59,7 +59,7 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', loopNeedsTwo: 'Smyčka potřebuje aspoň dvě možnosti: jedna dá, ostatní potřebují.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
@@ -123,7 +123,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', loopNeedsTwo: 'A loop needs at least two options: one gives, the others need.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
@@ -433,7 +433,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       node.append(bar, core);
       if (EDIT && n.kind === 'action') node.append(linkHandle(n, null));
 
-      if (n.repeatable) core.append(el('div', 'node-repeat', `↻ ${t.repeatable}`));
+      if (n.again) core.append(el('div', 'node-repeat', `↻ ${t.repeatable}`));
       if (n.kind === 'decision') {
         const opts = el('div', 'node-decision-opts');
         n.options.forEach((o, i) => {
@@ -470,7 +470,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     document.querySelector('.edge-menu')?.remove();
     const menu = el('div', 'edge-menu');
     Object.assign(menu.style, { left: `${e.clientX}px`, top: `${e.clientY}px` });
-    menu.append(el('div', 'edge-menu-title', edge.items.map(thingName).join(', ')));
+    menu.append(el('div', 'edge-menu-title', edge.back ? `↻ ${t.backLoop}` : edge.items.map(thingName).join(', ')));
     const item = (label, run) => {
       const b = el('button', null, label);
       b.addEventListener('click', () => { menu.remove(); run(); });
@@ -503,6 +503,14 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
    */
   async function unlink(edge) {
     const group = `unlink-${Date.now()}`;
+    if (edge.back) {
+      try {
+        reloadWith(summary(await post(`/api/link?group=${group}`, { node: edge.from, option: edge.from_port, key: 'back', thing: '', remove: true })));
+      } catch (err) {
+        toast(`${t.saveFailed}: ${err.message}`);
+      }
+      return;
+    }
     // A merged line (into every option) goes for the whole decision; a line into one option for it.
     const intoDecision = Boolean(edge.parts);
     const same = (a, b) => (a ?? null) === (b ?? null);
@@ -577,13 +585,20 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   /** Asks what the consequence is (a new info, or an existing item or info) and writes the link. */
   async function linkNodes(from, option, to) {
     const source = byId.get(from);
+    if (from === to) {
+      // Into its own decision: after this option the decision comes again. Nothing to name.
+      try {
+        reloadWith(summary(await post(`/api/link?group=back-${Date.now()}`, { node: from, option, key: 'back', thing: '' })));
+      } catch (err) {
+        toast(`${t.saveFailed}: ${err.message}`);
+      }
+      return;
+    }
     const answer = prompt(`${t.linkAsk} „${byId.get(to).title}“`, '');
     if (answer === null) return;
     const name = answer.trim();
     const known = name && realThings.find((x) => x.id === name || x.name.toLowerCase() === name.toLowerCase());
-    const self = from === to;
     const target = byId.get(to);
-    if (self && target.options.length < 2) { toast(t.loopNeedsTwo); return; }
     // One undo takes back the whole link.
     const group = `link-${Date.now()}`;
     try {
@@ -599,16 +614,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         }
       }
       await post(`/api/link?group=${group}`, { node: from, option, key: 'gives', thing });
-      let last;
-      if (self) {
-        // Into its own decision: the other options need it, and the decision can be made again.
-        for (let i = 0; i < target.options.length; i++) {
-          if (i !== option) last = await post(`/api/link?group=${group}`, { node: to, option: i, key: 'needs', thing, repeatable: true });
-        }
-      } else {
-        last = await post(`/api/link?group=${group}`, { node: to, key: 'needs', thing });
-      }
-      if (last) reloadWith(summary(last));
+      reloadWith(summary(await post(`/api/link?group=${group}`, { node: to, key: 'needs', thing })));
     } catch (err) {
       toast(`${t.saveFailed}: ${err.message}`);
     }
@@ -658,7 +664,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     group.append(svgEl('path', { d, class: 'connection-path', 'marker-end': 'url(#arrowhead)' }));
     const hit = svgEl('path', { d, class: 'connection-hitbox' });
     const tip = svgEl('title');
-    tip.textContent = edge.items.map(thingName).join(', ') + (edge.cross ? ` (${t.crossing})` : '');
+    tip.textContent = (edge.back ? `↻ ${t.backLoop}` : edge.items.map(thingName).join(', ')) + (edge.cross ? ` (${t.crossing})` : '');
     hit.append(tip);
     hit.addEventListener('click', (e) => {
       if (!EDIT || e.shiftKey || !shownEdges.includes(edge)) return;

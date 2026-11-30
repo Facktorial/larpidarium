@@ -607,6 +607,18 @@ pub struct DecisionOption {
     /// Counter values this option needs, by counter id.
     #[serde(default)]
     pub require: Requires,
+    /// After this option the same decision comes again (drawn as a loop over it); after an option
+    /// without it the decision is closed, unless it is `repeatable`.
+    #[serde(default)]
+    pub back: bool,
+}
+
+impl Decision {
+    /// The decision may come again: `repeatable`, or an option leads back to it (shown as ↻).
+    #[must_use]
+    pub fn again(&self) -> bool {
+        self.repeatable || self.options.iter().any(|o| o.back)
+    }
 }
 
 /// A range a counter must be in, as `{ at_least = 3 }`, `{ at_most = 1 }` or both.

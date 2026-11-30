@@ -419,8 +419,10 @@ pub struct NodeView {
     pub segment: Option<String>,
     /// The place where it happens, if set.
     pub room: Option<String>,
-    /// A decision that can be made again.
+    /// `repeatable = true` as written in the file (the form's checkbox).
     pub repeatable: bool,
+    /// The decision can come again: repeatable, or an option leads back to it (↻ on the node).
+    pub again: bool,
     /// Cycle id, if the node belongs to a cycle; then `x`/`y` are relative to the cycle.
     pub cycle: Option<String>,
     /// Cycle step (1-based).
@@ -530,6 +532,9 @@ pub struct Edge {
     pub items: Vec<String>,
     /// The edge connects two different segments (or a segment and an unsorted node).
     pub cross: bool,
+    /// A loop from an option back into its own decision (`back = true`), carrying no things.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub back: bool,
 }
 
 /// One side of a node that gives or needs things: the action itself, or one decision option.
@@ -776,8 +781,8 @@ pub fn edges(game: &Game) -> Vec<Edge> {
     };
     let mut edges = Vec::new();
     for s in &sources {
-        // A decision option that gives what its own decision needs is drawn too, as a loop; the
-        // check reports it as a cycle, since a decision is taken once.
+        // A decision option that gives what another option of its own decision needs is drawn
+        // too, as a loop (fine when the decision is repeatable).
         for t in targets
             .iter()
             .filter(|t| t.node != s.node || s.index.is_some())
@@ -798,8 +803,24 @@ pub fn edges(game: &Game) -> Vec<Edge> {
                     items,
                     cross: time_key(game, s.node) != time_key(game, t.node)
                         || level(s.node) != level(t.node),
+                    back: false,
                 });
             }
+        }
+    }
+    for (id, node) in &game.nodes {
+        let Node::Decision(d) = node else { continue };
+        for (i, _) in d.options.iter().enumerate().filter(|(_, o)| o.back) {
+            edges.push(Edge {
+                id: format!("{id}.{i}>{id}.back"),
+                from: id.to_string(),
+                from_port: Some(i),
+                to: id.to_string(),
+                to_port: None,
+                items: Vec::new(),
+                cross: false,
+                back: true,
+            });
         }
     }
     edges
@@ -946,6 +967,7 @@ fn node_view(id: &Id, node: &Node, p: Point) -> NodeView {
         segment: node.segment().map(|r| r.get_ref().to_string()),
         room: node.room().map(|r| r.get_ref().to_string()),
         repeatable: matches!(node, Node::Decision(d) if d.repeatable),
+        again: matches!(node, Node::Decision(d) if d.again()),
         cycle: node.cycle().map(|(c, _)| c.get_ref().to_string()),
         step: node.cycle().and_then(|(_, s)| s.map(|s| *s.get_ref())),
         needs,

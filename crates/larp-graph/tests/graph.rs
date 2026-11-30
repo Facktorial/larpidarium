@@ -593,3 +593,26 @@ fn map_is_exported() {
     let g = game(&[("game.toml", GAME), ("rooms.toml", rooms)]);
     assert!(build_game(&g).map.is_none());
 }
+
+#[test]
+fn an_option_that_leads_back_is_a_loop_and_marks_the_decision() {
+    let d = "[decision]\ntitle = \"Dál?\"\n\n[[decision.option]]\nlabel = \"Znovu\"\nback = true\n\n[[decision.option]]\nlabel = \"Konec\"\n";
+    let g = build_game(&game(&[
+        ("game.toml", "[game]\ntitle = \"T\"\nlanguage = \"cs\"\n"),
+        ("actions/dal.toml", d),
+    ]));
+    let loops: Vec<_> = g.edges.iter().filter(|e| e.back).collect();
+    assert_eq!(loops.len(), 1, "{:?}", g.edges);
+    let e = loops[0];
+    assert_eq!(
+        (e.id.as_str(), e.from_port, e.to_port),
+        ("dal.0>dal.back", Some(0), None)
+    );
+    assert_eq!((e.from.as_str(), e.to.as_str()), ("dal", "dal"));
+    assert_eq!(e.items.len(), 0);
+    assert!(
+        g.nodes
+            .iter()
+            .any(|n| n.id == "dal" && n.again && !n.repeatable)
+    );
+}

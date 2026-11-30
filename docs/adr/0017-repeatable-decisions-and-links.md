@@ -18,8 +18,12 @@ get.
   end for endings (options that undo each other, trust +1 / −1, would otherwise never end), but is
   not reported as stuck, since deciding again may still lead on. The cycle check needs no change: a decision
   with one option that needs nothing from itself already counts as possible.
-- Dragging an option onto its own decision gives a new thing from that option, makes the other
-  options need it, and sets `repeatable = true`. The graph draws it as a loop over the node.
+- `back = true` on an option: after it, the same decision comes again; after another option it is
+  closed (the simulation leaves it open only for `back` options, offered while they change the
+  state). Every option with `back` is a warning: the decision would never end. It is drawn as a loop (right, up, left, down into the node's top). Dragging an
+  option onto its own decision sets it. A first version instead gave a new thing from the option
+  and made the other options need it; that forced "continue" before "die", which the author did
+  not mean, and needed a made-up info.
 - `link = true` on an info: only a connection between actions. Nodes, details, sheets, profiles,
   PDFs, Znalosti and the item lists leave it out (`larp_model::text::for_sheets` drops it for every
   printed page); the graph still uses it for the arrow, and the editing form still lists it, so

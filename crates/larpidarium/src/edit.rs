@@ -508,25 +508,25 @@ pub(crate) struct LinkEdit {
     pub(crate) node: String,
     #[serde(default)]
     pub(crate) option: Option<usize>,
-    /// `gives`, `needs` or `uses`.
+    /// `gives`, `needs` or `uses`; or `back` (the option leads back to its decision, no thing).
     pub(crate) key: String,
     pub(crate) thing: String,
     /// Take the thing out instead (deleting a link).
     #[serde(default)]
     pub(crate) remove: bool,
-    /// Also make the decision repeatable (a link from an option into its own decision).
-    #[serde(default)]
-    pub(crate) repeatable: bool,
 }
 
 /// New text of an action file with `edit.thing` added to (or, with `remove`, taken out of)
 /// `gives` or `needs` of the node or of one of its decision options; a thing already there is
-/// not added twice, an emptied list goes away. Everything else is
-/// kept.
+/// not added twice, an emptied list goes away. With the key `back`, sets or removes `back = true`
+/// on one option instead. Everything else is kept.
 pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String> {
     let Some(current) = current else {
         return refuse(format!("`{}` not found", edit.node));
     };
+    if edit.key == "back" {
+        return link_back(current, edit);
+    }
     if !matches!(edit.key.as_str(), "gives" | "needs" | "uses") {
         return refuse(format!("cannot link through `{}`", edit.key));
     }
@@ -538,11 +538,6 @@ pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String>
         }
         change_list(t, &edit.key, &thing, edit.remove);
         return Ok(doc.to_string());
-    }
-    if edit.repeatable
-        && let Some(d) = doc.get_mut("decision").and_then(Item::as_table_mut)
-    {
-        set_flag(d, "repeatable", true);
     }
     let Some(options) = doc
         .get_mut("decision")
@@ -567,6 +562,26 @@ pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String>
         }
         None => return refuse("pick the option that gives it"),
     }
+    Ok(doc.to_string())
+}
+
+/// Sets (or removes) `back = true` on one option: after it, the decision comes again.
+fn link_back(current: &str, edit: &LinkEdit) -> EditResult<String> {
+    let mut doc = parse(Some(current), "decision")?;
+    let Some(i) = edit.option else {
+        return refuse("pick the option that leads back");
+    };
+    if doc.get("action").is_some() {
+        return refuse("only a decision option can lead back");
+    }
+    let option = doc
+        .get_mut("decision")
+        .and_then(Item::as_table_mut)
+        .and_then(|d| d.get_mut("option"))
+        .and_then(Item::as_array_of_tables_mut)
+        .and_then(|o| o.get_mut(i))
+        .ok_or_else(|| EditError(format!("`{}` has no option {}", edit.node, i + 1)))?;
+    set_flag(option, "back", !edit.remove);
     Ok(doc.to_string())
 }
 
@@ -1150,7 +1165,6 @@ mod tests {
             key: key.into(),
             thing: "dusledek".into(),
             remove: false,
-            repeatable: false,
         };
         let text = link_text(decision, &to(Some(1), "gives"));
         assert!(text.contains("gives = [\"x\", \"dusledek\"]"), "{text}");
@@ -1347,17 +1361,31 @@ mod tests {
             "{left}"
         );
         assert!(link_info_without(&both, &id("secret").unwrap()).is_err());
-        // A link onto an action ignores `repeatable`.
-        let action = "[action]\ntitle = \"A\"\n";
-        let edit = LinkEdit {
-            node: "a".into(),
-            option: None,
-            key: "needs".into(),
-            thing: "po-a-b".into(),
-            remove: false,
-            repeatable: true,
+    }
+
+    #[test]
+    fn an_option_leads_back_to_its_decision_and_stops() {
+        let decision = "[decision]\ntitle = \"Dál?\"\n\n[[decision.option]]\nlabel = \"Znovu\"\n\n[[decision.option]]\nlabel = \"Konec\"\n";
+        let back = |option, remove| LinkEdit {
+            node: "dal".into(),
+            option,
+            key: "back".into(),
+            thing: String::new(),
+            remove,
         };
-        assert!(!link(Some(action), &edit).unwrap().contains("repeatable"));
+        let text = link(Some(decision), &back(Some(0), false)).unwrap();
+        assert_eq!(text.matches("back = true").count(), 1, "{text}");
+        assert!(
+            text.find("back = true") < text.find("Konec"),
+            "on the first option: {text}"
+        );
+        let gone = link(Some(&text), &back(Some(0), true)).unwrap();
+        assert!(!gone.contains("back"), "{gone}");
+        assert!(
+            link(Some(decision), &back(None, false)).is_err(),
+            "needs an option"
+        );
+        assert!(link(Some(decision), &back(Some(5), false)).is_err());
     }
 
     #[test]
