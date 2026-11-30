@@ -1518,22 +1518,22 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   }
 
   // ---------- details panel ----------
-  // Esc closes what is open, one thing per press: a line's menu (and its selection), the editing
-  // form, then the details panel.
+  // Esc closes what is open, one thing per press, the topmost first: the editing form (even with a
+  // line still selected behind it), a line's menu and its selection, then the details panel.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    const editor = $('editor');
+    if (editor?.open) {
+      e.preventDefault();
+      editor.close();
+      return;
+    }
     const menu = document.querySelector('.edge-menu');
     if (menu || selectedEdge) {
       e.preventDefault();
       menu?.remove();
       selectedEdge = null;
       renderConnections();
-      return;
-    }
-    const editor = $('editor');
-    if (editor?.open) {
-      e.preventDefault();
-      editor.close();
       return;
     }
     const box = $('details');
