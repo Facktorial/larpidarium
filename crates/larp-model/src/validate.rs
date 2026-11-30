@@ -232,7 +232,7 @@ fn check_people(game: &Game, diags: &mut Vec<Diagnostic>) {
                     )
                     .with_help(
                         "write them in the person file (`goals = [...]`, `backstory` and \
-                         `whereabouts` under [person.sheet]); goals also in the browser for a new person",
+                         `whereabouts` under [person.sheet]), or in the browser (✎ next to the person)",
                     )
                     .about(Topic::Characters),
                 );

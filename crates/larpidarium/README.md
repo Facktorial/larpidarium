@@ -78,7 +78,8 @@ larpidarium serve examples/lost-abbey --open     # http://localhost:7878
 ```
 
 The same graph page as `build`, plus an **Editing** panel: new actions, decisions, items, info,
-segments, people (**+ Person**; ✎ next to a person edits or deletes it) and places (**+ Place**,
+segments, people (**+ Person**; ✎ next to a person edits or deletes it, with goals, secrets and
+every `[person.sheet]` section, read from `GET /api/person/<id>`; Esc closes the form) and places (**+ Place**,
 ✎ in the Places tab; a place can be part of another and locked), links (drag the dot on an action or a decision option onto another node: a plain connection,
 `link = true`, which the source gives and the target needs, `POST /api/link`, shown on cards as
 Když/Tak; onto a decision, every option needs it;

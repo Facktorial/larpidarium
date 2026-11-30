@@ -64,7 +64,7 @@
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
       newPerson: '+ Postava', editPerson: 'Upravit postavu', hintsField: 'Dává nápovědy (mimo hru)',
-      goalsField: 'Cíle (jeden na řádek)', secretsField: 'Tajemství (jedno na řádek)', linesHelp: 'zbytek listu (vzhled, minulost…) piš v souboru people/<id>.toml',
+      goalsField: 'Cíle (jeden na řádek)', secretsField: 'Tajemství (jedno na řádek)', sheetSections: 'List postavy', secBackstory: 'Minulost', secWhereabouts: 'Kde je na začátku', secAppearance: 'Vzhled', sectionName: 'název sekce', addSection: '+ Sekce listu',
       newCycle: '+ Cyklus', editCycle: 'Upravit cyklus', newCycleKind: '+ Druh cyklu', editCycleKind: 'Upravit druh cyklu', cycleKinds: 'Druhy cyklů', cycleKind: 'Druh cyklu', cycleKindHelp: 'Kterými kroky cyklus prochází. Druhy a jejich kroky se upravují na kartě Cykly.', stepsField: 'Kroky (jeden na řádek)', stepsHelp: 'Pořadí je pořadí kroků; akce v cyklu mají krok 1 až počet kroků.', stepsShort: 'kroků', gameSteps: 'Kroky z game.toml', heroJourney: 'Cesta hrdiny', heroJourneySteps: 'Ty|Potřeba|Odchod|Hledání|Nález|Cena|Návrat|Změna', madeNow: 'vytvoří se', noCycleKinds: 'Zatím žádný druh cyklu. Vytvoř ho (předvyplní se 8 kroků cesty hrdiny), nebo rovnou + Cyklus.', cycleFrom: 'Začíná v segmentu', cycleTo: 'Končí v segmentu', cycleToHelp: 'Prázdné = ve stejném segmentu, kde začíná.', cycleColorHelp: 'Bez změny se použije barva hrdiny.', newInStep: 'Nová akce v kroku {x}, napojená šipkou. Název:', cycleFill: 'Vyplň jméno, hrdinu a segment, kde cyklus začíná.', cycleNeedsSegment: 'Cyklus leží na časové ose segmentů: nejdřív přidej segment (+ Segment).',
       newSegment: '+ Segment', saveLayout: 'Uložit rozložení do hry', writing: '✍ Psaní a nápady', edit: 'Upravit', remove: 'Smazat',
       save: 'Uložit', cancel: 'Zrušit', id: 'Id (název souboru)', title: 'Název', name: 'Název',
@@ -129,7 +129,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
       newPerson: '+ Person', editPerson: 'Edit person', hintsField: 'Gives hints (outside the game)',
-      goalsField: 'Goals (one per line)', secretsField: 'Secrets (one per line)', linesHelp: 'write the rest of the sheet (appearance, backstory…) in people/<id>.toml',
+      goalsField: 'Goals (one per line)', secretsField: 'Secrets (one per line)', sheetSections: 'Character sheet', secBackstory: 'Backstory', secWhereabouts: 'Where at the start', secAppearance: 'Appearance', sectionName: 'section name', addSection: '+ Sheet section',
       newCycle: '+ Cycle', editCycle: 'Edit cycle', newCycleKind: '+ Kind of cycle', editCycleKind: 'Edit kind of cycle', cycleKinds: 'Kinds of cycles', cycleKind: 'Kind of cycle', cycleKindHelp: 'Which steps the cycle goes through. Kinds and their steps are edited on the Cycles tab.', stepsField: 'Steps (one per line)', stepsHelp: 'The order is the order of the steps; actions in a cycle have step 1 to the number of steps.', stepsShort: 'steps', gameSteps: 'Steps from game.toml', heroJourney: "Hero's journey", heroJourneySteps: 'You|Need|Go|Search|Find|Take|Return|Change', madeNow: 'made now', noCycleKinds: "No kind of cycle yet. Make one (the 8 steps of the hero's journey are filled in), or go straight to + Cycle.", cycleFrom: 'Starts in segment', cycleTo: 'Ends in segment', cycleToHelp: 'Empty = in the segment where it starts.', cycleColorHelp: "Left as is, the hero's color is used.", newInStep: 'New action in step {x}, connected by the arrow. Title:', cycleFill: 'Fill in the name, the hero and the segment where the cycle starts.', cycleNeedsSegment: 'A cycle lies on the timeline of segments: add a segment first (+ Segment).',
       newSegment: '+ Segment', saveLayout: 'Save layout into the game', writing: '✍ Writing and ideas', edit: 'Edit', remove: 'Delete',
       save: 'Save', cancel: 'Cancel', id: 'Id (file name)', title: 'Title', name: 'Name',
@@ -1518,6 +1518,31 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   }
 
   // ---------- details panel ----------
+  // Esc closes what is open, one thing per press: a line's menu (and its selection), the editing
+  // form, then the details panel.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const menu = document.querySelector('.edge-menu');
+    if (menu || selectedEdge) {
+      e.preventDefault();
+      menu?.remove();
+      selectedEdge = null;
+      renderConnections();
+      return;
+    }
+    const editor = $('editor');
+    if (editor?.open) {
+      e.preventDefault();
+      editor.close();
+      return;
+    }
+    const box = $('details');
+    if (box && !box.classList.contains('hidden') && !e.target.closest?.('input, textarea, select')) {
+      detailsId = null;
+      box.classList.add('hidden');
+    }
+  });
+
   function showDetails(id) {
     detailsId = id;
     const n = byId.get(id);
@@ -2411,7 +2436,63 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     });
   }
 
-  function personForm(p) {
+  /** The person form; an existing person's goals, secrets and sheet are fetched first. */
+  async function personForm(p) {
+    // Without the details (an old server, a person file with errors) the form leaves goals,
+    // secrets and the sheet out, so saving keeps what the file has.
+    let details = p ? null : { goals: [], secrets: [], sheet: {} };
+    if (p) {
+      try {
+        const res = await fetch(`/api/person/${encodeURIComponent(p.id)}`);
+        if (res.ok) details = await res.json();
+      } catch { /* the form still edits the rest */ }
+    }
+    openPersonForm(p, details);
+  }
+
+  const SHEET_LABELS = { backstory: t.secBackstory, whereabouts: t.secWhereabouts, appearance: t.secAppearance };
+
+  /** Rows of sheet sections: the usual ones (backstory, whereabouts, appearance), those the file has, and new ones. */
+  function sheetSections(form, sheet) {
+    const box = el('div', 'sheet-sections');
+    form.append(el('div', 'field-label', t.sheetSections), box);
+    const rows = [];
+    const add = (key, text, named) => {
+      const row = el('div', 'sheet-section');
+      const name = textInput(key);
+      name.placeholder = t.sectionName;
+      const body = textInput(text, true);
+      body.rows = key === 'backstory' ? 6 : 3;
+      if (named) row.append(el('span', 'field-label', SHEET_LABELS[key] ?? key));
+      else row.append(name);
+      row.append(body);
+      box.append(row);
+      rows.push({ key: () => (named ? key : name.value.trim()), body, named });
+      return named ? body : name;
+    };
+    const usual = ['backstory', 'whereabouts', 'appearance'];
+    for (const key of usual) add(key, sheet[key] ?? '', true);
+    for (const [key, text] of Object.entries(sheet)) if (!usual.includes(key)) add(key, text, true);
+    const more = el('button', null, t.addSection);
+    more.type = 'button';
+    more.addEventListener('click', () => add('', '', false).focus());
+    form.append(more);
+    // A new section without text is dropped; one named like another adds its text to it.
+    return () => {
+      const out = {};
+      for (const r of rows) {
+        const key = r.key();
+        const text = r.body.value;
+        if (!r.named && !text.trim()) continue;
+        if (!key && !text.trim()) continue;
+        if (!(key in out)) out[key] = text;
+        else if (text.trim()) out[key] = out[key].trim() ? `${out[key]}\n\n${text}` : text;
+      }
+      return out;
+    };
+  }
+
+  function openPersonForm(p, details) {
     const create = !p;
     openEditor(create ? t.newPerson : `${t.editPerson}: ${p.name}`, '/api/person', (form) => {
       const name = textInput(p?.name);
@@ -2447,9 +2528,9 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       hints.type = 'checkbox';
       hints.checked = Boolean(p?.hints);
       field(form, t.hintsField, hints);
-      // Goals and secrets are not in the viewer's data, so they are offered for new people only.
-      const goals = create ? field(form, t.goalsField, textInput('', true)) : null;
-      const secrets = create ? field(form, t.secretsField, textInput('', true), t.linesHelp) : null;
+      const goals = details && field(form, t.goalsField, textInput((details.goals ?? []).join('\n'), true));
+      const secrets = details && field(form, t.secretsField, textInput((details.secrets ?? []).join('\n'), true));
+      const sheet = details && sheetSections(form, details.sheet ?? {});
       if (!create) {
         const del = el('button', null, t.remove);
         del.type = 'button';
@@ -2466,11 +2547,15 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         form.append(del);
       }
       const lines = (input) => input.value.split('\n').map((l) => l.trim()).filter(Boolean);
+      // Goals and secrets are sent only when changed, so one written over several lines in the
+      // file is not split into many by an unrelated edit.
       return () => ({
         create, id: id.value.trim(), name: name.value, role: role.value,
         ...(picked ? { color: color.value } : {}),
         played_by: playedBy.value, segment: seg.value, room: place.value, hints: hints.checked,
-        ...(create ? { goals: lines(goals), secrets: lines(secrets) } : {}),
+        ...(details ? { sheet: sheet() } : {}),
+        ...(details && goals.value !== (details.goals ?? []).join('\n') ? { goals: lines(goals) } : {}),
+        ...(details && secrets.value !== (details.secrets ?? []).join('\n') ? { secrets: lines(secrets) } : {}),
       });
     });
   }
@@ -2516,12 +2601,6 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     $('btn-new-cycle').addEventListener('click', () => cycleForm(null));
     $('btn-undo').addEventListener('click', undoLast);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && selectedEdge) {
-        selectedEdge = null;
-        document.querySelector('.edge-menu')?.remove();
-        renderConnections();
-        return;
-      }
       if (e.key !== 'Delete') return;
       if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
       const edge = [...shownEdges, ...startEdges].find((x) => x.id === selectedEdge);

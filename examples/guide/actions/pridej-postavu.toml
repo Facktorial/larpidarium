@@ -5,7 +5,7 @@ owners = ["panel-upravy", "ty"]
 needs = ["druh-hry", "prehled-zalozek"]
 gives = ["postava"]
 text = """
-Tlačítko + Postava: jméno, role, kdo ji hraje, segment, místo. Upravíš ji ikonou ✎ v seznamu postav.
-Vzhled a minulost dopiš v souboru people/<id>.toml.
+Tlačítko + Postava: jméno, role, kdo ji hraje, segment, místo, cíle, tajemství a list
+(minulost, vzhled, další sekce). Upravíš ji ikonou ✎ v seznamu postav; okno zavře Esc.
 """
 brief = "V panelu Úpravy přidej první postavu."

@@ -246,6 +246,10 @@ pub(crate) struct PersonEdit {
     /// One secret per entry; absent keeps what the file has.
     #[serde(default)]
     pub(crate) secrets: Option<Vec<String>>,
+    /// Every `[person.sheet]` section (backstory, appearance, …): sections left out or empty are
+    /// removed; absent keeps what the file has.
+    #[serde(default)]
+    pub(crate) sheet: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
     pub(crate) create: bool,
 }
@@ -289,6 +293,21 @@ fn set_text(table: &mut Table, key: &str, text: &str) {
         table.remove(key);
     } else {
         set(table, key, Value::from(text));
+    }
+}
+
+/// Like [`set_text`], but a text with line breaks is written as a `"""` multi-line string, so a
+/// backstory stays readable in the file.
+fn set_long_text(table: &mut Table, key: &str, text: &str) {
+    let text = text.trim_end().replace("\r\n", "\n");
+    if !text.contains('\n') {
+        set_text(table, key, &text);
+        return;
+    }
+    let body = text.replace('\\', "\\\\").replace("\"\"\"", "\"\"\\\"");
+    match format!("\"\"\"\n{body}\"\"\"").parse::<Value>() {
+        Ok(value) => set(table, key, value),
+        Err(_) => set(table, key, Value::from(text)),
     }
 }
 
@@ -756,7 +775,64 @@ pub(crate) fn person(current: Option<&str>, edit: &PersonEdit) -> EditResult<Str
             }
         }
     }
+    if let Some(sheet) = &edit.sheet {
+        person_sheet(t, sheet)?;
+    }
     Ok(doc.to_string())
+}
+
+/// Writes the sections of `[person.sheet]`: those not in `sheet` or empty are removed, and so is the
+/// table when nothing is left.
+fn person_sheet(
+    person: &mut Table,
+    sheet: &std::collections::BTreeMap<String, String>,
+) -> EditResult<()> {
+    match person.remove("sheet") {
+        None => {
+            let mut table = Table::new();
+            table.set_implicit(false);
+            person.insert("sheet", Item::Table(table));
+        }
+        // `sheet = { … }` becomes a [person.sheet] table, so long texts can be written there.
+        Some(Item::Value(Value::InlineTable(inline))) => {
+            person.insert("sheet", Item::Table(inline.into_table()));
+        }
+        Some(other) => {
+            person.insert("sheet", other);
+        }
+    }
+    let Some(t) = person.get_mut("sheet").and_then(Item::as_table_mut) else {
+        return refuse("`sheet` is not written as a [person.sheet] table; edit this file by hand");
+    };
+    let gone: Vec<String> = t
+        .iter()
+        .map(|(k, _)| k.to_owned())
+        .filter(|k| sheet.get(k).is_none_or(|text| text.trim().is_empty()))
+        .collect();
+    for key in gone {
+        t.remove(&key);
+    }
+    for (key, text) in sheet {
+        let key = key.trim();
+        if key.is_empty() {
+            if text.trim().is_empty() {
+                continue;
+            }
+            return refuse("a sheet section needs a name");
+        }
+        // An unchanged section keeps how the file writes it (quotes, a closing line break).
+        let same = t
+            .get(key)
+            .and_then(Item::as_str)
+            .is_some_and(|old| old.trim_end() == text.trim_end().replace("\r\n", "\n"));
+        if !text.trim().is_empty() && !same {
+            set_long_text(t, key, text);
+        }
+    }
+    if t.is_empty() {
+        person.remove("sheet");
+    }
+    Ok(())
 }
 
 /// New text of `segments.toml`.
@@ -2129,7 +2205,88 @@ mod tests {
             hints: false,
             goals: None,
             secrets: None,
+            sheet: None,
             create,
+        }
+    }
+
+    #[test]
+    fn the_sheet_keeps_relations_phases_and_takes_inline_tables() {
+        let file = "[person]\nname = \"A\"\nrole = \"player\"\nfactions = [\"rod\"]\n\n\
+            [person.sheet]\n# minulost\nbackstory = \"B\"\n\n[[person.relation]]\nwith = \"b\"\ntext = \"R\"\n\n\
+            [[person.phase]]\nfrom = \"s2\"\ngoals = [\"G2\"]\n";
+        let mut change = person_edit(false);
+        change.role = "player".into();
+        change.sheet = Some(
+            [
+                ("backstory".to_owned(), "Nová\nminulost".to_owned()),
+                ("appearance".to_owned(), "V".to_owned()),
+            ]
+            .into(),
+        );
+        let out = person(Some(file), &change).unwrap();
+        let doc: toml::Table = toml::from_str(&out).unwrap_or_else(|e| panic!("{e}: {out}"));
+        let p = &doc["person"];
+        assert_eq!(
+            p["sheet"]["backstory"].as_str(),
+            Some("Nová\nminulost"),
+            "{out}"
+        );
+        assert_eq!(p["sheet"]["appearance"].as_str(), Some("V"), "{out}");
+        assert_eq!(p["relation"][0]["text"].as_str(), Some("R"), "{out}");
+        assert_eq!(p["phase"][0]["goals"][0].as_str(), Some("G2"), "{out}");
+        assert_eq!(p["factions"][0].as_str(), Some("rod"), "{out}");
+
+        let inline =
+            "[person]\nname = \"A\"\nrole = \"npc\"\nsheet = { backstory = \"x\", look = \"y\" }\n";
+        let mut change = person_edit(false);
+        change.sheet = Some(
+            [
+                ("backstory".to_owned(), "x".to_owned()),
+                ("look".to_owned(), "a\nb".to_owned()),
+            ]
+            .into(),
+        );
+        let out = person(Some(inline), &change).unwrap();
+        let doc: toml::Table = toml::from_str(&out).unwrap_or_else(|e| panic!("{e}: {out}"));
+        assert_eq!(
+            doc["person"]["sheet"]["look"].as_str(),
+            Some("a\nb"),
+            "{out}"
+        );
+        assert!(out.contains("[person.sheet]"), "{out}");
+        let kept = "[person]\nname = \"Anna\"\nrole = \"player\"\n\n[person.sheet]\nbackstory = '''\nB\n'''\n";
+        let mut change = person_edit(false);
+        change.sheet = Some([("backstory".to_owned(), "B".to_owned())].into());
+        assert_eq!(
+            person(Some(kept), &change).unwrap(),
+            kept,
+            "an unchanged section is not rewritten"
+        );
+    }
+
+    #[test]
+    fn long_sheet_texts_survive_quotes_and_backslashes() {
+        for text in [
+            "ends with \\\nx\\",
+            "two \"\"\nquotes\"\"",
+            "tab\tand\u{1}\nctl",
+            "lone\rcr\nx",
+            "a\nb",
+            "a\n\"\"\"b\"\"\"",
+            "konec\"\n\"",
+            "c:\\x\ny",
+            "jedna řádka",
+        ] {
+            let mut change = person_edit(false);
+            change.sheet = Some([("backstory".to_owned(), text.to_owned())].into());
+            let out = person(Some("[person]\nname = \"A\"\nrole = \"npc\"\n"), &change).unwrap();
+            let doc: toml::Table = toml::from_str(&out).unwrap_or_else(|e| panic!("{e}: {out}"));
+            assert_eq!(
+                doc["person"]["sheet"]["backstory"].as_str(),
+                Some(text),
+                "{out}"
+            );
         }
     }
 

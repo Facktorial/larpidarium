@@ -417,6 +417,9 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("GET", "/writing") => asset("writing.html"),
         ("GET", "/graph-data.js") => graph_data(dir),
         ("GET", "/api/version") => version(dir),
+        ("GET", p) if p.starts_with("/api/person/") => {
+            person_details(dir, &p["/api/person/".len()..])
+        }
         ("GET", p) if p.starts_with("/assets/") => asset(&p[1..]),
         ("GET", p) if p.starts_with("/players/") => sheet(dir, p),
         ("GET", p) if p.starts_with("/organizers/") => organizer_sheet(dir, p),
@@ -543,6 +546,31 @@ fn version(dir: &Path) -> Response {
     Response::json(
         200,
         &serde_json::json!({ "version": format!("{:016x}", hasher.finish()) }),
+    )
+}
+
+/// What the person form edits but the graph data does not carry: goals, secrets and sheet sections.
+fn person_details(dir: &Path, raw: &str) -> Response {
+    let Ok(id) = edit::id(raw) else {
+        return Response::refused(format!("invalid id `{raw}`"));
+    };
+    let (_, checked) = match read(dir) {
+        Ok(r) => r,
+        Err(response) => return response,
+    };
+    let Some(person) = shown(&checked).and_then(|game| game.people.get(&id)) else {
+        return Response::json(
+            404,
+            &serde_json::json!({ "error": format!("`{id}` not found") }),
+        );
+    };
+    Response::json(
+        200,
+        &serde_json::json!({
+            "goals": person.goals,
+            "secrets": person.secrets,
+            "sheet": person.sheet,
+        }),
     )
 }
 
@@ -2496,6 +2524,44 @@ mod tests {
                 .unwrap()
                 .contains("crypt")
         );
+    }
+
+    #[test]
+    fn the_person_form_reads_and_writes_the_sheet() {
+        let dir = game_dir("person-sheet");
+        let new = r#"{"create":true,"id":"nova","name":"Nová","role":"npc"}"#;
+        assert_eq!(post(&dir, "/api/person", new).status, 200);
+        let body = r#"{"id":"nova","name":"Nová","role":"npc","goals":["Utéct"],"secrets":["Lže"],
+            "sheet":{"backstory":"Narodila se v \"pekle\".\nPak utekla.","appearance":"Vysoká","":""}}"#;
+        let saved = post(&dir, "/api/person", body);
+        assert_eq!(saved.status, 200, "{}", text(&saved));
+        let file = fs::read_to_string(dir.join("people/nova.toml")).unwrap();
+        assert!(
+            file.contains("backstory = \"\"\""),
+            "a multi-line section: {file}"
+        );
+        let read = json(&get(&dir, "/api/person/nova"));
+        assert_eq!(read["goals"][0], "Utéct");
+        assert_eq!(read["secrets"][0], "Lže");
+        assert_eq!(
+            read["sheet"]["backstory"],
+            "Narodila se v \"pekle\".\nPak utekla."
+        );
+        assert_eq!(read["sheet"]["appearance"], "Vysoká");
+        // A section left out is removed; without any, so is the table.
+        let fewer = r#"{"id":"nova","name":"Nová","role":"npc","sheet":{"appearance":"Malá"}}"#;
+        assert_eq!(post(&dir, "/api/person", fewer).status, 200);
+        let read = json(&get(&dir, "/api/person/nova"));
+        assert!(read["sheet"].get("backstory").is_none(), "{read}");
+        assert_eq!(read["goals"][0], "Utéct", "goals left out are kept");
+        let none = r#"{"id":"nova","name":"Nová","role":"npc","sheet":{"appearance":" "}}"#;
+        assert_eq!(post(&dir, "/api/person", none).status, 200);
+        let file = fs::read_to_string(dir.join("people/nova.toml")).unwrap();
+        assert!(!file.contains("sheet"), "{file}");
+        let unnamed = r#"{"id":"nova","name":"Nová","role":"npc","sheet":{"":"text"}}"#;
+        assert_eq!(post(&dir, "/api/person", unnamed).status, 400);
+        assert_eq!(get(&dir, "/api/person/nikdo").status, 404);
+        assert_eq!(get(&dir, "/api/person/..%2Fx").status, 400);
     }
 
     #[test]

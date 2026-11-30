@@ -148,9 +148,9 @@ the affected file (an action file, `people/<id>.toml`, `items.toml`, `info.toml`
 `rooms.toml` or `layout.toml`), keeping comments in front of keys and after values.
 
 **+ Postava** (✎ next to a person in the legend) edits `name`, `role`, `color`, `played_by`,
-`segment` (or `"all"`), `room` and `hints`; a new person can also get `goals` and `secrets`. The rest
-of a person (`[person.sheet]`, relations, factions, phases) is written in the file and kept on
-every save. Deleting a person removes the file; what still refers to it shows up in the check.
+`segment` (or `"all"`), `room`, `hints`, `goals`, `secrets` and the `[person.sheet]` sections
+(backstory, whereabouts, appearance and any other; a text with line breaks is written as `"""`).
+The rest of a person (relations, factions, phases) is written in the file and kept on every save. Deleting a person removes the file; what still refers to it shows up in the check.
 
 **+ Místo** (✎ next to a place in the Místa tab) edits a place in `rooms.toml`: name, color,
 the place it is part of (`parent`), what unlocks it (`opened_by`) and notes. Deleting a place is
