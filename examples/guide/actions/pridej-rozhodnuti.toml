@@ -8,6 +8,6 @@ text = """
 Tlačítko + Rozhodnutí a + Možnost. Rozhodnutí se vybírá jednou; každá možnost může dát něco jiného.
 Důsledek: táhni tečku u možnosti (nebo u akce) na jinou akci. Bez názvu je to jen spojení (šipka); s názvem info, které hráči dostanou.
 Lze rozhodnout opakovaně (↻): rozhodnutí se smí udělat znovu; tečka možnosti tažená na vlastní rozhodnutí udělá smyčku (po té možnosti přijde rozhodnutí znovu).
-Klik na šipku: vstup shora nebo zleva, nebo ji smaž (i klávesou Delete). ↶ Zpět (Ctrl+Z) vrátí poslední změnu.
+Klik na šipku: vstup shora nebo zleva, Jen šipka (info zmizí z Dává/Potřebuje), nebo ji smaž (i klávesou Delete). ↶ Zpět (Ctrl+Z) vrátí poslední změnu.
 """
 brief = "Přidej rozhodnutí se dvěma možnostmi."

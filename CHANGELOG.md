@@ -32,6 +32,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- **↦ Jen šipka** in a line's menu turns the info it carries into a plain connection (`link = true`,
+  `POST /api/link/arrow`), so it leaves Dává/Potřebuje and the sheets; for links drawn before
+  connections existed. Not offered for an info known from the start, an ending or a lock key.
+- Lines into and out of an opened cycle go from node to node (clickable and deletable like any
+  other), around the cards when the target lies back to the left; a link into a cycle keeps it open.
+  Only a collapsed cycle gathers lines at its frame.
 - A link dragged onto a cycle: a collapsed cycle opens, and dropped into an empty spot of a step
   it makes a new action there (owned by the hero), connected.
 - Kinds of cycles: `[[kind]]` in `cycles.toml` with its own steps; a cycle picks one with `kind`

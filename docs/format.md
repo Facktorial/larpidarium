@@ -374,7 +374,7 @@ and for preparing the game `prop`, `quantity`, `location`, `handout`.
 `link = true` (on an info) makes it only a connection between two actions, drawn as an arrow: it
 is not listed on nodes, in sheets, profiles, Znalosti or the item lists. Dragging from one node to
 another in the browser and leaving the name empty makes one (`po-<from>-<to>`); deleting its last
-line deletes it. Only an info can be a connection (`link` on an item is an error).
+line deletes it, and **↦ Jen šipka** in a line's menu makes an existing info one. Only an info can be a connection (`link` on an item is an error).
 `removes = ["kun"]` (usually on an info such as "Nicota pohltila koně") takes those characters out
 of the game once it is given; `check` warns about their actions that can only happen after it.
 Info does not have to be needed by anything: it may just be knowledge someone says or shows.

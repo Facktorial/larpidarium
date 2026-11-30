@@ -59,7 +59,7 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', anywhere: 'kdekoli (bez místa)', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', onlyArrow: '↦ Jen šipka (skrýt z Dává/Potřebuje a z listů)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', anywhere: 'kdekoli (bez místa)', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
@@ -124,7 +124,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', anywhere: 'anywhere (no place)', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', onlyArrow: '↦ Only the arrow (hide from Gives/Needs and sheets)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', anywhere: 'anywhere (no place)', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
@@ -486,6 +486,26 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       storage.save();
       renderConnections();
     });
+    // Info this line carries that is listed as Dává/Potřebuje: make it only the arrow.
+    // `link` is game-wide (every line carrying it becomes a plain arrow), so offer it only for
+    // infos that mean nothing more: not known from the start, not an ending, no lock key.
+    const named = edge.items.filter((id) => {
+      const x = things.get(id);
+      return x?.kind === 'info' && !x.link && !x.starting && !x.ending
+        && !G.owners.some((o) => o.opened_by === id);
+    });
+    if (named.length) item(t.onlyArrow, async () => {
+      const group = `arrow-${Date.now()}`;
+      let last = null;
+      try {
+        for (const id of named) last = await post(`/api/link/arrow?group=${group}`, { id });
+        reloadWith(summary(last));
+      } catch (err) {
+        // Some were written: show what is there (Ctrl+Z takes it back).
+        if (last) reloadWith(`${t.saveFailed}: ${err.message}`);
+        else toast(`${t.saveFailed}: ${err.message}`);
+      }
+    });
     item(t.unlink, () => { selectedEdge = null; unlink(edge); });
     document.body.append(menu);
     setTimeout(() => document.addEventListener('mousedown', function close(ev) {
@@ -804,9 +824,9 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     defs.append(marker);
     svg.append(defs);
 
-    // Edges inside one place (the world, or one opened cycle) are drawn as they are. Edges that
-    // cross a cycle's frame end at the frame, merged per pair of ends; inside an opened cycle a
-    // short labelled stub continues from the frame to the node.
+    // Edges whose ends are both shown (the world, opened cycles) go from node to node. Edges with an
+    // end in a collapsed cycle end at its frame, merged per pair of ends; an end in an opened cycle
+    // then gets a short labelled stub from the node to its frame.
     const merged = new Map();
     const stubs = new Map();
     shownEdges = oneLinePerDecision(G.edges);
@@ -842,6 +862,30 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const tb = tc && cycleBoxes.get(tc);
       const nodeOut = { x: from.x + NODE_W, y: from.y + portY(from.id, e.from_port, 40) };
       const nodeIn = { x: to.x - 5, y: to.y + portY(to.id, e.to_port, 40) };
+      // Both ends visible (the world, or an opened cycle): a line from node to node, which can be
+      // clicked and deleted like any other. Only a collapsed cycle gathers lines at its frame.
+      if ((!fc || viewOf(fc) !== 'collapsed') && (!tc || viewOf(tc) !== 'collapsed')) {
+        const height = (n) => document.getElementById(`node-${n.id}`)?.offsetHeight ?? 80;
+        if (sides[e.id] === 'top') {
+          drawLine(svg, e, { x: from.x + NODE_W / 2, y: from.y + height(from) }, { x: to.x + NODE_W / 2, y: to.y - 5 });
+        } else if (nodeIn.x < nodeOut.x + 40) {
+          // The target lies back to the left (a cycle below the world): go around the cards,
+          // right, down between them, left, and into the target from its left.
+          const fromBottom = from.y + height(from);
+          const toBottom = to.y + height(to);
+          // Between the cards, or under both when they overlap in height.
+          const midY = to.y > fromBottom ? (fromBottom + to.y) / 2
+            : from.y > toBottom ? (toBottom + from.y) / 2
+              : Math.max(fromBottom, toBottom) + 20;
+          drawLine(svg, e, nodeOut, nodeIn, [
+            { x: nodeOut.x + 24, y: nodeOut.y }, { x: nodeOut.x + 24, y: midY },
+            { x: nodeIn.x - 24, y: midY }, { x: nodeIn.x - 24, y: nodeIn.y },
+          ]);
+        } else {
+          drawLine(svg, e, nodeOut, nodeIn);
+        }
+        continue;
+      }
       const start = fb ? frameAnchor(fb, tb ? { x: tb.x, y: tb.y } : nodeIn, true) : nodeOut;
       const end = tb ? frameAnchor(tb, fb ? { x: fb.x + fb.w, y: fb.y } : nodeOut, false) : nodeIn;
       const key = `${fc ? `c:${fc}` : `n:${e.from}:${e.from_port ?? ''}`}>${tc ? `c:${tc}` : `n:${e.to}:${e.to_port ?? ''}`}`;
@@ -1040,6 +1084,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   const cycleBoxes = new Map();
 
   function setCycleView(id, mode) {
+    // A selected line may be hidden by this; Delete must not remove what is not shown.
+    selectedEdge = null;
     if (mode === 'collapsed') cycleView.delete(id); else cycleView.set(id, mode);
     try { sessionStorage.setItem(`${STORAGE_KEY}:cycles`, JSON.stringify(Object.fromEntries(cycleView))); } catch { /* private mode */ }
     renderAll();

@@ -926,6 +926,24 @@ pub(crate) fn link_info_without(current: &str, info_id: &Id) -> EditResult<Strin
     Ok(doc.to_string())
 }
 
+/// New text of `info.toml` with the info `info_id` made only a connection (`link = true`): it is
+/// then drawn as an arrow and left out of Dává/Potřebuje, sheets and lists.
+pub(crate) fn info_as_link(current: &str, info_id: &Id) -> EditResult<String> {
+    let mut doc = parse(Some(current), "info.toml")?;
+    let Some(info) = doc
+        .get_mut("info")
+        .and_then(Item::as_array_of_tables_mut)
+        .and_then(|l| {
+            l.iter_mut()
+                .find(|t| t.get("id").and_then(Item::as_str) == Some(info_id.as_str()))
+        })
+    else {
+        return refuse(format!("`{info_id}` is not an info in info.toml"));
+    };
+    set_flag(info, "link", true);
+    Ok(doc.to_string())
+}
+
 /// New text of `layout.toml` after the node `node_id` was deleted: its position and the bends
 /// of its edges are removed.
 pub(crate) fn layout_without(current: &str, node_id: &Id) -> EditResult<String> {
@@ -1469,6 +1487,27 @@ mod tests {
         let mut e = action("ok");
         e.needs = vec!["../etc".into()];
         assert!(node(None, &e).is_err());
+    }
+
+    #[test]
+    fn an_info_becomes_only_a_connection() {
+        let info = "[[info]]\nid = \"zasnit-se-2\"\nname = \"zasnit se\" # z tažení\n\n[[info]]\nid = \"x\"\nname = \"X\"\n";
+        let text = info_as_link(info, &id("zasnit-se-2").unwrap()).unwrap();
+        assert!(
+            text.contains("link = true") && text.contains("# z tažení"),
+            "{text}"
+        );
+        assert_eq!(
+            text.matches("link = true").count(),
+            1,
+            "only that one: {text}"
+        );
+        assert_eq!(
+            info_as_link(&text, &id("zasnit-se-2").unwrap()).unwrap(),
+            text,
+            "twice is once"
+        );
+        assert!(info_as_link(info, &id("nic").unwrap()).is_err());
     }
 
     #[test]

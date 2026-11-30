@@ -438,6 +438,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/node/delete") => delete_node(dir, &req.body),
         ("POST", "/api/link") => write_link(dir, &req.body),
         ("POST", "/api/link/forget") => forget_link(dir, &req.body),
+        ("POST", "/api/link/arrow") => info_as_link(dir, &req.body),
         ("POST", "/api/undo") => undo(dir),
         ("POST", "/api/thing") => write_thing(dir, &req.body),
         ("POST", "/api/segment") => write_segment(dir, &req.body),
@@ -1253,6 +1254,20 @@ fn delete_room(dir: &Path, raw: &str) -> Response {
     }
     update(dir, &dir.join("rooms.toml"), |text| {
         edit::room_without(text.unwrap_or_default(), &id)
+    })
+}
+
+/// Makes an info only a connection (`link = true`).
+fn info_as_link(dir: &Path, raw: &str) -> Response {
+    let d: Delete = match body(raw) {
+        Ok(d) => d,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&d.id) else {
+        return Response::refused(format!("invalid id `{}`", d.id));
+    };
+    update(dir, &dir.join("info.toml"), |text| {
+        edit::info_as_link(text.unwrap_or_default(), &id)
     })
 }
 
@@ -2299,6 +2314,20 @@ mod tests {
         );
         let nothing = post(&dir, "/api/undo", "");
         assert_eq!(nothing.status, 400, "{}", text(&nothing));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn an_info_is_made_only_a_connection() {
+        let dir = game_dir("link-arrow");
+        let ok = post(&dir, "/api/link/arrow", r#"{"id":"rumor-ghost"}"#);
+        assert_eq!(ok.status, 200, "{}", text(&ok));
+        let info = fs::read_to_string(dir.join("info.toml")).unwrap();
+        assert_eq!(info.matches("link = true").count(), 1, "{info}");
+        assert_eq!(
+            post(&dir, "/api/link/arrow", r#"{"id":"nikde"}"#).status,
+            400
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 
