@@ -1,3 +1,10 @@
+# Kinds of cycles: each has its own steps. Cycles without `kind` use `steps` from game.toml.
+[[kind]]
+id = "vysetrovani"
+name = "Vyšetřování"
+steps = ["Případ", "Stopa", "Výslech", "Svědek", "Důkaz", "Cena", "Zatčení", "Spis"]
+text = "Komisařův cyklus: stejně dlouhý jako cesta hrdiny, ale kroky jsou policejní."
+
 [[cycle]]
 id = "c-dokar"
 name = "Dokař: Sklad č. 7"
@@ -26,6 +33,7 @@ text = "Zpěvačka splácí donovi dluh písněmi a s taxikářem plánuje útě
 [[cycle]]
 id = "c-komisar"
 name = "Komisař: Složka Koloběh"
+kind = "vysetrovani"
 hero = "komisar"
 from = "noc-2"
 color = "#2e7d32"

@@ -273,11 +273,11 @@ fn timeline<'a>(
 /// When a node happens, for people: "cycle · k. step", or the segment name.
 pub(crate) fn when(game: &Game, node: &Node) -> String {
     if let Some((c, step)) = node.cycle() {
-        let cycle = larp_model::time::find_cycle(game, c.get_ref())
-            .map_or_else(|| c.get_ref().to_string(), |c| c.name.clone());
+        let found = larp_model::time::find_cycle(game, c.get_ref());
+        let steps = found.map_or(&game.meta.steps[..], |c| game.steps_of(c));
+        let cycle = found.map_or_else(|| c.get_ref().to_string(), |c| c.name.clone());
         let step = step.map(|s| *s.get_ref()).map_or_else(String::new, |k| {
-            game.meta
-                .steps
+            steps
                 .get(usize::from(k).saturating_sub(1))
                 .map_or_else(|| format!(" · {k}"), |s| format!(" · {k}. {s}"))
         });

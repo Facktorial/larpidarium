@@ -272,6 +272,30 @@ owners = ["dokar", "don"]
 A cycle spanning `n` world segments divides them evenly between its steps, so "step 6 of a cycle in
 night 2" is a definite moment on the world timeline.
 
+A game can have several **kinds** of cycles, each with its own steps (e.g. the 8 steps of the
+hero's journey and a 4-step trial). A cycle picks one with `kind`; without it, it goes through
+`steps` from `game.toml` (which a game with kinds may leave out):
+
+```toml
+# cycles.toml
+[[kind]]
+id    = "cesta-hrdiny"
+name  = "Cesta hrdiny"
+steps = ["Ty", "Potřeba", "Odchod", "Hledání", "Nález", "Cena", "Návrat", "Změna"]
+
+[[cycle]]
+id   = "c-karel"
+name = "Karlův cyklus"
+kind = "cesta-hrdiny"
+hero = "karel"
+from = "noc-1"
+```
+
+`step`, `dies = <step>` and phases count the steps of the hero's own cycle. In the browser,
+**+ Cyklus** adds a cycle (in a game with no kind and no `steps`, it also makes the kind "Cesta hrdiny" with 8 steps), and the
+**Cykly** tab lists kinds with their steps and cycles, each with ✎ to edit (delete in the form: a
+kind once no cycle uses it, a cycle once no action is in it).
+
 ### Lives
 
 ```toml

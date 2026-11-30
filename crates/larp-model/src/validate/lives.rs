@@ -17,9 +17,8 @@ fn when(game: &Game, t: u32) -> String {
         .map_or_else(|| "the end".to_owned(), |s| s.name.clone())
 }
 
-fn step_name(game: &Game, step: u8) -> String {
-    game.meta
-        .steps
+fn step_name(steps: &[String], step: u8) -> String {
+    steps
         .get(usize::from(step).saturating_sub(1))
         .map_or_else(|| step.to_string(), |s| format!("{step}. {s}"))
 }
@@ -39,13 +38,49 @@ pub(super) fn check(game: &Game, diags: &mut Vec<Diagnostic>) {
 
 /// Cycles have steps, a valid time range, and placed actions.
 fn check_cycles(game: &Game, diags: &mut Vec<Diagnostic>) {
-    if !game.cycles.is_empty() && game.meta.steps.is_empty() {
+    for kind in game
+        .cycle_kinds
+        .iter()
+        .filter(|k| k.steps.len() > usize::from(u8::MAX))
+    {
+        diags.push(Diagnostic::error(
+            "cycles.toml",
+            Some(kind.id.span()),
+            format!("kind of cycle “{}” has more than 255 steps", kind.name),
+        ));
+    }
+    let unit = time::unit(game);
+    for kind in &game.cycle_kinds {
+        let n = u32::try_from(kind.steps.len()).unwrap_or(u32::MAX);
+        if n > 0 && !unit.is_multiple_of(n) {
+            diags.push(Diagnostic::warning(
+                "cycles.toml",
+                Some(kind.id.span()),
+                format!("the steps of “{}” do not fit the time axis with the other kinds' steps; they are rounded", kind.name),
+            ).with_help("use step counts with a small common multiple, such as 4, 6, 8 and 12"));
+        }
+    }
+    for kind in game.cycle_kinds.iter().filter(|k| k.steps.is_empty()) {
         diags.push(
-            Diagnostic::error("game.toml", None, "the game has cycles but no `steps`")
-                .with_help("add `steps = [\"Ty\", \"Potřeba\", …]` under [game]"),
+            Diagnostic::error(
+                "cycles.toml",
+                Some(kind.id.span()),
+                format!("kind of cycle “{}” has no `steps`", kind.name),
+            )
+            .with_help("add `steps = [\"Ty\", \"Potřeba\", …]` to the [[kind]]"),
         );
     }
     for cycle in &game.cycles {
+        if cycle.kind.is_none() && game.meta.steps.is_empty() {
+            diags.push(
+                Diagnostic::error(
+                    "cycles.toml",
+                    Some(cycle.id.span()),
+                    format!("cycle “{}” has no `kind`, and the game has no `steps`", cycle.name),
+                )
+                .with_help("set `kind = \"…\"` (a [[kind]] in cycles.toml), or add `steps = […]` under [game]"),
+            );
+        }
         let resolved = time::segment(game, cycle.from.get_ref()).is_some()
             && cycle
                 .to
@@ -92,7 +127,6 @@ fn check_cycles(game: &Game, diags: &mut Vec<Diagnostic>) {
 
 /// Every node is either in a segment or in a cycle step, never both.
 fn check_nodes(game: &Game, diags: &mut Vec<Diagnostic>) {
-    let steps = game.meta.steps.len();
     for (id, node) in &game.nodes {
         let file = format!("actions/{id}.toml");
         let Some((cycle, step)) = node.cycle() else {
@@ -114,6 +148,15 @@ fn check_nodes(game: &Game, diags: &mut Vec<Diagnostic>) {
                 .with_help("the cycle already places the action in time"),
             );
         }
+        // An unknown cycle is reported as a reference; its steps are not checked then.
+        let Some(c) = time::find_cycle(game, cycle.get_ref()) else {
+            continue;
+        };
+        let steps = game.steps_of(c).len();
+        // No steps (unknown or empty kind) is reported once, on the cycle.
+        if steps == 0 {
+            continue;
+        }
         match step {
             None => diags.push(
                 Diagnostic::error(&file, Some(cycle.span()), "cycle action has no `step`")
@@ -124,7 +167,7 @@ fn check_nodes(game: &Game, diags: &mut Vec<Diagnostic>) {
                     &file,
                     Some(s.span()),
                     format!(
-                        "step {} does not exist; the game has {steps} steps",
+                        "step {} does not exist; the cycle has {steps} steps",
                         s.get_ref()
                     ),
                 ));
@@ -152,7 +195,7 @@ fn check_person(game: &Game, id: &Id, person: &Person, diags: &mut Vec<Diagnosti
                 );
                 return;
             }
-            Some(_) if usize::from(*k) > game.meta.steps.len() => {
+            Some(c) if !game.steps_of(c).is_empty() && usize::from(*k) > game.steps_of(c).len() => {
                 diags.push(Diagnostic::error(
                     &file,
                     Some(d.span()),
@@ -259,6 +302,7 @@ fn check_phases(
 ) {
     let file = format!("people/{id}.toml");
     let mut seen = BTreeSet::new();
+    let steps = time::hero_cycle(game, id).map_or(&[][..], |c| game.steps_of(c));
     for phase in &person.phases {
         let span = phase
             .step
@@ -274,7 +318,7 @@ fn check_phases(
                     .map(|s| when(game, s.start))
                     .unwrap_or_default()
             },
-            |k| step_name(game, *k.get_ref()),
+            |k| step_name(steps, *k.get_ref()),
         );
         if phase.step.is_some() == phase.segment.is_some() {
             diags.push(Diagnostic::error(
@@ -293,15 +337,16 @@ fn check_phases(
             continue;
         }
         if let Some(k) = &phase.step
-            && (*k.get_ref() == 0 || usize::from(*k.get_ref()) > game.meta.steps.len())
+            && !steps.is_empty()
+            && (*k.get_ref() == 0 || usize::from(*k.get_ref()) > steps.len())
         {
             diags.push(Diagnostic::error(
                 &file,
                 Some(k.span()),
                 format!(
-                    "step {} does not exist; the game has {} steps",
+                    "step {} does not exist; the cycle has {} steps",
                     k.get_ref(),
-                    game.meta.steps.len()
+                    steps.len()
                 ),
             ));
             continue;

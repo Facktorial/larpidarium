@@ -289,10 +289,9 @@ fn life_moments(game: &Game, id: &Id) -> Vec<Moment> {
     let life = time::life(game, id, p);
     let mut out = Vec::new();
     // Steps count in the character's own cycle.
+    let own_steps = time::hero_cycle(game, id).map_or(&game.meta.steps[..], |c| game.steps_of(c));
     let step_when = |step: u8| {
-        let name = game
-            .meta
-            .steps
+        let name = own_steps
             .get(usize::from(step).saturating_sub(1))
             .map_or_else(|| step.to_string(), |s| format!("{step}. {s}"));
         match time::hero_cycle(game, id) {

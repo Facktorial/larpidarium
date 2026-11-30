@@ -441,6 +441,10 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/undo") => undo(dir),
         ("POST", "/api/thing") => write_thing(dir, &req.body),
         ("POST", "/api/segment") => write_segment(dir, &req.body),
+        ("POST", "/api/cycle") => write_cycle(dir, &req.body),
+        ("POST", "/api/cycle/delete") => delete_cycle(dir, &req.body, "cycle"),
+        ("POST", "/api/cycle-kind") => write_cycle_kind(dir, &req.body),
+        ("POST", "/api/cycle-kind/delete") => delete_cycle(dir, &req.body, "kind"),
         ("POST", "/api/person") => write_person(dir, &req.body),
         ("POST", "/api/person/delete") => delete_person(dir, &req.body),
         ("POST", "/api/room") => write_room(dir, &req.body),
@@ -1313,6 +1317,72 @@ fn write_segment(dir: &Path, raw: &str) -> Response {
     update(dir, &dir.join("segments.toml"), |text| {
         edit::segment(text, &e)
     })
+}
+
+fn write_cycle(dir: &Path, raw: &str) -> Response {
+    let e: edit::CycleEdit = match body(raw) {
+        Ok(e) => e,
+        Err(response) => return response,
+    };
+    update(dir, &dir.join("cycles.toml"), |text| edit::cycle(text, &e))
+}
+
+fn write_cycle_kind(dir: &Path, raw: &str) -> Response {
+    let e: edit::CycleKindEdit = match body(raw) {
+        Ok(e) => e,
+        Err(response) => return response,
+    };
+    update(dir, &dir.join("cycles.toml"), |text| {
+        edit::cycle_kind(text, &e)
+    })
+}
+
+/// Deletes a `[[cycle]]` (refused while actions are in it) or a `[[kind]]` (refused while a
+/// cycle is of that kind) from `cycles.toml`.
+fn delete_cycle(dir: &Path, raw: &str, table: &str) -> Response {
+    let d: Delete = match body(raw) {
+        Ok(d) => d,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&d.id) else {
+        return Response::refused(format!("invalid id `{}`", d.id));
+    };
+    if table == "cycle" {
+        let users = cycle_users(dir, &id);
+        if !users.is_empty() {
+            return Response::refused(format!(
+                "the cycle still has “{}”; move them out first",
+                users.join("”, “")
+            ));
+        }
+    }
+    update(dir, &dir.join("cycles.toml"), |text| {
+        edit::cycles_without(text.unwrap_or_default(), table, &id)
+    })
+}
+
+/// What depends on cycle `id`: the actions and decisions in it, and its hero when they die or
+/// change at one of its steps. A game that cannot be read counts as in use.
+fn cycle_users(dir: &Path, id: &larp_model::Id) -> Vec<String> {
+    let Some(game) = read_game_dir(dir).ok().and_then(|f| {
+        let checked = larp_model::load(&f);
+        checked.game.or(checked.draft)
+    }) else {
+        return vec!["the game files (they cannot be read)".to_owned()];
+    };
+    let nodes = game
+        .nodes
+        .values()
+        .filter(|n| n.cycle().is_some_and(|(c, _)| c.get_ref() == id))
+        .map(|n| n.title().to_owned());
+    let hero = larp_model::time::find_cycle(&game, id)
+        .and_then(|c| game.people.get(c.hero.get_ref()))
+        .filter(|p| {
+            matches!(p.death(), Some(larp_model::model::Death::Step(_)))
+                || p.phases.iter().any(|ph| ph.step.is_some())
+        })
+        .map(|p| p.name.clone());
+    nodes.chain(hero).collect()
 }
 
 #[derive(Deserialize)]
@@ -2260,6 +2330,45 @@ mod tests {
         assert_eq!(fs::read_to_string(&file).unwrap(), before);
         fs::remove_dir_all(dir).unwrap();
         fs::remove_dir_all(other).unwrap();
+    }
+
+    #[test]
+    fn cycles_and_kinds_are_deleted_only_when_nothing_depends_on_them() {
+        let dir = game_dir("cycles");
+        let kind = r#"{"create":true,"id":"cesta","name":"Cesta","steps":["Ty","Potřeba"]}"#;
+        assert_eq!(post(&dir, "/api/cycle-kind", kind).status, 200);
+        let cycle = r#"{"create":true,"id":"c-marta","name":"Martin cyklus","kind":"cesta","hero":"novice-marta","from":"arrival","to":"night"}"#;
+        assert_eq!(post(&dir, "/api/cycle", cycle).status, 200);
+        let file = fs::read_to_string(dir.join("cycles.toml")).unwrap();
+        assert!(
+            file.contains("[[kind]]") && file.contains("kind = \"cesta\""),
+            "{file}"
+        );
+        let kind_used = post(&dir, "/api/cycle-kind/delete", r#"{"id":"cesta"}"#);
+        assert_eq!(kind_used.status, 400, "{}", text(&kind_used));
+        fs::write(
+            dir.join("actions/odchod.toml"),
+            "[action]\ntitle = \"Odchod\"\ncycle = \"c-marta\"\nstep = 2\n",
+        )
+        .unwrap();
+        let in_use = post(&dir, "/api/cycle/delete", r#"{"id":"c-marta"}"#);
+        assert_eq!(in_use.status, 400);
+        assert!(text(&in_use).contains("Odchod"), "{}", text(&in_use));
+        fs::remove_file(dir.join("actions/odchod.toml")).unwrap();
+        assert_eq!(
+            post(&dir, "/api/cycle/delete", r#"{"id":"c-marta"}"#).status,
+            200
+        );
+        assert_eq!(
+            post(&dir, "/api/cycle-kind/delete", r#"{"id":"cesta"}"#).status,
+            200
+        );
+        let file = fs::read_to_string(dir.join("cycles.toml")).unwrap();
+        assert!(
+            !file.contains("cesta") && !file.contains("c-marta"),
+            "{file}"
+        );
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

@@ -27,6 +27,11 @@
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "type": "string"
           },
+          "kind": {
+            "description": "Id of the kind of cycle (default: the steps in game.toml).",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
           "name": {
             "description": "Display name.",
             "type": "string"
@@ -46,6 +51,41 @@
           "name",
           "hero",
           "from"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "kind": {
+      "description": "[[kind]]: a kind of cycle with its own steps (e.g. the 8 steps of the hero's journey).",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Id of the kind of cycle: lowercase ASCII letters, digits and dashes.",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Display name.",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Names of the steps, in order.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "text": {
+            "description": "Notes for organizers.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "steps"
         ],
         "type": "object"
       },

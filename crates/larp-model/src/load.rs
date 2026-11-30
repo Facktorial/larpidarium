@@ -6,8 +6,8 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::model::{
-    Action, Block, Category, Counter, Cycle, Decision, Faction, Game, GameMeta, Issue, Layout, Map,
-    Node, Person, Player, Room, Rule, Segment, Thing,
+    Action, Block, Category, Counter, Cycle, CycleKind, Decision, Faction, Game, GameMeta, Issue,
+    Layout, Map, Node, Person, Player, Room, Rule, Segment, Thing,
 };
 use crate::playthrough::Playthroughs;
 use crate::validate::validate;
@@ -101,6 +101,8 @@ struct MapFile {
 #[serde(deny_unknown_fields)]
 struct CyclesFile {
     #[serde(default)]
+    kind: Vec<CycleKind>,
+    #[serde(default)]
     cycle: Vec<Cycle>,
 }
 
@@ -171,6 +173,7 @@ struct Parts {
     segments: Vec<Segment>,
     players: Vec<Player>,
     cycles: Vec<Cycle>,
+    cycle_kinds: Vec<CycleKind>,
     map: Option<Map>,
     map_presets: BTreeMap<Id, Map>,
     newspaper: BTreeMap<Id, Issue>,
@@ -216,10 +219,12 @@ impl Parts {
                     self.map = Some(f.map);
                 }
             }
-            "cycles.toml" => set(
-                &mut self.cycles,
-                parse::<CyclesFile>(file, diags).map(|f| f.cycle),
-            ),
+            "cycles.toml" => {
+                if let Some(f) = parse::<CyclesFile>(file, diags) {
+                    self.cycles = f.cycle;
+                    self.cycle_kinds = f.kind;
+                }
+            }
             "players.toml" => set(
                 &mut self.players,
                 parse::<PlayersFile>(file, diags).map(|f| f.player),
@@ -286,6 +291,7 @@ impl Parts {
             segments: self.segments,
             players: self.players,
             cycles: self.cycles,
+            cycle_kinds: self.cycle_kinds,
             map: self.map,
             map_presets: self.map_presets,
             categories: self.categories,

@@ -1,7 +1,8 @@
 //! One time axis for world segments and cycle steps.
 //!
-//! Every world segment is `unit` ticks long, where `unit` is the number of cycle steps (at least 1).
-//! A cycle spanning `n` segments gives each of its steps `n` ticks, so all positions are integers.
+//! Every world segment is `unit` ticks long, where `unit` is a common multiple of every kind's
+//! number of cycle steps (at least 1). A cycle spanning `n` segments gives each of its `k` steps
+//! `n * unit / k` ticks, so all positions are integers.
 
 use crate::Id;
 use crate::model::{Cycle, Death, Game, Node, Person};
@@ -26,9 +27,24 @@ impl Span {
 /// Ticks per world segment.
 #[must_use]
 pub fn unit(game: &Game) -> u32 {
-    u32::try_from(game.meta.steps.len())
-        .unwrap_or(u32::MAX)
+    let counts = std::iter::once(game.meta.steps.len())
+        .chain(game.cycle_kinds.iter().map(|k| k.steps.len()))
+        .filter_map(|n| u32::try_from(n).ok())
+        .filter(|&n| n > 0);
+    // Least common multiple; past a sane size the steps simply round down.
+    counts
+        .fold(1u32, |acc, n| {
+            let lcm = u64::from(acc) / u64::from(gcd(acc, n)) * u64::from(n);
+            u32::try_from(lcm)
+                .ok()
+                .filter(|&l| l <= 1 << 16)
+                .unwrap_or(acc)
+        })
         .max(1)
+}
+
+fn gcd(a: u32, b: u32) -> u32 {
+    if b == 0 { a } else { gcd(b, a % b) }
 }
 
 /// Length of the whole game in ticks.
@@ -73,7 +89,7 @@ pub fn cycle(game: &Game, cycle: &Cycle) -> Option<Span> {
 #[must_use]
 pub fn step(game: &Game, c: &Cycle, step: u8) -> Option<Span> {
     let span = cycle(game, c)?;
-    let steps = u32::try_from(game.meta.steps.len()).ok()?;
+    let steps = u32::try_from(game.steps_of(c).len()).ok()?;
     let k = u32::from(step);
     if k == 0 || k > steps {
         return None;

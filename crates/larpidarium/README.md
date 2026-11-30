@@ -84,7 +84,9 @@ existing info or item the target needs, `POST /api/link`; onto a decision, every
 click a line to make it enter from the top or the left, kept with the layout, or delete just that
 line, also with the Delete key; an option dragged onto its own decision gets `back = true`, a loop
 back to it; an empty name in the drag prompt makes a plain connection, `link = true`), **↶ Undo** / Ctrl+Z (the last layout change, else the last change of the files,
-`POST /api/undo`; it remembers the last 300 file writes while `serve` runs, a link's writes undone
+`POST /api/undo`; **+ Cyklus** and the Cykly tab write cycles and their kinds to `cycles.toml`
+(`POST /api/cycle`, `/api/cycle-kind`, with `/delete`); the 📍 picker in a node's details sets its
+place (`POST /api/link` with `key = "room"`); it remembers the last 300 file writes while `serve` runs, a link's writes undone
 together, and refuses when a file changed since; ADR 0016), and **Edit** / **Delete**
 in the details of every node. Each save writes the TOML file
 (comments and formatting of untouched lines are kept), checks the game again and reloads the page

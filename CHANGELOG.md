@@ -26,6 +26,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Kinds of cycles: `[[kind]]` in `cycles.toml` with its own steps; a cycle picks one with `kind`
+  (ADR 0018). **+ Cyklus** in the editor, and the Cykly tab lists kinds (with their steps) and
+  cycles, each editable; a new kind starts with the 8 steps of the hero's journey.
+- Places: ✎ next to each place in the side list, and a 📍 place picker in an action's or decision's
+  details sets where it happens without opening the form (`POST /api/link` with `key = "room"`).
 - Repeatable decisions: `repeatable = true` (a checkbox in the form, ↻ on the node) lets a decision
   be made again; the check simulates it. `back = true` on an option ("after it the decision comes
   again") is drawn as a loop over the node; dragging an option onto its own decision sets it and

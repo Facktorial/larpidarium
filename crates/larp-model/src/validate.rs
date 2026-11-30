@@ -26,6 +26,8 @@ enum Kind {
     Category,
     Segment,
     Cycle,
+    /// A kind of cycle (`[[kind]]`), named after what it holds: a set of steps.
+    StepSet,
     Player,
     Item,
     Info,
@@ -44,6 +46,7 @@ impl fmt::Display for Kind {
             Self::Category => "a category",
             Self::Segment => "a segment",
             Self::Cycle => "a cycle",
+            Self::StepSet => "a kind of cycle",
             Self::Player => "a player",
             Self::Item => "an item",
             Self::Info => "an info",
@@ -605,6 +608,17 @@ fn check_cycle_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<
             .chain(cycle.to.clone())
             .collect();
         check_refs(&when, file, &[Kind::Segment], "segment", registry, diags);
+        if let Some(kind) = &cycle.kind {
+            let kind = std::slice::from_ref(kind);
+            check_refs(
+                kind,
+                file,
+                &[Kind::StepSet],
+                "kind of cycle",
+                registry,
+                diags,
+            );
+        }
     }
 }
 
@@ -644,13 +658,9 @@ fn register_ids(game: &Game, diags: &mut Vec<Diagnostic>) -> HashMap<Id, Entry> 
             Some(room.id.span()),
         );
     }
-    for cycle in &game.cycles {
-        add(
-            cycle.id.get_ref(),
-            Kind::Cycle,
-            "cycles.toml".into(),
-            Some(cycle.id.span()),
-        );
+    let kinds = game.cycle_kinds.iter().map(|k| (&k.id, Kind::StepSet));
+    for (id, kind) in kinds.chain(game.cycles.iter().map(|c| (&c.id, Kind::Cycle))) {
+        add(id.get_ref(), kind, "cycles.toml".into(), Some(id.span()));
     }
     for player in &game.players {
         add(

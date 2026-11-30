@@ -155,7 +155,7 @@ cargo larpidarium serve examples/moje-hra --open   # otevře http://localhost:78
       <tr><td>Frakce</td><td>Skupiny postav a jejich věci.</td></tr>
       <tr><td>Znalosti</td><td>Kdo se kdy dozví kterou informaci.</td></tr>
       <tr><td>Texty</td><td>Sdílené texty (bloky) a kde se používají.</td></tr>
-      <tr><td>Cykly</td><td>Cykly hrdinů a životy (hry s převtělováním).</td></tr>
+      <tr><td>Cykly</td><td>Cykly hrdinů a životy (hry s převtělováním). Při úpravách tu jsou <i>Druhy cyklů</i> (každý má vlastní kroky, nový začíná 8 kroky cesty hrdiny) a cykly, vše s ✎ k úpravě, plus <span class="btn">+ Druh cyklu</span> a <span class="btn">+ Cyklus</span>.</td></tr>
       <tr><td>Mapa</td><td>Půdorys místností (když hra nějaké má); kreslení zdí a chodeb. Pod <code>serve</code> <span class="btn">Uložit mapu</span>, jinak stažení <code>map.toml</code>.</td></tr>
     </table>
 
@@ -168,7 +168,8 @@ cargo larpidarium serve examples/moje-hra --open   # otevře http://localhost:78
       <tr><td><span class="btn">+ Předmět / info</span></td><td>Předmět nebo informaci: kategorie, kdo ho má, je od začátku, (u informace) je to konec hry.</td></tr>
       <tr><td><span class="btn">+ Postava</span></td><td>Postavu: jméno, role (hráč, CP, organizátor), barva, kdo ji hraje, segment nebo celá hra, místo, kde stojí, nápovědy; u nové i cíle a tajemství. Zbytek listu (vzhled, minulost) se píše v souboru.</td></tr>
       <tr><td><span class="btn">+ Segment</span></td><td>Část příběhu (dějství, cyklus; v adventuře <span class="btn">+ Stanoviště</span>), s barvou.</td></tr>
-      <tr><td><span class="btn">+ Místo</span></td><td>Místo nebo podmísto: jméno, barva, čeho je součástí (patro 4 → kancelář) a čím se odemyká (výtah, klíč). Upravíš ho ikonou ✎ v záložce Místa; smazat jde, když ho nic nepoužívá.</td></tr>
+      <tr><td><span class="btn">+ Místo</span></td><td>Místo nebo podmísto: jméno, barva, čeho je součástí (patro 4 → kancelář) a čím se odemyká (výtah, klíč). Upravíš ho ikonou ✎ v záložce Místa nebo v seznamu vlevo; smazat jde, když ho nic nepoužívá. Kde se akce děje, vybereš v jejím detailu (📍) nebo ve formuláři; nadřazené místo znamená kdekoli v něm.</td></tr>
+      <tr><td><span class="btn">+ Cyklus</span></td><td>Cyklus hrdiny: jméno, druh (kroky), hrdina, od kterého do kterého segmentu, barva. Když hra ještě nemá žádný druh ani kroky v game.toml, vytvoří se s cyklem i druh <i>Cesta hrdiny</i> s 8 kroky. Akce pak dáš do cyklu a kroku ve formuláři akce.</td></tr>
     </table>
     <p>Akci nebo rozhodnutí upravíš v detailu uzlu tlačítkem <span class="btn">Upravit</span>, tlačítko <span class="btn">Smazat</span> odstraní jeho soubor. Předměty, segmenty a postavy upravíš ikonou ✎ v jejich seznamu; u postavy je ve formuláři i <span class="btn">Smazat</span>.
       <b>Id</b> je název souboru: malá písmena bez diakritiky, číslice a pomlčky. Uložení zapíše soubory TOML a zachová v nich komentáře.</p>

@@ -285,7 +285,7 @@ fn step_past_the_last_is_an_error() {
         has(
             &checked,
             Severity::Error,
-            "step 5 does not exist; the game has 4 steps"
+            "step 5 does not exist; the cycle has 4 steps"
         ),
         "{:?}",
         checked.diagnostics
@@ -318,7 +318,7 @@ fn cycles_without_steps_are_an_error() {
         has(
             &checked,
             Severity::Error,
-            "the game has cycles but no `steps`"
+            "has no `kind`, and the game has no `steps`"
         ),
         "{:?}",
         checked.diagnostics
@@ -583,5 +583,99 @@ fn cycle_ending_in_the_segment_right_before_it_starts_has_no_span() {
     assert_eq!(
         time::cycle(&draft, cycle(&draft, "short")),
         Some(span(4, 8))
+    );
+}
+
+/// `short` is a 3-step journey; `long` keeps the game's 4 steps.
+const KINDS: &str = "[[kind]]\nid = \"kratka\"\nname = \"Krátká cesta\"\nsteps = [\"Odchod\", \"Zkouška\", \"Návrat\"]\n\n\
+    [[cycle]]\nid = \"short\"\nname = \"Dokařův cyklus\"\nkind = \"kratka\"\nhero = \"a\"\nfrom = \"two\"\n\n\
+    [[cycle]]\nid = \"long\"\nname = \"Řehořův cyklus\"\nhero = \"h\"\nfrom = \"two\"\nto = \"three\"\n";
+
+#[test]
+fn each_cycle_goes_through_the_steps_of_its_kind() {
+    let g = game(&[("cycles.toml", KINDS)]);
+    assert_eq!(g.steps_of(cycle(&g, "short")).len(), 3);
+    assert_eq!(g.steps_of(cycle(&g, "long")).len(), 4);
+    // A segment fits 3 and 4 steps: 12 ticks.
+    assert_eq!(time::unit(&g), 12);
+    assert_eq!(time::step(&g, cycle(&g, "short"), 3), Some(span(20, 24)));
+    assert_eq!(time::step(&g, cycle(&g, "long"), 4), Some(span(30, 36)));
+    assert_eq!(time::step(&g, cycle(&g, "short"), 4), None);
+}
+
+#[test]
+fn a_step_past_the_kind_or_an_unknown_kind_is_an_error() {
+    let action = "[action]\ntitle = \"X\"\ncycle = \"short\"\nstep = 4\nowners = [\"a\"]\n";
+    let checked = run(&[("cycles.toml", KINDS), ("actions/x.toml", action)]);
+    assert!(
+        has(
+            &checked,
+            Severity::Error,
+            "step 4 does not exist; the cycle has 3 steps"
+        ),
+        "{:?}",
+        checked.diagnostics
+    );
+    let unknown = KINDS.replace("kind = \"kratka\"", "kind = \"nic\"");
+    let checked = run(&[("cycles.toml", &unknown)]);
+    assert!(
+        has(&checked, Severity::Error, "nic"),
+        "{:?}",
+        checked.diagnostics
+    );
+    let empty = KINDS.replace("steps = [\"Odchod\", \"Zkouška\", \"Návrat\"]", "");
+    let checked = run(&[("cycles.toml", &empty)]);
+    assert!(
+        has(
+            &checked,
+            Severity::Error,
+            "kind of cycle “Krátká cesta” has no `steps`"
+        ),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
+fn an_unknown_kind_is_one_error_not_one_per_step() {
+    let action = "[action]\ntitle = \"X\"\ncycle = \"short\"\nstep = 2\nowners = [\"a\"]\n";
+    let unknown = KINDS.replace("kind = \"kratka\"", "kind = \"nic\"");
+    let checked = run(&[("cycles.toml", &unknown), ("actions/x.toml", action)]);
+    let errors = messages(&checked, Severity::Error);
+    assert!(
+        errors.iter().all(|m| !m.contains("does not exist")),
+        "{errors:?}"
+    );
+    assert_eq!(
+        errors.iter().filter(|m| m.contains("nic")).count(),
+        1,
+        "{errors:?}"
+    );
+}
+
+#[test]
+fn kinds_whose_steps_do_not_share_a_time_axis_are_a_warning() {
+    // 8 and 7 and 9 and 11 and 13 steps: the common multiple is too big, so one kind is rounded.
+    let kind = |id: &str, n: usize| {
+        let steps: Vec<String> = (1..=n).map(|i| format!("\"k{i}\"")).collect();
+        format!(
+            "[[kind]]\nid = \"{id}\"\nname = \"{id}\"\nsteps = [{}]\n\n",
+            steps.join(", ")
+        )
+    };
+    let file = [
+        kind("a", 7),
+        kind("b", 9),
+        kind("c", 11),
+        kind("d", 13),
+        kind("e", 17),
+    ]
+    .concat()
+        + CYCLES;
+    let checked = run(&[("cycles.toml", &file)]);
+    assert!(
+        has(&checked, Severity::Warning, "do not fit the time axis"),
+        "{:?}",
+        checked.diagnostics
     );
 }

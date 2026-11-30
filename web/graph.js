@@ -59,12 +59,13 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', anywhere: 'kdekoli (bez místa)', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
       newPerson: '+ Postava', editPerson: 'Upravit postavu', hintsField: 'Dává nápovědy (mimo hru)',
       goalsField: 'Cíle (jeden na řádek)', secretsField: 'Tajemství (jedno na řádek)', linesHelp: 'zbytek listu (vzhled, minulost…) piš v souboru people/<id>.toml',
+      newCycle: '+ Cyklus', editCycle: 'Upravit cyklus', newCycleKind: '+ Druh cyklu', editCycleKind: 'Upravit druh cyklu', cycleKinds: 'Druhy cyklů', cycleKind: 'Druh cyklu', cycleKindHelp: 'Kterými kroky cyklus prochází. Druhy a jejich kroky se upravují na kartě Cykly.', stepsField: 'Kroky (jeden na řádek)', stepsHelp: 'Pořadí je pořadí kroků; akce v cyklu mají krok 1 až počet kroků.', stepsShort: 'kroků', gameSteps: 'Kroky z game.toml', heroJourney: 'Cesta hrdiny', heroJourneySteps: 'Ty|Potřeba|Odchod|Hledání|Nález|Cena|Návrat|Změna', madeNow: 'vytvoří se', noCycleKinds: 'Zatím žádný druh cyklu. Vytvoř ho (předvyplní se 8 kroků cesty hrdiny), nebo rovnou + Cyklus.', cycleFrom: 'Začíná v segmentu', cycleTo: 'Končí v segmentu', cycleToHelp: 'Prázdné = ve stejném segmentu, kde začíná.', cycleColorHelp: 'Bez změny se použije barva hrdiny.', cycleFill: 'Vyplň jméno, hrdinu a segment, kde cyklus začíná.', cycleNeedsSegment: 'Cyklus leží na časové ose segmentů: nejdřív přidej segment (+ Segment).',
       newSegment: '+ Segment', saveLayout: 'Uložit rozložení do hry', writing: '✍ Psaní a nápady', edit: 'Upravit', remove: 'Smazat',
       save: 'Uložit', cancel: 'Zrušit', id: 'Id (název souboru)', title: 'Název', name: 'Název',
       owner: 'Kdo', add: '+ přidat…', option: 'Možnost', addOption: '+ Možnost', label: 'Popisek',
@@ -123,12 +124,13 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', anywhere: 'anywhere (no place)', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
       newPerson: '+ Person', editPerson: 'Edit person', hintsField: 'Gives hints (outside the game)',
       goalsField: 'Goals (one per line)', secretsField: 'Secrets (one per line)', linesHelp: 'write the rest of the sheet (appearance, backstory…) in people/<id>.toml',
+      newCycle: '+ Cycle', editCycle: 'Edit cycle', newCycleKind: '+ Kind of cycle', editCycleKind: 'Edit kind of cycle', cycleKinds: 'Kinds of cycles', cycleKind: 'Kind of cycle', cycleKindHelp: 'Which steps the cycle goes through. Kinds and their steps are edited on the Cycles tab.', stepsField: 'Steps (one per line)', stepsHelp: 'The order is the order of the steps; actions in a cycle have step 1 to the number of steps.', stepsShort: 'steps', gameSteps: 'Steps from game.toml', heroJourney: "Hero's journey", heroJourneySteps: 'You|Need|Go|Search|Find|Take|Return|Change', madeNow: 'made now', noCycleKinds: "No kind of cycle yet. Make one (the 8 steps of the hero's journey are filled in), or go straight to + Cycle.", cycleFrom: 'Starts in segment', cycleTo: 'Ends in segment', cycleToHelp: 'Empty = in the segment where it starts.', cycleColorHelp: "Left as is, the hero's color is used.", cycleFill: 'Fill in the name, the hero and the segment where the cycle starts.', cycleNeedsSegment: 'A cycle lies on the timeline of segments: add a segment first (+ Segment).',
       newSegment: '+ Segment', saveLayout: 'Save layout into the game', writing: '✍ Writing and ideas', edit: 'Edit', remove: 'Delete',
       save: 'Save', cancel: 'Cancel', id: 'Id (file name)', title: 'Title', name: 'Name',
       owner: 'Who', add: '+ add…', option: 'Option', addOption: '+ Option', label: 'Label',
@@ -973,7 +975,10 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   const CYCLE_PAD = 24;
   const COLLAPSED_H = 132;
   const LANE_GAP = 36;
-  const STEP_COUNT = Math.max(G.steps.length, 1);
+  /** The step names a cycle goes through (its kind's, or the game's). */
+  const stepsOf = (c) => c?.steps ?? G.steps;
+  const stepCount = (c) => Math.max(stepsOf(c).length, 1);
+  const stepName = (c, k) => stepsOf(c)[k - 1] ?? '';
   for (const n of nodes) if (n.cycle) { n.rx ??= n.x; n.ry ??= n.y; }
   const cycleView = new Map();
   try {
@@ -997,8 +1002,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
 
   /** Ring diameter for a cycle: big enough that neighbouring steps' cards do not collide. */
   function ringDiameter(c) {
-    const perStep = Math.max(1, ...Array.from({ length: STEP_COUNT }, (_, i) => nodes.filter((n) => n.cycle === c.id && n.step === i + 1).length));
-    return Math.max(620, STEP_COUNT * 95 + perStep * 60);
+    const perStep = Math.max(1, ...Array.from({ length: stepCount(c) }, (_, i) => nodes.filter((n) => n.cycle === c.id && n.step === i + 1).length));
+    return Math.max(620, stepCount(c) * 95 + perStep * 60);
   }
 
   /** Computes every cycle's box (lanes below the world) and the absolute positions of its nodes. */
@@ -1047,7 +1052,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         const cy = b.y + CYCLE_HEAD + 100 + d / 2;
         const same = nodes.filter((m) => m.cycle === n.cycle && m.step === n.step).sort((a, z) => a.ry - z.ry);
         const j = same.indexOf(n);
-        const angle = -Math.PI / 2 + ((n.step ?? 1) - 0.5) * (2 * Math.PI / STEP_COUNT);
+        const angle = -Math.PI / 2 + ((n.step ?? 1) - 0.5) * (2 * Math.PI / stepCount(b.c));
         n.x = cx + (d / 2) * Math.cos(angle) - NODE_W / 2;
         n.y = cy + (d / 2) * Math.sin(angle) - 45 + (j - (same.length - 1) / 2) * 120;
       } else {
@@ -1060,9 +1065,10 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   /** Small story-circle icon: one slice per step, filled when the step has actions, † at death. */
   function wheel(c, size) {
     const svg = svgEl('svg', { width: size, height: size, viewBox: '-1 -1 2 2', class: 'cycle-wheel' });
-    for (let k = 1; k <= STEP_COUNT; k++) {
-      const a0 = -Math.PI / 2 + (k - 1) * (2 * Math.PI / STEP_COUNT);
-      const a1 = a0 + 2 * Math.PI / STEP_COUNT;
+    const count = stepCount(c);
+    for (let k = 1; k <= count; k++) {
+      const a0 = -Math.PI / 2 + (k - 1) * (2 * Math.PI / count);
+      const a1 = a0 + 2 * Math.PI / count;
       const p = (a, r) => `${(r * Math.cos(a)).toFixed(3)} ${(r * Math.sin(a)).toFixed(3)}`;
       const used = nodes.some((n) => n.cycle === c.id && n.step === k);
       const slice = svgEl('path', {
@@ -1071,7 +1077,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       });
       if (used) slice.style.fill = c.color;
       const tip = svgEl('title');
-      tip.textContent = `${k}. ${G.steps[k - 1] ?? ''}${c.death_step === k ? ' †' : ''}`;
+      tip.textContent = `${k}. ${stepName(c, k)}${c.death_step === k ? ' †' : ''}`;
       slice.append(tip);
       svg.append(slice);
     }
@@ -1091,7 +1097,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       head.style.background = `${c.color}33`;
       const title = el('div', 'cycle-title');
       title.append(el('b', null, c.name), el('span', 'cycle-hero', ` · ${ownerName(c.hero)}`));
-      if (c.death_step) title.append(el('span', 'cycle-death', ` † ${c.death_step}. ${G.steps[c.death_step - 1] ?? ''}`));
+      if (c.death_step) title.append(el('span', 'cycle-death', ` † ${c.death_step}. ${stepName(c, c.death_step)}`));
       if (c.text) title.title = c.text;
       const tools = el('div', 'cycle-tools');
       for (const [m, icon, label] of [['collapsed', '—', t.collapse], ['columns', '▦', t.columns], ['ring', '◯', t.ring]]) {
@@ -1114,7 +1120,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       } else if (mode === 'columns') {
         const offset = (b.w - c.inner_width - 2 * CYCLE_PAD) / 2;
         c.step_columns.forEach(([x, w], i) => {
-          const col = el('div', `step-col${c.death_step === i + 1 ? ' death' : ''}`, `${i + 1}. ${G.steps[i] ?? ''}${c.death_step === i + 1 ? ' †' : ''}`);
+          const col = el('div', `step-col${c.death_step === i + 1 ? ' death' : ''}`, `${i + 1}. ${stepName(c, i + 1)}${c.death_step === i + 1 ? ' †' : ''}`);
           Object.assign(col.style, { left: `${CYCLE_PAD + offset + x}px`, top: `${CYCLE_HEAD + 6}px`, width: `${w}px`, height: `${b.h - CYCLE_HEAD - 12}px` });
           frame.append(col);
         });
@@ -1124,12 +1130,12 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         const cx = b.w / 2;
         const cy = 100 + d / 2;
         ring.append(svgEl('circle', { cx, cy, r: d / 2, class: 'ring-line' }));
-        for (let k = 0; k < STEP_COUNT; k++) {
-          const a = -Math.PI / 2 + k * (2 * Math.PI / STEP_COUNT);
+        for (let k = 0; k < stepCount(c); k++) {
+          const a = -Math.PI / 2 + k * (2 * Math.PI / stepCount(c));
           ring.append(svgEl('line', { x1: cx, y1: cy, x2: cx + (d / 2 - 40) * Math.cos(a), y2: cy + (d / 2 - 40) * Math.sin(a), class: 'ring-spoke' }));
-          const mid = a + Math.PI / STEP_COUNT;
+          const mid = a + Math.PI / stepCount(c);
           const label = svgEl('text', { x: cx + d * 0.27 * Math.cos(mid), y: cy + d * 0.27 * Math.sin(mid), class: `ring-label${c.death_step === k + 1 ? ' death' : ''}`, 'text-anchor': 'middle' });
-          label.textContent = `${k + 1}. ${G.steps[k] ?? ''}${c.death_step === k + 1 ? ' †' : ''}`;
+          label.textContent = `${k + 1}. ${stepName(c, k + 1)}${c.death_step === k + 1 ? ' †' : ''}`;
           ring.append(label);
         }
         ring.style.top = `${CYCLE_HEAD}px`;
@@ -1213,7 +1219,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     const unit = TL?.unit ?? 1;
     if (n.cycle && cycles.get(n.cycle)?.span) {
       const [a, b] = cycles.get(n.cycle).span;
-      const len = (b - a) / STEP_COUNT;
+      const len = (b - a) / stepCount(cycles.get(n.cycle));
       return [a + ((n.step ?? 1) - 1) * len, a + (n.step ?? 1) * len];
     }
     const i = segIndex.get(segKey(n));
@@ -1328,7 +1334,22 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       seg.style.borderColor = segColor(segments.get(key));
       box.append(seg);
     }
-    if (n.room) {
+    if (EDIT && rooms.length) {
+      // Where it happens, set right here: an event bound to a place (or an area with subplaces).
+      const row = el('label', 'place-pick', '📍 ');
+      const pick = keepingSelect(roomTree().map(({ r, depth }) => ({ id: r.id, name: `${'· '.repeat(depth)}${r.name}` })), n.room ?? '');
+      pick.options[0].text = t.anywhere;
+      pick.title = t.happensAtHelp;
+      pick.addEventListener('change', async () => {
+        try {
+          reloadWith(summary(await post(`/api/link?group=room-${Date.now()}`, { node: n.id, key: 'room', thing: pick.value })));
+        } catch (err) {
+          toast(`${t.saveFailed}: ${err.message}`);
+        }
+      });
+      row.append(pick);
+      box.append(row);
+    } else if (n.room) {
       const place = el('div', 'segment-chip', `📍 ${ownerName(n.room)}`);
       place.style.borderColor = owners.get(n.room)?.color ?? '#888888';
       box.append(place);
@@ -1336,7 +1357,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     box.append(el('div', 'happened-title', t.stateFromHere), happenedButtons(n));
     if (n.cycle) {
       const c = cycles.get(n.cycle);
-      const chip = el('div', 'segment-chip', `${c?.name ?? n.cycle} · ${n.step ?? '?'}. ${G.steps[(n.step ?? 1) - 1] ?? ''}`);
+      const chip = el('div', 'segment-chip', `${c?.name ?? n.cycle} · ${n.step ?? '?'}. ${stepName(c, n.step ?? 1)}`);
       chip.style.borderColor = c?.color ?? '#888';
       box.append(chip);
     }
@@ -1430,6 +1451,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         li.append(link);
         if (o.kind === 'person') li.append(profileLink(o));
         if (EDIT && o.kind === 'person') li.append(editIcon(() => personForm(o)));
+        if (EDIT && o.kind === 'room') li.append(editIcon(() => roomForm(o)));
       }
       li.addEventListener('click', () => setFilter({ kind: 'owner', id: o.id }));
       ownerList.append(li);
@@ -1815,7 +1837,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       e.preventDefault();
       save.disabled = true;
       try {
-        reloadWith(summary(await post(path, collect())));
+        reloadWith(summary(await post(path, await collect())));
       } catch (err) {
         error.textContent = err.message;
         error.classList.remove('hidden');
@@ -1861,7 +1883,15 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       if (G.cycles.length) {
         cyc = selectInput(G.cycles, n?.cycle ?? '');
         field(form, t.inCycle, cyc);
-        stepSel = selectInput(G.steps.map((name, i) => ({ id: String(i + 1), name: `${i + 1}. ${name}` })), String(n?.step ?? 1));
+        stepSel = el('select');
+        // The steps of the chosen cycle's kind.
+        const fillSteps = (keep) => {
+          const names = stepsOf(cycles.get(cyc.value));
+          stepSel.replaceChildren(...names.map((name, i) => new Option(`${i + 1}. ${name}`, String(i + 1))));
+          stepSel.value = String(Math.min(Number(keep) || 1, Math.max(names.length, 1)));
+        };
+        fillSteps(n?.step ?? 1);
+        cyc.addEventListener('change', () => fillSteps(stepSel.value));
         field(form, t.step, stepSel);
       }
 
@@ -1921,7 +1951,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const writer = field(form, t.writerLabel, textInput(n?.writer));
       return () => ({
         create, id: id.value.trim(), kind: kindSel.value, title: title.value, owners: who.value(),
-        segment: seg.value, room: where.value, cycle: cyc?.value ?? '', step: stepSel ? Number(stepSel.value) : null,
+        segment: seg.value, room: where.value, cycle: cyc?.value ?? '', step: stepSel?.value ? Number(stepSel.value) : null,
         needs: needs.value(), uses: uses.value(), gives: gives.value(),
         brief: brief.value, text: text.value, status: status.value, writer: writer.value.trim(),
         repeatable: kindSel.value === 'decision' && again.checked,
@@ -1989,6 +2019,98 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       field(form, t.color, color);
       const text = field(form, t.orgText, textInput(s?.raw_text ?? s?.text, true));
       return () => ({ create, id: id.value.trim(), name: name.value, color: picked ? color.value : '', text: text.value });
+    });
+  }
+
+  /** The steps a new kind of cycle starts with: the 8 steps of the hero's journey. */
+  const HERO_JOURNEY = () => t.heroJourneySteps.split('|');
+
+  /** Deletes a cycle or a kind of cycle after asking; `what` is `cycle` or `cycle-kind`. */
+  function deleteCycleEntry(what, x) {
+    return async () => {
+      if (!confirm(t.confirmDelete.replace('{x}', x.name))) return;
+      try {
+        const result = await post(`/api/${what}/delete`, { id: x.id });
+        $('editor').close();
+        reloadWith(summary(result));
+      } catch (err) {
+        toast(err.message);
+      }
+    };
+  }
+
+  function dangerButton(label, run) {
+    const b = el('button', 'danger', label);
+    b.type = 'button';
+    b.addEventListener('click', run);
+    return b;
+  }
+
+  function cycleKindForm(k) {
+    const create = !k;
+    openEditor(create ? t.newCycleKind : `${t.editCycleKind}: ${k.name}`, '/api/cycle-kind', (form) => {
+      const name = textInput(k?.name ?? (G.cycle_kinds.length ? '' : t.heroJourney));
+      field(form, t.name, name);
+      const id = idField(form, k?.id, name);
+      if (create && !k && name.value) id.value = slug(name.value);
+      const steps = field(form, t.stepsField, textInput((k?.steps ?? HERO_JOURNEY()).join('\n'), true), t.stepsHelp);
+      steps.rows = 9;
+      const text = field(form, t.orgText, textInput(k?.text, true));
+      if (k) form.append(dangerButton(t.remove, deleteCycleEntry('cycle-kind', k)));
+      return () => ({ create, id: id.value.trim(), name: name.value, steps: steps.value.split('\n'), text: text.value });
+    });
+  }
+
+  function cycleForm(c) {
+    const create = !c;
+    if (!G.segments.length) { toast(t.cycleNeedsSegment); return; }
+    // One undo takes back the cycle and the kind made for it.
+    const group = `cycle-${Date.now()}`;
+    openEditor(create ? t.newCycle : `${t.editCycle}: ${c.name}`, `/api/cycle?group=${group}`, (form) => {
+      const name = textInput(c?.name);
+      field(form, t.name, name);
+      const id = idField(form, c?.id, name);
+      // Without any kind (and no steps in game.toml) the first one is made with the cycle.
+      const fresh = !G.cycle_kinds.length && !G.steps.length;
+      const kind = el('select');
+      if (fresh) kind.append(new Option(`${t.heroJourney} (${HERO_JOURNEY().length} ${t.stepsShort}) · ${t.madeNow}`, '+'));
+      if (G.steps.length) kind.append(new Option(`${t.gameSteps} (${G.steps.length} ${t.stepsShort})`, ''));
+      for (const k of G.cycle_kinds) kind.append(new Option(`${k.name} (${k.steps.length} ${t.stepsShort})`, k.id));
+      // Keep what the cycle has, even an unknown kind or none.
+      if (c?.kind && !G.cycle_kinds.some((k) => k.id === c.kind)) kind.append(new Option(`${c.kind} (?)`, c.kind));
+      if (c && !c.kind && !G.steps.length && !fresh) kind.append(new Option(`${t.gameSteps} (0 ${t.stepsShort})`, ''));
+      kind.value = fresh ? '+' : (c ? c.kind ?? '' : (G.steps.length ? '' : G.cycle_kinds[0].id));
+      field(form, t.cycleKind, kind, t.cycleKindHelp);
+      const hero = field(form, t.hero, keepingSelect(people.map((o) => ({ id: o.id, name: o.name })), c?.hero ?? ''));
+      const segs = G.segments.map((s) => ({ id: s.id, name: s.name }));
+      const from = field(form, t.cycleFrom, keepingSelect(segs, c?.from ?? G.segments[0].id));
+      const to = field(form, t.cycleTo, keepingSelect(segs, c && c.to !== c.from ? c.to : ''), t.cycleToHelp);
+      const color = el('input');
+      color.type = 'color';
+      color.value = c?.own_color || c?.color || '#c0392b';
+      // Untouched, the color stays as written (own, or the hero's when there is none).
+      let picked = Boolean(c?.own_color);
+      color.addEventListener('input', () => { picked = true; });
+      field(form, t.color, color, t.cycleColorHelp);
+      const text = field(form, t.orgText, textInput(c?.text, true));
+      if (c && !nodes.some((n) => n.cycle === c.id)) form.append(dangerButton(t.remove, deleteCycleEntry('cycle', c)));
+      let made = null;
+      return async () => {
+        let k = kind.value;
+        if (k === '+') {
+          // Only once the cycle itself can be saved, and only once per form.
+          if (!name.value.trim() || !hero.value || !from.value) throw new Error(t.cycleFill);
+          k = made ?? (slug(t.heroJourney) || 'cesta-hrdiny');
+          if (!made) {
+            await post(`/api/cycle-kind?group=${group}`, { create: true, id: k, name: t.heroJourney, steps: HERO_JOURNEY(), text: '' });
+            made = k;
+          }
+        }
+        return {
+          create, id: id.value.trim(), name: name.value, kind: k, hero: hero.value, from: from.value,
+          to: to.value === from.value ? '' : to.value, color: picked ? color.value : '', text: text.value,
+        };
+      };
     });
   }
 
@@ -2163,6 +2285,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     });
     $('btn-new-person').addEventListener('click', () => personForm(null));
     $('btn-new-room').addEventListener('click', () => roomForm(null));
+    $('btn-new-cycle').addEventListener('click', () => cycleForm(null));
     $('btn-undo').addEventListener('click', undoLast);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && selectedEdge) {
@@ -2354,7 +2477,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   function lifeText(o) {
     if (o.dies_step) {
       const c = cycles.get(o.hero_of);
-      return `${o.enters ? segName(o.enters) : t.starting} → ${c?.name ?? ''} ${o.dies_step}. ${G.steps[o.dies_step - 1] ?? ''} †`;
+      return `${o.enters ? segName(o.enters) : t.starting} → ${c?.name ?? ''} ${o.dies_step}. ${stepName(c, o.dies_step)} †`;
     }
     if (!o.enters && !o.dies) return t.wholeGame;
     return `${o.enters ? segName(o.enters) : t.starting} → ${o.dies ? `${segName(o.dies)} †` : '…'}`;
@@ -2733,12 +2856,12 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
           const block = el('div', 'tl-cycle');
           const [cs, ce] = c.span;
           Object.assign(block.style, { left: `${((cs - a) / (b - a)) * 100}%`, width: `${((ce - cs) / (b - a)) * 100}%`, borderColor: c.color });
-          for (let k = 1; k < STEP_COUNT; k++) {
+          for (let k = 1; k < stepCount(c); k++) {
             const tick = el('div', 'tl-tick');
-            tick.style.left = `${(k / STEP_COUNT) * 100}%`;
+            tick.style.left = `${(k / stepCount(c)) * 100}%`;
             block.append(tick);
           }
-          block.title = `${c.name}${c.death_step ? ` † ${c.death_step}. ${G.steps[c.death_step - 1] ?? ''}` : ''}`;
+          block.title = `${c.name}${c.death_step ? ` † ${c.death_step}. ${stepName(c, c.death_step)}` : ''}`;
           block.addEventListener('click', () => { showTab('graph'); focusCycle(c.id); });
           bar.append(block);
         }
@@ -2751,14 +2874,58 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     return wrap;
   }
 
+  /** The Cykly tab: kinds of cycles with their steps, then the cycles themselves. */
+  function cyclesTab() {
+    const wrap = el('div', 'cycles-tab');
+    wrap.append(el('h3', null, t.cycleKinds));
+    const kinds = [
+      ...(G.steps.length ? [{ id: '', name: t.gameSteps, steps: G.steps, fixed: true }] : []),
+      ...G.cycle_kinds,
+    ];
+    if (kinds.length) {
+      wrap.append(dataTable(kinds, [
+        { label: t.name, cell: (k) => k.name },
+        { label: t.stepsField.split('(')[0].trim(), cell: (k) => k.steps.map((s, i) => `${i + 1}. ${s}`).join(' · ') },
+        { label: t.tabCycles, cell: (k) => G.cycles.filter((c) => (c.kind ?? '') === k.id).map((c) => c.name).join(', ') },
+        ...(EDIT ? [{ label: '', cell: (k) => {
+          if (k.fixed) return el('span', 'hint', 'game.toml');
+          const b = el('button', 'small', `✎ ${t.edit}`);
+          b.addEventListener('click', () => cycleKindForm(k));
+          return b;
+        } }] : []),
+      ]));
+    } else {
+      wrap.append(el('p', 'hint', t.noCycleKinds));
+    }
+    if (EDIT) {
+      const add = el('button', 'small', t.newCycleKind);
+      add.addEventListener('click', () => cycleKindForm(null));
+      wrap.append(add);
+    }
+    wrap.append(el('h3', null, t.tabCycles), cyclesTable());
+    if (EDIT) {
+      const add = el('button', 'small', t.newCycle);
+      add.addEventListener('click', () => cycleForm(null));
+      wrap.append(add);
+    }
+    return wrap;
+  }
+
   function cyclesTable() {
     if (!G.cycles.length) return el('p', 'hint', t.noRows);
     return dataTable(G.cycles, [
+      ...(EDIT ? [{ label: '', cell: (c) => {
+        const b = el('button', 'small', '✎');
+        b.title = t.edit;
+        b.addEventListener('click', () => cycleForm(c));
+        return b;
+      } }] : []),
+      { label: t.cycleKind, cell: (c) => (c.kind ? G.cycle_kinds.find((k) => k.id === c.kind)?.name ?? c.kind : t.gameSteps) },
       { label: t.inCycle, cell: (c) => { const x = el('span'); x.append(wheel(c, 18), ` ${c.name}`); return x; }, sort: (c) => c.span?.[0] ?? 1e9 },
       { label: t.hero, cell: (c) => ownerName(c.hero) },
       { label: t.playedBy, cell: (c) => { const h = owners.get(c.hero); return h?.played_by ? playerName(h.played_by) : ''; } },
       { label: t.when, cell: (c) => (c.from === c.to ? segName(c.from) : `${segName(c.from)} – ${segName(c.to)}`), sort: (c) => c.span?.[0] ?? 1e9 },
-      { label: t.death, cell: (c) => (c.death_step ? `† ${c.death_step}. ${G.steps[c.death_step - 1] ?? ''}` : '') },
+      { label: t.death, cell: (c) => (c.death_step ? `† ${c.death_step}. ${stepName(c, c.death_step)}` : '') },
       { label: t.helpers, cell: (c) => [...new Set(nodes.filter((n) => n.cycle === c.id).flatMap((n) => n.owners))].filter((id) => id !== c.hero).map(ownerName).join(', ') },
       { label: t.actions, cell: (c) => joinNodes(nodes.filter((n) => n.cycle === c.id).sort((a, b) => (a.step ?? 0) - (b.step ?? 0))), sort: (c) => nodes.filter((n) => n.cycle === c.id).length },
     ]);
@@ -3381,7 +3548,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     ...((G.knowledge ?? []).length ? [['knowledge', t.tabKnowledge, knowledgeTable]] : []),
     ...((G.inventory ?? []).length ? [['inventory', t.tabInventory, inventoryTable]] : []),
     ...((G.balance ?? []).length > 1 ? [['balance', t.tabBalance, balanceTable]] : []),
-    ['players', t.tabPlayers, playersGrid], ...(G.cycles.length ? [['cycles', t.tabCycles, cyclesTable]] : []),
+    ['players', t.tabPlayers, playersGrid], ...(G.cycles.length || EDIT ? [['cycles', t.tabCycles, cyclesTab]] : []),
     ['things', t.tabThings, thingsTable], ...(G.blocks?.length ? [['blocks', t.tabBlocks, blocksTable]] : []),
     ['segments', t.tabSegments, segmentsTable],
     ...((t.exitIn && G.segments.length > 1) || rooms.some((r) => r.opened_by) ? [['exits', t.tabExits, exitsView]] : []),

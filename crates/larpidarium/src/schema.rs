@@ -382,8 +382,14 @@ pub(crate) fn schemas() -> Vec<Schema> {
                 "cycles.toml",
                 &[],
                 &json!({
+                    "kind": list_of(&object(&["id", "name", "steps"], &json!({
+                        "id": id("the kind of cycle"), "name": text("Display name."),
+                        "steps": { "type": "array", "items": { "type": "string" }, "description": "Names of the steps, in order." },
+                        "text": text("Notes for organizers."),
+                    })), "[[kind]]: a kind of cycle with its own steps (e.g. the 8 steps of the hero's journey)."),
                     "cycle": list_of(&object(&["id", "name", "hero", "from"], &json!({
                         "id": id("the cycle"), "name": text("Display name."),
+                        "kind": reference("the kind of cycle (default: the steps in game.toml)"),
                         "hero": reference("the character who goes through it"),
                         "from": reference("the world segment where it starts"),
                         "to": reference("the world segment where it ends (default: from)"),

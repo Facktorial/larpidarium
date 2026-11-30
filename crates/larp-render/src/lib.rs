@@ -705,10 +705,9 @@ fn with_life(game: &Game, id: &Id, p: &larp_model::model::Person, view: PersonVi
             .map_or_else(|| id.to_string(), |s| s.name.clone())
     };
     let cycle = larp_model::time::hero_cycle(game, id);
+    let steps = cycle.map_or(&game.meta.steps[..], |c| game.steps_of(c));
     let step_name = |k: u8| {
-        let name = game
-            .meta
-            .steps
+        let name = steps
             .get(usize::from(k).saturating_sub(1))
             .map_or_else(|| k.to_string(), |s| format!("{k}. {s}"));
         match cycle {

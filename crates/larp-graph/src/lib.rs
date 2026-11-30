@@ -48,8 +48,10 @@ pub struct GraphData {
     pub players: Vec<PlayerView>,
     /// How many newspaper issues the game has (the viewer links to them).
     pub issues: usize,
-    /// Names of the cycle steps.
+    /// Names of the cycle steps from `game.toml` (cycles without a `kind`).
     pub steps: Vec<String>,
+    /// Kinds of cycles, each with its own steps.
+    pub cycle_kinds: Vec<CycleKindView>,
     /// Hero cycles.
     pub cycles: Vec<CycleView>,
     /// Time axis and lane geometry; present when the game has cycles (timeline layout).
@@ -226,8 +228,14 @@ pub struct CycleView {
     pub name: String,
     /// Hero's person id.
     pub hero: String,
+    /// Id of its kind (`[[kind]]`), `None` for the game's own `steps`.
+    pub kind: Option<String>,
+    /// Names of the steps it goes through (from its kind, or the game's `steps`).
+    pub steps: Vec<String>,
     /// `#rrggbb` (the cycle's color, else the hero's).
     pub color: String,
+    /// The cycle's own `color`, as written (the form keeps it, or keeps it unset).
+    pub own_color: Option<String>,
     /// Description for organizers.
     pub text: String,
     /// First world segment id.
@@ -248,6 +256,31 @@ pub struct CycleView {
     pub inner_height: f64,
     /// Left edge and width of each step column, relative to the content.
     pub step_columns: Vec<(f64, f64)>,
+}
+
+/// A kind of cycle (`[[kind]]` in `cycles.toml`) for the viewer.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct CycleKindView {
+    /// Id.
+    pub id: String,
+    /// Display name.
+    pub name: String,
+    /// Names of its steps, in order.
+    pub steps: Vec<String>,
+    /// Description for organizers.
+    pub text: String,
+}
+
+fn cycle_kinds(game: &Game) -> Vec<CycleKindView> {
+    game.cycle_kinds
+        .iter()
+        .map(|k| CycleKindView {
+            id: k.id.get_ref().to_string(),
+            name: k.name.clone(),
+            steps: k.steps.clone(),
+            text: k.text.clone(),
+        })
+        .collect()
 }
 
 /// Canvas position of a node with every cycle expanded in one lane below the world; cycle node
@@ -283,6 +316,9 @@ fn cycles(game: &Game, timeline: Option<&layout::Timeline<'_>>) -> Vec<CycleView
                 id: id.to_string(),
                 name: c.name.clone(),
                 hero: c.hero.get_ref().to_string(),
+                kind: c.kind.as_ref().map(|k| k.get_ref().to_string()),
+                steps: game.steps_of(c).to_vec(),
+                own_color: c.color.as_ref().map(|x| safe_color(x.get_ref())),
                 color: c
                     .color
                     .as_ref()
@@ -685,6 +721,7 @@ fn build_shown(
             })
             .collect(),
         steps: game.meta.steps.clone(),
+        cycle_kinds: cycle_kinds(game),
         map: game.map.as_ref().map(map_view),
         map_presets: map_presets(game),
         cycles: cycles(game, timeline.as_ref()),

@@ -337,7 +337,7 @@ pub(crate) fn timeline<'a>(game: &'a Game, edges: &[Edge]) -> Timeline<'a> {
         let mut sx = 0.0;
         let mut height: f64 = 0.0;
         let mut cols = Vec::new();
-        for k in 1..=u8::try_from(game.meta.steps.len().max(1)).unwrap_or(u8::MAX) {
+        for k in 1..=u8::try_from(game.steps_of(cycle).len().max(1)).unwrap_or(u8::MAX) {
             let ids = steps.get(&k).map(Vec::as_slice).unwrap_or_default();
             let (placed, h) = band(game, ids, edges);
             let w = band_width(&placed).max(NODE_W);

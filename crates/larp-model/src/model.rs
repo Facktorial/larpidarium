@@ -36,6 +36,8 @@ pub struct Game {
     pub players: Vec<Player>,
     /// Hero cycles from `cycles.toml`, in file order.
     pub cycles: Vec<Cycle>,
+    /// Kinds of cycles from `cycles.toml` (`[[kind]]`), each with its own steps.
+    pub cycle_kinds: Vec<CycleKind>,
     /// Tile map of the places from `map.toml`.
     pub map: Option<Map>,
     /// Saved floor plans from `map-presets/<id>.toml` (their `rooms` are ignored).
@@ -424,8 +426,25 @@ fn one() -> u16 {
     1
 }
 
-/// One `[[cycle]]` in `cycles.toml`: one hero's journey through the game's `steps`, placed on the
-/// world timeline from segment `from` to segment `to`.
+/// One `[[kind]]` in `cycles.toml`: a kind of cycle with its own steps, such as the 8 steps of
+/// the hero's journey.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CycleKind {
+    /// Unique id (shares the id space with everything else).
+    pub id: Spanned<Id>,
+    /// Display name.
+    pub name: String,
+    /// Names of the steps, in order.
+    #[serde(default)]
+    pub steps: Vec<String>,
+    /// Description for organizers.
+    #[serde(default)]
+    pub text: String,
+}
+
+/// One `[[cycle]]` in `cycles.toml`: one hero's journey through the steps of its `kind` (or the
+/// game's `steps`), placed on the world timeline from segment `from` to segment `to`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Cycle {
@@ -433,6 +452,9 @@ pub struct Cycle {
     pub id: Spanned<Id>,
     /// Display name.
     pub name: String,
+    /// The kind of cycle (`[[kind]]`), whose steps it goes through; without it, the game's
+    /// `steps` from `game.toml`.
+    pub kind: Option<Ref>,
     /// The character who goes through the cycle (and usually dies in it).
     pub hero: Ref,
     /// World segment in which the cycle starts.
@@ -834,6 +856,20 @@ pub struct Faction {
 }
 
 impl Game {
+    /// The steps cycle `c` goes through: those of its kind, or the game's `steps`. Empty when its
+    /// kind is unknown.
+    #[must_use]
+    pub fn steps_of(&self, c: &Cycle) -> &[String] {
+        match &c.kind {
+            Some(k) => self
+                .cycle_kinds
+                .iter()
+                .find(|x| x.id.get_ref() == k.get_ref())
+                .map_or(&[][..], |x| x.steps.as_slice()),
+            None => &self.meta.steps,
+        }
+    }
+
     /// The name of whoever `played_by` names: a player from `players.toml` or an organizer.
     /// Falls back to the id when it names neither.
     #[must_use]

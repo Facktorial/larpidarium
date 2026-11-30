@@ -4,7 +4,7 @@
 // Test-only crate: helper functions may fail loudly; clippy treats them as non-test code.
 #![allow(clippy::unwrap_used)]
 
-use larp_graph::{Moment, Profile, profile};
+use larp_graph::{Moment, Profile, build, profile};
 use larp_model::{Game, Id, SourceFile, load};
 
 /// Two steps and two world segments, so a segment is 2 ticks long. Ann's cycle covers only the
@@ -695,4 +695,22 @@ fn sorts_death_after_a_longer_node_that_starts_at_the_same_tick() {
         order,
         [("action", Some(2), Some(4)), ("dies", Some(2), Some(3))]
     );
+}
+
+#[test]
+fn steps_are_named_after_the_kind_of_the_hero_cycle() {
+    let kinds = "[[kind]]\nid = \"zkouska\"\nname = \"Zkouška\"\nsteps = [\"Zrod\", \"Pád\"]\n\n\
+        [[cycle]]\nid = \"c-ann\"\nname = \"Annin cyklus\"\nkind = \"zkouska\"\nhero = \"ann\"\nfrom = \"s1\"\n";
+    let g = fixture_with(&[("cycles.toml", kinds)]);
+    let p = profile_of(&g, "ann");
+    assert_eq!(moment(&p, "c-volba").when, "Annin cyklus · 2. Pád");
+    assert!(
+        life(&p, "dies").when.contains("Pád"),
+        "{}",
+        life(&p, "dies").when
+    );
+    let graph = build(&g, &[], None);
+    let d = larp_graph::destiny(&g, &graph, &id("ann"));
+    let step = d.steps.iter().find(|s| s.id == "c-volba").unwrap();
+    assert!(step.segment.contains("2. Pád"), "{}", step.segment);
 }

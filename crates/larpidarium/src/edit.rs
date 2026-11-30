@@ -165,6 +165,39 @@ pub(crate) struct SegmentEdit {
     pub(crate) create: bool,
 }
 
+/// A hero cycle in `cycles.toml` (`[[cycle]]`). `kind`, `to`, `color` and `text` are always
+/// written (empty = removed).
+#[derive(Debug, Deserialize)]
+pub(crate) struct CycleEdit {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    /// A `[[kind]]` id; `""` for the game's own `steps`.
+    #[serde(default)]
+    pub(crate) kind: String,
+    pub(crate) hero: String,
+    pub(crate) from: String,
+    #[serde(default)]
+    pub(crate) to: String,
+    #[serde(default)]
+    pub(crate) color: String,
+    #[serde(default)]
+    pub(crate) text: String,
+    #[serde(default)]
+    pub(crate) create: bool,
+}
+
+/// A kind of cycle in `cycles.toml` (`[[kind]]`) with its steps.
+#[derive(Debug, Deserialize)]
+pub(crate) struct CycleKindEdit {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    pub(crate) steps: Vec<String>,
+    #[serde(default)]
+    pub(crate) text: String,
+    #[serde(default)]
+    pub(crate) create: bool,
+}
+
 /// A place in `rooms.toml`. `parent`, `opened_by` and `text` are always written (empty =
 /// removed).
 #[derive(Debug, Deserialize)]
@@ -508,7 +541,8 @@ pub(crate) struct LinkEdit {
     pub(crate) node: String,
     #[serde(default)]
     pub(crate) option: Option<usize>,
-    /// `gives`, `needs` or `uses`; or `back` (the option leads back to its decision, no thing).
+    /// `gives`, `needs` or `uses`; `back` (the option leads back to its decision, no thing); or
+    /// `room` (the place where it happens is `thing`, empty for none).
     pub(crate) key: String,
     pub(crate) thing: String,
     /// Take the thing out instead (deleting a link).
@@ -526,6 +560,9 @@ pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String>
     };
     if edit.key == "back" {
         return link_back(current, edit);
+    }
+    if edit.key == "room" {
+        return link_room(current, edit);
     }
     if !matches!(edit.key.as_str(), "gives" | "needs" | "uses") {
         return refuse(format!("cannot link through `{}`", edit.key));
@@ -562,6 +599,21 @@ pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String>
         }
         None => return refuse("pick the option that gives it"),
     }
+    Ok(doc.to_string())
+}
+
+/// Sets where the node happens (`room`); an empty `thing` removes it.
+fn link_room(current: &str, edit: &LinkEdit) -> EditResult<String> {
+    let mut doc = parse(Some(current), "action")?;
+    let Some(table) = ["action", "decision"]
+        .into_iter()
+        .find(|k| doc.get(k).is_some())
+        .and_then(|k| doc.get_mut(k))
+        .and_then(Item::as_table_mut)
+    else {
+        return refuse(format!("`{}` is not an action or decision", edit.node));
+    };
+    set_room(table, Some(&edit.thing))?;
     Ok(doc.to_string())
 }
 
@@ -720,6 +772,88 @@ pub(crate) fn segment(current: Option<&str>, edit: &SegmentEdit) -> EditResult<S
     set(t, "name", Value::from(edit.name.trim()));
     set_text(t, "color", color);
     set_text(t, "text", &edit.text);
+    Ok(doc.to_string())
+}
+
+/// New text of `cycles.toml` with the cycle added or changed (its other keys stay).
+pub(crate) fn cycle(current: Option<&str>, edit: &CycleEdit) -> EditResult<String> {
+    let cycle_id = id(&edit.id)?;
+    require(&edit.name, "name")?;
+    let color = edit.color.trim();
+    if !color.is_empty() && !is_hex_color(color) {
+        return refuse(format!("color `{color}` is not #rrggbb"));
+    }
+    let hero = id(edit.hero.trim()).map_err(|_| EditError("pick the hero".into()))?;
+    let from = id(edit.from.trim()).map_err(|_| EditError("pick where it starts".into()))?;
+    let mut doc = parse(current, "cycles.toml")?;
+    let t = entry(&mut doc, "cycle", cycle_id.as_str(), edit.create)?;
+    set(t, "name", Value::from(edit.name.trim()));
+    set(t, "hero", Value::from(hero.as_str()));
+    set(t, "from", Value::from(from.as_str()));
+    for (key, value) in [("kind", edit.kind.trim()), ("to", edit.to.trim())] {
+        if value.is_empty() {
+            t.remove(key);
+        } else {
+            set(t, key, Value::from(id(value)?.as_str()));
+        }
+    }
+    set_text(t, "color", color);
+    set_text(t, "text", &edit.text);
+    Ok(doc.to_string())
+}
+
+/// New text of `cycles.toml` with the kind of cycle added or changed.
+pub(crate) fn cycle_kind(current: Option<&str>, edit: &CycleKindEdit) -> EditResult<String> {
+    let kind_id = id(&edit.id)?;
+    require(&edit.name, "name")?;
+    let steps: Vec<&str> = edit
+        .steps
+        .iter()
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .collect();
+    if steps.is_empty() {
+        return refuse("a kind of cycle needs at least one step");
+    }
+    if steps.len() > usize::from(u8::MAX) {
+        return refuse("at most 255 steps");
+    }
+    let mut doc = parse(current, "cycles.toml")?;
+    let t = entry(&mut doc, "kind", kind_id.as_str(), edit.create)?;
+    set(t, "name", Value::from(edit.name.trim()));
+    set(t, "steps", Value::Array(steps.into_iter().collect()));
+    set_text(t, "text", &edit.text);
+    Ok(doc.to_string())
+}
+
+/// New text of `cycles.toml` without the `[[table]]` entry `entry_id`. A kind still named by a
+/// cycle is refused.
+pub(crate) fn cycles_without(current: &str, table: &str, entry_id: &Id) -> EditResult<String> {
+    let mut doc = parse(Some(current), "cycles.toml")?;
+    if table == "kind"
+        && let Some(user) = doc
+            .get("cycle")
+            .and_then(Item::as_array_of_tables)
+            .and_then(|l| {
+                l.iter()
+                    .find(|t| t.get("kind").and_then(Item::as_str) == Some(entry_id.as_str()))
+            })
+    {
+        let name = user.get("name").and_then(Item::as_str).unwrap_or_default();
+        return refuse(format!(
+            "the cycle “{name}” is of this kind; change or delete it first"
+        ));
+    }
+    let Some(list) = doc.get_mut(table).and_then(Item::as_array_of_tables_mut) else {
+        return refuse(format!("`{entry_id}` not found"));
+    };
+    let Some(i) = list
+        .iter()
+        .position(|t| t.get("id").and_then(Item::as_str) == Some(entry_id.as_str()))
+    else {
+        return refuse(format!("`{entry_id}` not found"));
+    };
+    list.remove(i);
     Ok(doc.to_string())
 }
 
@@ -1335,6 +1469,99 @@ mod tests {
         let mut e = action("ok");
         e.needs = vec!["../etc".into()];
         assert!(node(None, &e).is_err());
+    }
+
+    #[test]
+    fn a_node_is_put_in_a_place_and_taken_out() {
+        let here = |node: &str, thing: &str| LinkEdit {
+            node: node.into(),
+            option: None,
+            key: "room".into(),
+            thing: thing.into(),
+            remove: false,
+        };
+        let action = "[action]\ntitle = \"A\" # komentář\n";
+        let text = link(Some(action), &here("a", "peklo")).unwrap();
+        assert!(
+            text.contains("room = \"peklo\"") && text.contains("# komentář"),
+            "{text}"
+        );
+        assert!(!link(Some(&text), &here("a", "")).unwrap().contains("room"));
+        let decision = "[decision]\ntitle = \"D\"\n\n[[decision.option]]\nlabel = \"X\"\n";
+        let text = link(Some(decision), &here("d", "peklo")).unwrap();
+        assert!(
+            text.find("room") < text.find("[[decision.option]]"),
+            "on the decision: {text}"
+        );
+        assert!(link(Some(action), &here("a", "Not An Id")).is_err());
+    }
+
+    #[test]
+    fn cycles_and_their_kinds_are_written_and_deleted() {
+        let kind = |create| CycleKindEdit {
+            id: "cesta".into(),
+            name: "Cesta hrdiny".into(),
+            steps: vec!["Ty".into(), " ".into(), "Potřeba".into()],
+            text: String::new(),
+            create,
+        };
+        let text = cycle_kind(None, &kind(true)).unwrap();
+        assert!(
+            text.contains("steps = [\"Ty\", \"Potřeba\"]"),
+            "empty steps dropped: {text}"
+        );
+        assert!(cycle_kind(Some(&text), &kind(true)).is_err(), "not twice");
+        let none = CycleKindEdit {
+            steps: vec![" ".into()],
+            ..kind(false)
+        };
+        assert!(cycle_kind(Some(&text), &none).is_err(), "needs a step");
+        let c = |kind: &str, to: &str| CycleEdit {
+            id: "c-karel".into(),
+            name: "Karlův cyklus".into(),
+            kind: kind.into(),
+            hero: "karel".into(),
+            from: "noc-1".into(),
+            to: to.into(),
+            color: String::new(),
+            text: String::new(),
+            create: true,
+        };
+        let text = cycle(Some(&text), &c("cesta", "noc-2")).unwrap();
+        assert!(
+            text.contains("kind = \"cesta\"") && text.contains("to = \"noc-2\""),
+            "{text}"
+        );
+        let plain = cycle(
+            Some(&text),
+            &CycleEdit {
+                create: false,
+                ..c("", "")
+            },
+        )
+        .unwrap();
+        assert!(
+            !plain.contains("kind =") && !plain.contains("to ="),
+            "empty removes: {plain}"
+        );
+        assert!(
+            cycle(
+                None,
+                &CycleEdit {
+                    hero: String::new(),
+                    ..c("", "")
+                }
+            )
+            .is_err()
+        );
+        let cesta = id("cesta").unwrap();
+        assert!(cycles_without(&text, "kind", &cesta).is_err(), "still used");
+        let left = cycles_without(&text, "cycle", &id("c-karel").unwrap()).unwrap();
+        let left = cycles_without(&left, "kind", &cesta).unwrap();
+        assert!(
+            !left.contains("cesta") && !left.contains("c-karel"),
+            "{left}"
+        );
     }
 
     #[test]
