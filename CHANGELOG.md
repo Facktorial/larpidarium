@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
+- A link dragged between actions is always a plain connection (no name prompt), and cards and
+  details show connections as **Když:** / **Tak:** with the action, option or cycle at the other
+  end; Potřebuje/Dává list only items and infos.
 - The print page lists only the current game's PDFs (each game has `dist/pdf/<game folder>`) and
   marks ⚠ only the files whose sources changed since, e.g. the sheet of a character who was edited.
 - Unfinished characters are one warning each ("Smrt: the sheet has no backstory, whereabouts, goals
@@ -26,6 +29,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Fixed
 
+- An opened cycle stays open after a save, so a link just drawn into it shows from node to node
+  (it used to close when opened from the page address).
 - With cycles, world cards placed by hand earlier (in this browser or in `layout.toml`) no longer
   land in another segment's colour when segments widen: they are kept inside their own segment.
 - An opened cycle (columns view) no longer sticks out of its segment: segment columns widen to fit

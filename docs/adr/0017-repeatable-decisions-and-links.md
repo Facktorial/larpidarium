@@ -27,7 +27,10 @@ get.
 - `link = true` on an info: only a connection between actions. Nodes, details, sheets, profiles,
   PDFs, Znalosti and the item lists leave it out (`larp_model::text::for_sheets` drops it for every
   printed page); the graph still uses it for the arrow, and the editing form still lists it, so
-  saving keeps it. A drag with an empty name makes one; a name makes a real info.
+  saving keeps it. A drag between nodes makes one. (At first a drag asked for a name and a name
+  made a real info; authors typed names for the arrow and got infos listed as Dává, so a drag now
+  always makes a connection, and cards show connections as Když/Tak with the actions at the other
+  end.)
 
 ## Consequences
 

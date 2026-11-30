@@ -36,7 +36,7 @@
 
   const TEXT = {
     cs: {
-      in: 'Potřebuje', uses: 'Spotřebuje', out: 'Dává', health: 'Stav hry', healthy: '✔ Bez problémů',
+      linkWhen: 'Když', linkThen: 'Tak', cycleWord: 'cyklus', in: 'Potřebuje', uses: 'Spotřebuje', out: 'Dává', health: 'Stav hry', healthy: '✔ Bez problémů',
       progress: 'Rozepsanost', done: 'hotovo', review: 'ke kontrole', draft: 'rozepsané', untracked: 'bez stavu',
       tabBlocks: 'Texty', blockTitle: 'Nadpis', blockText: 'Text', blockShow: 'Na listech', blockUsed: 'Použito v',
       openParts: 'Zbývá dopsat', statusLabel: 'Stav psaní', writerLabel: 'Kdo píše',
@@ -59,7 +59,7 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', startsCycle: 'Spouští cyklus {x}', startCycleAsk: 'Spustí tohle cyklus „{x}“? (Šipka povede do cyklu; do akce v něm pusť šipku na akci nebo do prázdného místa kroku otevřeného cyklu.)', onlyArrow: '↦ Jen šipka (skrýt z Dává/Potřebuje a z listů)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Prázdné = jen spojení (šipka). Nebo název nového info, či název nebo id existujícího předmětu/info, které hráči dostanou. Pro', anywhere: 'kdekoli (bez místa)', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      backLoop: 'po této možnosti znovu stejné rozhodnutí', repeatable: 'Lze rozhodnout opakovaně', repeatableHelp: 'Rozhodnutí se smí udělat znovu (jinou možností, nebo stejnou, když to něco změní). Jinak jen jednou.', undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', startsCycle: 'Spouští cyklus {x}', startCycleAsk: 'Spustí tohle cyklus „{x}“? (Šipka povede do cyklu; do akce v něm pusť šipku na akci nebo do prázdného místa kroku otevřeného cyklu.)', onlyArrow: '↦ Jen šipka (skrýt z Dává/Potřebuje a z listů)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: vznikne spojení (na kartách Když / Tak)', anywhere: 'kdekoli (bez místa)', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
@@ -101,7 +101,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
         'Klik na postavu nebo předmět: zvýraznit jeho linku.',
     },
     en: {
-      in: 'Needs', uses: 'Uses up', out: 'Gives', health: 'Game health', healthy: '✔ No problems',
+      linkWhen: 'When', linkThen: 'Then', cycleWord: 'cycle', in: 'Needs', uses: 'Uses up', out: 'Gives', health: 'Game health', healthy: '✔ No problems',
       progress: 'Writing progress', done: 'done', review: 'in review', draft: 'draft', untracked: 'untracked',
       tabBlocks: 'Texts', blockTitle: 'Title', blockText: 'Text', blockShow: 'On sheets of', blockUsed: 'Used in',
       openParts: 'Still to write', statusLabel: 'Writing status', writerLabel: 'Writer',
@@ -124,7 +124,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', startsCycle: 'Starts cycle {x}', startCycleAsk: 'Does this start the cycle “{x}”? (The arrow goes into the cycle; to link an action in it, drop on the action or on an empty spot of a step in the opened cycle.)', onlyArrow: '↦ Only the arrow (hide from Gives/Needs and sheets)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Empty = just a connection (the arrow). Or the name of a new info, or the name or id of an existing item or info players get. For', anywhere: 'anywhere (no place)', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      backLoop: 'after this option, the same decision again', repeatable: 'Can be decided again', repeatableHelp: 'The decision may be made again (another option, or the same one when that changes something). Otherwise once.', undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', startsCycle: 'Starts cycle {x}', startCycleAsk: 'Does this start the cycle “{x}”? (The arrow goes into the cycle; to link an action in it, drop on the action or on an empty spot of a step in the opened cycle.)', onlyArrow: '↦ Only the arrow (hide from Gives/Needs and sheets)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: a connection (shown on cards as When / Then)', anywhere: 'anywhere (no place)', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
@@ -385,6 +385,36 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     if (!list.length) return null;
     return el('div', 'node-req', `${t.counters}: ${list.join(', ')}`);
   }
+  /** Who gives / who needs each connection (`link = true`): action titles, options, cycles. */
+  const linkEnds = (() => {
+    const givers = new Map();
+    const takers = new Map();
+    // Entries carry the node id, to leave out the node itself (titles may repeat).
+    const add = (map, id, node, name) => { if (isLink(id)) map.set(id, [...(map.get(id) ?? []), { node, name }]); };
+    for (const n of G.nodes) {
+      for (const id of n.gives) add(givers, id, n.id, n.title);
+      for (const id of n.needs) add(takers, id, n.id, n.title);
+      // Needed by every option of a decision (a line into the decision): named once.
+      const everyOption = (id) => n.options.length > 1 && n.options.every((o) => o.needs.includes(id));
+      n.options.forEach((o, i) => {
+        for (const id of o.gives) add(givers, id, n.id, `${n.title} · ${o.label}`);
+        for (const id of o.needs) {
+          if (!everyOption(id)) add(takers, id, n.id, `${n.title} · ${o.label}`);
+          else if (i === 0) add(takers, id, n.id, n.title);
+        }
+      });
+    }
+    for (const c of G.cycles) for (const id of c.needs) add(takers, id, `cycle:${c.id}`, `${t.cycleWord} ${c.name}`);
+    return { givers, takers };
+  })();
+  /** Names at the other end of the connections in `all` (when / then), leaving out node `self`. */
+  const linkNames = (map, all, self) => [...new Set(all.filter(isLink)
+    .flatMap((id) => (map.get(id) ?? []).filter((e) => e.node !== self).map((e) => e.name)))];
+  /** "Když: …" (what leads here) or "Tak: …" (what follows), for connections between actions. */
+  function linkLine(label, names) {
+    return names.length ? el('div', 'node-req node-link', `${label}: ${names.join(', ')}`) : null;
+  }
+
   function thingLine(label, all) {
     const ids = all.filter((id) => !isLink(id));
     if (!ids.length) return null;
@@ -443,7 +473,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         core.append(place);
       }
       core.append(el('div', 'node-desc', n.title));
-      const lines = [thingLine(t.in, n.needs), thingLine(t.uses, n.uses), thingLine(t.out, n.gives), counterLine(n)].filter(Boolean);
+      const lines = [linkLine(t.linkWhen, linkNames(linkEnds.givers, n.needs, n.id)), thingLine(t.in, n.needs), thingLine(t.uses, n.uses),
+        thingLine(t.out, n.gives), linkLine(t.linkThen, linkNames(linkEnds.takers, n.gives, n.id)), counterLine(n)].filter(Boolean);
       core.append(...lines);
       node.append(bar, core);
       if (EDIT && n.kind === 'action') node.append(linkHandle(n, null));
@@ -456,7 +487,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
           row.dataset.opt = String(i);
           if (EDIT) row.append(linkHandle(n, i));
           row.append(el('div', 'opt-label', `▶ ${o.label}`));
-          const optLines = [thingLine(t.in, o.needs), thingLine(t.uses, o.uses), thingLine(t.out, o.gives), counterLine(o)]
+          const optLines = [linkLine(t.linkWhen, linkNames(linkEnds.givers, o.needs, n.id)), thingLine(t.in, o.needs), thingLine(t.uses, o.uses),
+            thingLine(t.out, o.gives), linkLine(t.linkThen, linkNames(linkEnds.takers, o.gives, n.id)), counterLine(o)]
             .filter(Boolean);
           row.append(...optLines);
           opts.append(row);
@@ -714,24 +746,18 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       }
       return;
     }
-    const answer = prompt(`${t.linkAsk} „${byId.get(to).title}“`, '');
-    if (answer === null) return;
-    const name = answer.trim();
-    const known = name && realThings.find((x) => x.id === name || x.name.toLowerCase() === name.toLowerCase());
     const target = byId.get(to);
-    // One undo takes back the whole link.
+    // A line between actions is only a connection (Když/Tak); items and infos players get are
+    // added in the action's form. One undo takes back the whole link.
     const group = `link-${Date.now()}`;
     try {
-      let thing = known?.id;
+      // The same line drawn again reuses the connection already between these two ends.
+      const gives = option === null ? source.gives : source.options[option]?.gives ?? [];
+      const takes = [...target.needs, ...target.options.flatMap((o) => o.needs)];
+      let thing = gives.find((id) => isLink(id) && takes.includes(id));
       if (!thing) {
-        // Empty: only a connection (shown as the arrow); a name: a new info players get.
-        const label = name || `${source.title} → ${target.title}`;
-        thing = slug(name || `po-${from}-${to}`) || 'spojeni';
-        // The same pair connected again reuses its connection.
-        if (!(name === '' && isLink(thing))) {
-          thing = freeId(thing);
-          await post(`/api/thing?group=${group}`, { kind: 'info', id: thing, name: label, link: !name, create: true });
-        }
+        thing = freeId(slug(`po-${from}${option === null ? '' : `-${option + 1}`}-${to}`) || 'spojeni');
+        await post(`/api/thing?group=${group}`, { kind: 'info', id: thing, name: `${source.title} → ${target.title}`, link: true, create: true });
       }
       await post(`/api/link?group=${group}`, { node: from, option, key: 'gives', thing });
       reloadWith(summary(await post(`/api/link?group=${group}`, { node: to, key: 'needs', thing })));
@@ -1153,8 +1179,13 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   } catch { /* private mode */ }
   for (const part of (new URLSearchParams(location.hash.slice(1)).get('cycles') || '').split(',')) {
     const [id, mode] = part.split(':');
-    if (cycles.has(id) && ['columns', 'ring', 'collapsed'].includes(mode)) cycleView.set(id, mode);
+    if (cycles.has(id) && ['columns', 'ring', 'collapsed'].includes(mode)) {
+      if (mode === 'collapsed') cycleView.delete(id); else cycleView.set(id, mode);
+    }
   }
+  // Kept for this tab: after a save the page reloads, and an opened cycle stays open (the link
+  // just drawn into it shows from node to node, not only to its frame).
+  try { sessionStorage.setItem(`${STORAGE_KEY}:cycles`, JSON.stringify(Object.fromEntries(cycleView))); } catch { /* private mode */ }
   const viewOf = (id) => cycleView.get(id) || 'collapsed';
   const cycleOf = (n) => (n?.cycle && cycles.has(n.cycle) ? n.cycle : null);
   const hiddenNode = (n) => cycleOf(n) !== null && viewOf(n.cycle) === 'collapsed';
@@ -1562,9 +1593,18 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       }
       box.append(ul);
     };
+    const links = (label, names) => {
+      if (!names.length) return;
+      box.append(el('strong', null, label));
+      const ul = el('ul');
+      for (const x of names) ul.append(el('li', null, x));
+      box.append(ul);
+    };
+    links(t.linkWhen, linkNames(linkEnds.givers, n.needs, n.id));
     list(t.in, n.needs);
     list(t.uses, n.uses);
     list(t.out, n.gives);
+    links(t.linkThen, linkNames(linkEnds.takers, n.gives, n.id));
     const counterList = (o) => {
       const texts = counterTexts(o);
       if (!texts.length) return;
@@ -1576,9 +1616,11 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     counterList(n);
     for (const o of n.options) {
       box.append(el('div', 'opt-label', `▶ ${o.label}`));
+      links(t.linkWhen, linkNames(linkEnds.givers, o.needs, n.id));
       list(t.in, o.needs);
       list(t.uses, o.uses);
       list(t.out, o.gives);
+      links(t.linkThen, linkNames(linkEnds.takers, o.gives, n.id));
       counterList(o);
     }
     if (EDIT) {

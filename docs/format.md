@@ -377,8 +377,10 @@ Item keys: `id`, `name` (required), `category`, `owners`, `starting`, `ending`, 
 and for preparing the game `prop`, `quantity`, `location`, `handout`.
 `ending = true` marks an outcome of the game, so nothing has to need it.
 `link = true` (on an info) makes it only a connection between two actions, drawn as an arrow: it
-is not listed on nodes, in sheets, profiles, Znalosti or the item lists. Dragging from one node to
-another in the browser and leaving the name empty makes one (`po-<from>-<to>`); deleting its last
+is not listed as Dává/Potřebuje, in sheets, profiles, Znalosti or the item lists; cards and details
+show it as **Když:** (the action or option it comes from) and **Tak:** (the action, option or cycle
+it leads to). Dragging from one node to another in the browser always makes one
+(`po-<from>-<to>`); items and infos players get are added in the action's form. Deleting its last
 line deletes it, and **↦ Jen šipka** in a line's menu makes an existing info one. Only an info can be a connection (`link` on an item is an error).
 `removes = ["kun"]` (usually on an info such as "Nicota pohltila koně") takes those characters out
 of the game once it is given; `check` warns about their actions that can only happen after it.

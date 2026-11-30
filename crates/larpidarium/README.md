@@ -79,11 +79,12 @@ larpidarium serve examples/lost-abbey --open     # http://localhost:7878
 
 The same graph page as `build`, plus an **Editing** panel: new actions, decisions, items, info,
 segments, people (**+ Person**; ✎ next to a person edits or deletes it) and places (**+ Place**,
-✎ in the Places tab; a place can be part of another and locked), links (drag the dot on an action or a decision option onto another node: it gives a new or
-existing info or item the target needs, `POST /api/link`; onto a decision, every option needs it;
+✎ in the Places tab; a place can be part of another and locked), links (drag the dot on an action or a decision option onto another node: a plain connection,
+`link = true`, which the source gives and the target needs, `POST /api/link`, shown on cards as
+Když/Tak; onto a decision, every option needs it;
 click a line to make it enter from the top or the left, kept with the layout, or delete just that
 line, also with the Delete key; an option dragged onto its own decision gets `back = true`, a loop
-back to it; an empty name in the drag prompt makes a plain connection, `link = true`), **↶ Undo** / Ctrl+Z (the last layout change, else the last change of the files,
+back to it), **↶ Undo** / Ctrl+Z (the last layout change, else the last change of the files,
 `POST /api/undo`; **+ Cyklus** and the Cykly tab write cycles and their kinds to `cycles.toml`
 (`POST /api/cycle`, `/api/cycle-kind`, with `/delete`); a link dropped into a step of an opened cycle makes a new action there, and one dropped on a
 cycle's frame makes it start the cycle (`POST /api/cycle/needs`); **↦ Jen šipka** in a line's
