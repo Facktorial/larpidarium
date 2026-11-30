@@ -616,3 +616,104 @@ fn an_option_that_leads_back_is_a_loop_and_marks_the_decision() {
             .any(|n| n.id == "dal" && n.again && !n.repeatable)
     );
 }
+
+#[test]
+fn segments_widen_so_an_opened_cycle_fits_its_time() {
+    // Eight steps in one segment: wider than a segment holding a single world action.
+    let steps: Vec<String> = (1..=8).map(|i| format!("\"k{i}\"")).collect();
+    let game_toml = format!(
+        "[game]\ntitle = \"K\"\nlanguage = \"cs\"\nsteps = [{}]\n",
+        steps.join(", ")
+    );
+    let segs = "[[segment]]\nid = \"one\"\nname = \"Noc 1\"\n\n[[segment]]\nid = \"two\"\nname = \"Noc 2\"\n";
+    let cycles = "[[cycle]]\nid = \"c1\"\nname = \"Cyklus\"\nhero = \"ann\"\nfrom = \"one\"\n";
+    let ann = "[person]\nname = \"Ann\"\nrole = \"npc\"\n";
+    let world = "[action]\ntitle = \"Svět\"\nsegment = \"two\"\n";
+    let g = game(&[
+        ("game.toml", game_toml.as_str()),
+        ("segments.toml", segs),
+        ("cycles.toml", cycles),
+        ("people/ann.toml", ann),
+        ("actions/w.toml", world),
+    ]);
+    let graph = build_game(&g);
+    let c = &graph.cycles[0];
+    let one = &graph.segments[0];
+    assert!(c.inner_width > 360.0, "{}", c.inner_width);
+    assert!(
+        one.width >= c.inner_width + 48.0,
+        "{} < {}",
+        one.width,
+        c.inner_width
+    );
+    assert!(c.x1 - c.x0 >= c.inner_width + 48.0);
+    // The next segment starts after it, and its world action lies inside its column.
+    let two = &graph.segments[1];
+    assert!(two.x >= one.x + one.width);
+    let w = node(&graph, "w");
+    assert!(
+        w.x >= two.x && w.x + 200.0 <= two.x + two.width,
+        "{} in {}..{}",
+        w.x,
+        two.x,
+        two.x + two.width
+    );
+}
+
+/// Two segments and one 8-step cycle with the given `from`/`to` lines.
+fn spanning(span: &str) -> Game {
+    let steps: Vec<String> = (1..=8).map(|i| format!("\"k{i}\"")).collect();
+    let game_toml = format!(
+        "[game]\ntitle = \"K\"\nlanguage = \"cs\"\nsteps = [{}]\n",
+        steps.join(", ")
+    );
+    let segs = "[[segment]]\nid = \"one\"\nname = \"Noc 1\"\n\n[[segment]]\nid = \"two\"\nname = \"Noc 2\"\n";
+    let cycles = format!("[[cycle]]\nid = \"c1\"\nname = \"Cyklus\"\nhero = \"ann\"\n{span}\n");
+    let files: Vec<SourceFile> = [
+        ("game.toml", game_toml.as_str()),
+        ("segments.toml", segs),
+        ("cycles.toml", cycles.as_str()),
+        (
+            "people/ann.toml",
+            "[person]\nname = \"Ann\"\nrole = \"npc\"\n",
+        ),
+    ]
+    .iter()
+    .map(|(path, text)| SourceFile {
+        path: (*path).to_owned(),
+        text: (*text).to_owned(),
+    })
+    .collect();
+    let checked = load(&files);
+    checked.game.or(checked.draft).unwrap()
+}
+
+#[test]
+fn a_cycle_over_two_segments_shares_the_extra_width() {
+    let graph = build_game(&spanning("from = \"one\"\nto = \"two\""));
+    let c = &graph.cycles[0];
+    let (one, two) = (&graph.segments[0], &graph.segments[1]);
+    assert!(
+        c.x1 - c.x0 >= c.inner_width + 48.0,
+        "{} < {}",
+        c.x1 - c.x0,
+        c.inner_width
+    );
+    assert!(
+        (one.width - two.width).abs() < 1e-9,
+        "{} vs {}",
+        one.width,
+        two.width
+    );
+}
+
+#[test]
+fn a_reversed_or_unknown_end_does_not_break_the_layout() {
+    // Ends before it starts: reported by the check, laid out without widening (and no panic).
+    let reversed = build_game(&spanning("from = \"two\"\nto = \"one\""));
+    assert_eq!(reversed.segments[0].width, 360.0);
+    // An unknown end counts as `from`, as the cycle's box does.
+    let unknown = build_game(&spanning("from = \"one\"\nto = \"nikde\""));
+    let c = &unknown.cycles[0];
+    assert!(unknown.segments[0].width >= c.inner_width + 48.0);
+}

@@ -230,6 +230,8 @@ const SEGMENT_GAP: f64 = 120.0;
 const MIN_SEGMENT_W: f64 = 360.0;
 /// Gap between the step columns inside a cycle.
 const STEP_GAP: f64 = 50.0;
+/// Padding inside a cycle's frame on each side (`CYCLE_PAD` in the viewer).
+const CYCLE_PAD: f64 = 24.0;
 
 /// Positions for a game with cycles: world segments as columns left to right (time), and every
 /// cycle laid out on its own in step columns, relative to the cycle's top-left corner.
@@ -263,6 +265,72 @@ fn band_width(placed: &[(&Id, Point)]) -> f64 {
     placed.iter().map(|(_, p)| p.x + NODE_W).fold(0.0, f64::max)
 }
 
+/// Lays out one cycle's step columns (node positions relative to the cycle); returns its id,
+/// content width and height.
+fn cycle_steps<'a>(
+    game: &'a Game,
+    cycle: &'a larp_model::model::Cycle,
+    steps: &BTreeMap<u8, Vec<&'a Id>>,
+    edges: &[Edge],
+    out: &mut Timeline<'a>,
+) -> (&'a Id, f64, f64) {
+    let id = cycle.id.get_ref();
+    let mut sx = 0.0;
+    let mut height: f64 = 0.0;
+    let mut cols = Vec::new();
+    for k in 1..=u8::try_from(game.steps_of(cycle).len().max(1)).unwrap_or(u8::MAX) {
+        let ids = steps.get(&k).map(Vec::as_slice).unwrap_or_default();
+        let (placed, h) = band(game, ids, edges);
+        let w = band_width(&placed).max(NODE_W);
+        for (nid, p) in placed {
+            out.positions.insert(
+                nid,
+                Point {
+                    x: sx + p.x,
+                    y: p.y,
+                },
+            );
+        }
+        cols.push((sx, w));
+        height = height.max(h);
+        sx += w + STEP_GAP;
+    }
+    out.steps.insert(id, cols);
+    (id, (sx - STEP_GAP).max(0.0), height)
+}
+
+/// Widens the segment columns each cycle runs in, so its opened step columns fit.
+fn fit_cycles(game: &Game, widths: &mut [f64], inner: &[(&Id, f64, f64)]) {
+    let index = |r: &Id| game.segments.iter().position(|s| s.id.get_ref() == r);
+    for (cycle, &(_, w, _)) in game.cycles.iter().zip(inner) {
+        let Some(a) = index(cycle.from.get_ref()) else {
+            continue;
+        };
+        // An unknown `to` falls back to `from`, as the cycle's box does; a reversed one is skipped
+        // (the check reports it).
+        let b = cycle
+            .to
+            .as_ref()
+            .and_then(|t| index(t.get_ref()))
+            .unwrap_or(a);
+        if b < a {
+            continue;
+        }
+        let Some(spanned) = widths.get_mut(a..=b) else {
+            continue;
+        };
+        // The frame's padding on both sides, as the viewer draws it (columns view).
+        let need = w + 2.0 * CYCLE_PAD;
+        let have = spanned.iter().sum::<f64>() + SEGMENT_GAP * as_f64(b - a);
+        if need > have {
+            let more = (need - have) / as_f64(b - a + 1);
+            for width in spanned {
+                *width += more;
+            }
+        }
+    }
+}
+
 pub(crate) fn timeline<'a>(game: &'a Game, edges: &[Edge]) -> Timeline<'a> {
     let mut out = Timeline::default();
     let mut world: BTreeMap<usize, Vec<&Id>> = BTreeMap::new();
@@ -292,14 +360,33 @@ pub(crate) fn timeline<'a>(game: &'a Game, edges: &[Edge]) -> Timeline<'a> {
         world.entry(key).or_default().push(id);
     }
 
-    let mut x = 0.0;
+    // Each cycle's step columns first: an opened cycle must fit the segments it runs in.
+    let inner: Vec<(&Id, f64, f64)> = game
+        .cycles
+        .iter()
+        .map(|c| {
+            let steps = in_cycle.remove(c.id.get_ref()).unwrap_or_default();
+            cycle_steps(game, c, &steps, edges, &mut out)
+        })
+        .collect();
+
+    let mut bands = Vec::new();
+    let mut widths = Vec::new();
     for i in 0..=game.segments.len() {
         let ids = world.get(&i).map(Vec::as_slice).unwrap_or_default();
         if i == loose_key && ids.is_empty() {
             break;
         }
         let (placed, height) = band(game, ids, edges);
-        let width = band_width(&placed).max(MIN_SEGMENT_W);
+        widths.push(band_width(&placed).max(MIN_SEGMENT_W));
+        out.world_height = out.world_height.max(height);
+        bands.push(placed);
+    }
+    fit_cycles(game, &mut widths, &inner);
+    let index = |r: &Id| game.segments.iter().position(|s| s.id.get_ref() == r);
+
+    let mut x = 0.0;
+    for (i, (placed, width)) in bands.into_iter().zip(widths).enumerate() {
         let offset = (width - band_width(&placed)) / 2.0;
         for (id, p) in placed {
             out.positions.insert(
@@ -310,7 +397,6 @@ pub(crate) fn timeline<'a>(game: &'a Game, edges: &[Edge]) -> Timeline<'a> {
                 },
             );
         }
-        out.world_height = out.world_height.max(height);
         if i == loose_key {
             out.loose = Some((x, width));
         } else {
@@ -319,49 +405,21 @@ pub(crate) fn timeline<'a>(game: &'a Game, edges: &[Edge]) -> Timeline<'a> {
         x += width + SEGMENT_GAP;
     }
 
-    for cycle in &game.cycles {
-        let id = cycle.id.get_ref();
-        let column = |r: &Id| {
-            game.segments
-                .iter()
-                .position(|s| s.id.get_ref() == r)
-                .and_then(|i| out.columns.get(i).copied())
-        };
+    for (cycle, (id, inner_width, inner_height)) in game.cycles.iter().zip(inner) {
+        let column = |r: &Id| index(r).and_then(|i| out.columns.get(i).copied());
         let from = column(cycle.from.get_ref()).unwrap_or((0.0, MIN_SEGMENT_W));
         let to = cycle
             .to
             .as_ref()
             .and_then(|t| column(t.get_ref()))
             .unwrap_or(from);
-        let steps = in_cycle.remove(id).unwrap_or_default();
-        let mut sx = 0.0;
-        let mut height: f64 = 0.0;
-        let mut cols = Vec::new();
-        for k in 1..=u8::try_from(game.steps_of(cycle).len().max(1)).unwrap_or(u8::MAX) {
-            let ids = steps.get(&k).map(Vec::as_slice).unwrap_or_default();
-            let (placed, h) = band(game, ids, edges);
-            let w = band_width(&placed).max(NODE_W);
-            for (nid, p) in placed {
-                out.positions.insert(
-                    nid,
-                    Point {
-                        x: sx + p.x,
-                        y: p.y,
-                    },
-                );
-            }
-            cols.push((sx, w));
-            height = height.max(h);
-            sx += w + STEP_GAP;
-        }
-        out.steps.insert(id, cols);
         out.cycles.insert(
             id,
             CycleBox {
                 x0: from.0,
                 x1: to.0 + to.1,
-                inner_width: (sx - STEP_GAP).max(0.0),
-                inner_height: height,
+                inner_width,
+                inner_height,
             },
         );
     }

@@ -294,7 +294,9 @@ from = "noc-1"
 `step`, `dies = <step>` and phases count the steps of the hero's own cycle. In the browser,
 **+ Cyklus** adds a cycle (in a game with no kind and no `steps`, it also makes the kind "Cesta hrdiny" with 8 steps), and the
 **Cykly** tab lists kinds with their steps and cycles, each with ✎ to edit (delete in the form: a
-kind once no cycle uses it, a cycle once no action is in it).
+kind once no cycle uses it, a cycle once nothing depends on it). Dragging a link onto a cycle opens
+a collapsed one; dropped into an empty spot of a step, it makes a new action there, connected. An
+opened cycle fits its time: the segments it runs in are widened for its step columns.
 
 ### Lives
 

@@ -65,7 +65,7 @@
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
       newPerson: '+ Postava', editPerson: 'Upravit postavu', hintsField: 'Dává nápovědy (mimo hru)',
       goalsField: 'Cíle (jeden na řádek)', secretsField: 'Tajemství (jedno na řádek)', linesHelp: 'zbytek listu (vzhled, minulost…) piš v souboru people/<id>.toml',
-      newCycle: '+ Cyklus', editCycle: 'Upravit cyklus', newCycleKind: '+ Druh cyklu', editCycleKind: 'Upravit druh cyklu', cycleKinds: 'Druhy cyklů', cycleKind: 'Druh cyklu', cycleKindHelp: 'Kterými kroky cyklus prochází. Druhy a jejich kroky se upravují na kartě Cykly.', stepsField: 'Kroky (jeden na řádek)', stepsHelp: 'Pořadí je pořadí kroků; akce v cyklu mají krok 1 až počet kroků.', stepsShort: 'kroků', gameSteps: 'Kroky z game.toml', heroJourney: 'Cesta hrdiny', heroJourneySteps: 'Ty|Potřeba|Odchod|Hledání|Nález|Cena|Návrat|Změna', madeNow: 'vytvoří se', noCycleKinds: 'Zatím žádný druh cyklu. Vytvoř ho (předvyplní se 8 kroků cesty hrdiny), nebo rovnou + Cyklus.', cycleFrom: 'Začíná v segmentu', cycleTo: 'Končí v segmentu', cycleToHelp: 'Prázdné = ve stejném segmentu, kde začíná.', cycleColorHelp: 'Bez změny se použije barva hrdiny.', cycleFill: 'Vyplň jméno, hrdinu a segment, kde cyklus začíná.', cycleNeedsSegment: 'Cyklus leží na časové ose segmentů: nejdřív přidej segment (+ Segment).',
+      newCycle: '+ Cyklus', editCycle: 'Upravit cyklus', newCycleKind: '+ Druh cyklu', editCycleKind: 'Upravit druh cyklu', cycleKinds: 'Druhy cyklů', cycleKind: 'Druh cyklu', cycleKindHelp: 'Kterými kroky cyklus prochází. Druhy a jejich kroky se upravují na kartě Cykly.', stepsField: 'Kroky (jeden na řádek)', stepsHelp: 'Pořadí je pořadí kroků; akce v cyklu mají krok 1 až počet kroků.', stepsShort: 'kroků', gameSteps: 'Kroky z game.toml', heroJourney: 'Cesta hrdiny', heroJourneySteps: 'Ty|Potřeba|Odchod|Hledání|Nález|Cena|Návrat|Změna', madeNow: 'vytvoří se', noCycleKinds: 'Zatím žádný druh cyklu. Vytvoř ho (předvyplní se 8 kroků cesty hrdiny), nebo rovnou + Cyklus.', cycleFrom: 'Začíná v segmentu', cycleTo: 'Končí v segmentu', cycleToHelp: 'Prázdné = ve stejném segmentu, kde začíná.', cycleColorHelp: 'Bez změny se použije barva hrdiny.', cycleOpened: 'Cyklus je otevřený: pusť šipku na akci v něm, nebo do prázdného místa kroku (vznikne tam nová akce).', newInStep: 'Nová akce v kroku {x}, napojená šipkou. Název:', cycleFill: 'Vyplň jméno, hrdinu a segment, kde cyklus začíná.', cycleNeedsSegment: 'Cyklus leží na časové ose segmentů: nejdřív přidej segment (+ Segment).',
       newSegment: '+ Segment', saveLayout: 'Uložit rozložení do hry', writing: '✍ Psaní a nápady', edit: 'Upravit', remove: 'Smazat',
       save: 'Uložit', cancel: 'Zrušit', id: 'Id (název souboru)', title: 'Název', name: 'Název',
       owner: 'Kdo', add: '+ přidat…', option: 'Možnost', addOption: '+ Možnost', label: 'Popisek',
@@ -130,7 +130,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
       newPerson: '+ Person', editPerson: 'Edit person', hintsField: 'Gives hints (outside the game)',
       goalsField: 'Goals (one per line)', secretsField: 'Secrets (one per line)', linesHelp: 'write the rest of the sheet (appearance, backstory…) in people/<id>.toml',
-      newCycle: '+ Cycle', editCycle: 'Edit cycle', newCycleKind: '+ Kind of cycle', editCycleKind: 'Edit kind of cycle', cycleKinds: 'Kinds of cycles', cycleKind: 'Kind of cycle', cycleKindHelp: 'Which steps the cycle goes through. Kinds and their steps are edited on the Cycles tab.', stepsField: 'Steps (one per line)', stepsHelp: 'The order is the order of the steps; actions in a cycle have step 1 to the number of steps.', stepsShort: 'steps', gameSteps: 'Steps from game.toml', heroJourney: "Hero's journey", heroJourneySteps: 'You|Need|Go|Search|Find|Take|Return|Change', madeNow: 'made now', noCycleKinds: "No kind of cycle yet. Make one (the 8 steps of the hero's journey are filled in), or go straight to + Cycle.", cycleFrom: 'Starts in segment', cycleTo: 'Ends in segment', cycleToHelp: 'Empty = in the segment where it starts.', cycleColorHelp: "Left as is, the hero's color is used.", cycleFill: 'Fill in the name, the hero and the segment where the cycle starts.', cycleNeedsSegment: 'A cycle lies on the timeline of segments: add a segment first (+ Segment).',
+      newCycle: '+ Cycle', editCycle: 'Edit cycle', newCycleKind: '+ Kind of cycle', editCycleKind: 'Edit kind of cycle', cycleKinds: 'Kinds of cycles', cycleKind: 'Kind of cycle', cycleKindHelp: 'Which steps the cycle goes through. Kinds and their steps are edited on the Cycles tab.', stepsField: 'Steps (one per line)', stepsHelp: 'The order is the order of the steps; actions in a cycle have step 1 to the number of steps.', stepsShort: 'steps', gameSteps: 'Steps from game.toml', heroJourney: "Hero's journey", heroJourneySteps: 'You|Need|Go|Search|Find|Take|Return|Change', madeNow: 'made now', noCycleKinds: "No kind of cycle yet. Make one (the 8 steps of the hero's journey are filled in), or go straight to + Cycle.", cycleFrom: 'Starts in segment', cycleTo: 'Ends in segment', cycleToHelp: 'Empty = in the segment where it starts.', cycleColorHelp: "Left as is, the hero's color is used.", cycleOpened: 'The cycle is open: drop the arrow on an action in it, or on an empty spot of a step (a new action is made there).', newInStep: 'New action in step {x}, connected by the arrow. Title:', cycleFill: 'Fill in the name, the hero and the segment where the cycle starts.', cycleNeedsSegment: 'A cycle lies on the timeline of segments: add a segment first (+ Segment).',
       newSegment: '+ Segment', saveLayout: 'Save layout into the game', writing: '✍ Writing and ideas', edit: 'Edit', remove: 'Delete',
       save: 'Save', cancel: 'Cancel', id: 'Id (file name)', title: 'Title', name: 'Name',
       owner: 'Who', add: '+ add…', option: 'Option', addOption: '+ Option', label: 'Label',
@@ -585,6 +585,51 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   }
 
   /** Asks what the consequence is (a new info, or an existing item or info) and writes the link. */
+  /**
+   * A link dropped on a cycle: a collapsed one opens (so its actions can be targets); dropped in
+   * an empty spot of a step column, it makes a new action in that step, connected.
+   */
+  async function dropOnCycle(from, option, under, at) {
+    const frame = under?.closest('.cycle-frame');
+    const c = frame && cycles.get(frame.dataset.cycle);
+    if (!c) return;
+    if (viewOf(c.id) === 'collapsed') {
+      setCycleView(c.id, 'columns');
+      toast(t.cycleOpened);
+      return;
+    }
+    // Step columns let the mouse through to the canvas, so find the one under the drop.
+    const col = [...frame.querySelectorAll('.step-col')].find((x) => {
+      const r = x.getBoundingClientRect();
+      return at.clientX >= r.left && at.clientX <= r.right && at.clientY >= r.top && at.clientY <= r.bottom;
+    });
+    if (!col) {
+      // The ring has no step columns to drop into: show the columns.
+      if (viewOf(c.id) === 'ring') setCycleView(c.id, 'columns');
+      toast(t.cycleOpened);
+      return;
+    }
+    const step = Number(col.dataset.step);
+    const title = prompt(t.newInStep.replace('{x}', `${c.name} · ${step}. ${stepName(c, step)}`), '')?.trim();
+    if (!title) return;
+    const id = freeId(slug(title) || 'akce');
+    const thing = freeId(slug(`po-${from}-${id}`) || 'spojeni');
+    const group = `link-${Date.now()}`;
+    let made = false;
+    try {
+      const hero = owners.get(c.hero)?.kind === 'person' ? [c.hero] : [];
+      await post(`/api/node?group=${group}`, { create: true, id, kind: 'action', title, owners: hero, cycle: c.id, step });
+      made = true;
+      await post(`/api/thing?group=${group}`, { kind: 'info', id: thing, name: `${byId.get(from).title} → ${title}`, link: true, create: true });
+      await post(`/api/link?group=${group}`, { node: from, option, key: 'gives', thing });
+      reloadWith(summary(await post(`/api/link?group=${group}`, { node: id, key: 'needs', thing })));
+    } catch (err) {
+      // Part of it was written: show what is there (Ctrl+Z takes it all back).
+      if (made) reloadWith(`${t.saveFailed}: ${err.message}`);
+      else toast(`${t.saveFailed}: ${err.message}`);
+    }
+  }
+
   async function linkNodes(from, option, to) {
     const source = byId.get(from);
     if (from === to) {
@@ -611,7 +656,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         thing = slug(name || `po-${from}-${to}`) || 'spojeni';
         // The same pair connected again reuses its connection.
         if (!(name === '' && isLink(thing))) {
-          while (things.has(thing) || byId.has(thing)) thing = `${thing}-2`;
+          thing = freeId(thing);
           await post(`/api/thing?group=${group}`, { kind: 'info', id: thing, name: label, link: !name, create: true });
         }
       }
@@ -1091,6 +1136,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     for (const b of cycleBoxes.values()) {
       const { c, mode } = b;
       const frame = el('div', `cycle-frame ${mode}`);
+      frame.dataset.cycle = c.id;
       Object.assign(frame.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, borderColor: c.color });
       if (filter && !nodes.some((n) => n.cycle === c.id && nodeMatches(n))) frame.classList.add('faded');
       const head = el('div', 'cycle-head');
@@ -1121,6 +1167,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         const offset = (b.w - c.inner_width - 2 * CYCLE_PAD) / 2;
         c.step_columns.forEach(([x, w], i) => {
           const col = el('div', `step-col${c.death_step === i + 1 ? ' death' : ''}`, `${i + 1}. ${stepName(c, i + 1)}${c.death_step === i + 1 ? ' †' : ''}`);
+          col.dataset.step = String(i + 1);
           Object.assign(col.style, { left: `${CYCLE_PAD + offset + x}px`, top: `${CYCLE_HEAD + 6}px`, width: `${w}px`, height: `${b.h - CYCLE_HEAD - 12}px` });
           frame.append(col);
         });
@@ -1614,10 +1661,12 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const { from, option, preview, far } = dragging;
       preview.remove();
       dragging = null;
-      const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.node')?.id.replace(/^node-/, '');
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const target = under?.closest('.node')?.id.replace(/^node-/, '');
       // An option may feed its own decision; an action never itself.
       // Only a real drag links (a click on the dot does nothing).
       if (far && target && byId.has(target) && (target !== from || option !== null)) linkNodes(from, option, target);
+      else if (far && !target) dropOnCycle(from, option, under, e);
       return;
     }
     if (dragging?.moved && dragging.before) moves.push(dragging.before);
@@ -1759,7 +1808,21 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   const summary = (d) => `${t.saved} · ${d.errors} ${t.errors}, ${d.warnings} ${t.warnings}`;
 
   const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+    .replace(/[^a-z0-9]+/g, '-').slice(0, 64).replace(/^-+|-+$/g, '');
+  /** Every id the game uses (ids share one space: nodes, things, people, places, cycles, …). */
+  const takenIds = () => new Set([
+    ...G.nodes.map((n) => n.id), ...G.things.map((x) => x.id), ...G.owners.map((o) => o.id),
+    ...G.segments.map((s) => s.id), ...G.cycles.map((c) => c.id), ...G.cycle_kinds.map((k) => k.id),
+    ...(G.counters ?? []).map((c) => c.id), ...(G.rules ?? []).map((r) => r.id), ...(G.blocks ?? []).map((b) => b.id),
+  ]);
+  /** `base`, or `base-2`, `base-3`, … whichever is free. */
+  const freeId = (base) => {
+    const taken = takenIds();
+    if (!taken.has(base)) return base;
+    let k = 2;
+    while (taken.has(`${base}-${k}`)) k++;
+    return `${base}-${k}`;
+  };
 
   /** A multi-select made of removable chips and a dropdown of the remaining choices. */
   function picker(choices, chosen) {

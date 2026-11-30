@@ -6,6 +6,6 @@ needs = ["prehled-zalozek"]
 gives = ["segment"]
 text = """
 Tlačítko + Segment: část příběhu (v adventuře + Stanoviště). Barva pomáhá v grafu.
-Cykly hrdinů leží na segmentech: + Cyklus, druhy cyklů a jejich kroky v záložce Cykly.
+Cykly hrdinů leží na segmentech: + Cyklus, druhy cyklů a jejich kroky v záložce Cykly. Šipka tažená do kroku otevřeného cyklu tam udělá novou akci.
 """
 brief = "Přidej první dějství."

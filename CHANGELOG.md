@@ -24,8 +24,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - GitHub Pages shows lost-abbey at `/larpidarium/` (was the Evžentura example) and the Evžentura
   of 29 November at `/larpidarium/evzentura/29_11/`.
 
+### Fixed
+
+- An opened cycle (columns view) no longer sticks out of its segment: segment columns widen to fit
+  the cycles that run in them. In a game with cycles, world cards placed by hand may then sit left of
+  their segment; drag them back, or drop their positions from `layout.toml`.
+
 ### Added
 
+- A link dragged onto a cycle: a collapsed cycle opens, and dropped into an empty spot of a step
+  it makes a new action there (owned by the hero), connected.
 - Kinds of cycles: `[[kind]]` in `cycles.toml` with its own steps; a cycle picks one with `kind`
   (ADR 0018). **+ Cyklus** in the editor, and the Cykly tab lists kinds (with their steps) and
   cycles, each editable; a new kind starts with the 8 steps of the hero's journey.
