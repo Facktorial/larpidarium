@@ -1,5 +1,4 @@
 [action]
-segment = "patro-3"
 title = "Rorschach prozradí, že MefiKarel vládl a odešel"
 owners = ["rorschach"]
 needs = ["cesta-do-nebe"]

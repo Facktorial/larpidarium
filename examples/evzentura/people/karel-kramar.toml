@@ -2,7 +2,7 @@
 name = "Karel Kramář (?)"
 role = "npc"
 played_by = "org-ondra"
-segment = "patro-5"
+room = "patro-5"
 color = "#16a085"
 
 [person.sheet]

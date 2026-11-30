@@ -1,5 +1,4 @@
 [action]
-segment = "patro-1"
 title = "Ned Stark vydá Stark Technology"
 owners = ["ned-stark"]
 gives = ["stark-technology"]

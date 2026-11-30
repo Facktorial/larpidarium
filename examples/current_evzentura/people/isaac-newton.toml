@@ -2,7 +2,7 @@
 name = "Isaac Newton"
 role = "npc"
 played_by = "org-ondra"
-segment = "patro-4"
+room = "patro-4"
 color = "#16a085"
 
 [person.sheet]

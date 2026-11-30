@@ -25,11 +25,6 @@
             "description": "Display name.",
             "type": "string"
           },
-          "opened_by": {
-            "description": "Id of the item or info that opens this segment (e.g. patro-4-odemceno).",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-            "type": "string"
-          },
           "text": {
             "description": "Notes for organizers.",
             "type": "string"

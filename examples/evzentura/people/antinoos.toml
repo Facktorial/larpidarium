@@ -2,7 +2,7 @@
 name = "Antinoos"
 role = "npc"
 played_by = "org-evzen"
-segment = "patro-3"
+room = "patro-3"
 color = "#c0392b"
 
 [person.sheet]

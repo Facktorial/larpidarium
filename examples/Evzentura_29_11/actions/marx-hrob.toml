@@ -1,5 +1,4 @@
 [decision]
-segment = "patro-5"
 title = "Návštěva hrobu Karla Marxe"
 owners = ["karel-marx"]
 text = "Za návštěvu hrobu se platí (čím, dokument neříká). Při každé návštěvě se zeptá, jestli máme red flagy. Pozn.: v grafu se rozhodnutí bere jen jednou, proto se ke 3 red flagům nedojde."

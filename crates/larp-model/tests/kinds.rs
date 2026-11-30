@@ -185,7 +185,7 @@ fn an_organizer_plays_one_character_per_segment() {
 }
 
 #[test]
-fn evzentura_characters_need_a_floor_and_an_organizer() {
+fn evzentura_characters_need_a_place_and_an_organizer() {
     let files = [
         ("people/a.toml", npc("A", "", "", "")),
         ("people/b.toml", npc("B", "org-evzen", "patro-1", "")),
@@ -193,7 +193,7 @@ fn evzentura_characters_need_a_floor_and_an_organizer() {
     ];
     let evz = run("evzentura", &files);
     let a = messages(&evz, Severity::Warning, "people/a.toml");
-    assert!(a.iter().any(|m| m.contains("no floor")), "{a:?}");
+    assert!(a.iter().any(|m| m.contains("no place (`room`)")), "{a:?}");
     assert!(a.iter().any(|m| m.contains("no organizer")), "{a:?}");
     assert_eq!(
         messages(&evz, Severity::Warning, "people/b.toml"),
@@ -254,5 +254,57 @@ fn the_segment_id_all_is_reserved() {
             .any(|d| d.severity == Severity::Error && d.message.contains("reserved")),
         "{:?}",
         checked.diagnostics
+    );
+}
+
+#[test]
+fn an_evzentura_character_standing_in_a_place_has_a_floor_and_one_per_organizer_there() {
+    let rooms = "[[room]]\nid = \"patro-1\"\nname = \"Patro 1\"\n".to_owned();
+    let files = [
+        ("rooms.toml", rooms),
+        (
+            "people/a.toml",
+            npc("A", "org-evzen", "", "room = \"patro-1\"\n"),
+        ),
+        (
+            "people/b.toml",
+            npc("B", "org-evzen", "", "room = \"patro-1\"\n"),
+        ),
+    ];
+    let evz = run("evzentura", &files);
+    assert!(
+        messages(&evz, Severity::Warning, "people/a.toml").is_empty(),
+        "a place is enough: {:?}",
+        evz.diagnostics
+    );
+    let b = messages(&evz, Severity::Warning, "people/b.toml");
+    assert!(
+        b.iter()
+            .any(|m| m.contains("Evžen already plays “A” in “Patro 1”")),
+        "{b:?}"
+    );
+}
+
+#[test]
+fn a_whole_game_character_with_a_place_is_not_cast_twice() {
+    let rooms = "[[room]]\nid = \"patro-1\"\nname = \"Patro 1\"\n".to_owned();
+    let files = [
+        ("rooms.toml", rooms),
+        (
+            "people/a.toml",
+            npc("A", "org-evzen", "", "room = \"patro-1\"\n"),
+        ),
+        (
+            "people/b.toml",
+            npc("B", "org-evzen", "all", "room = \"patro-1\"\n"),
+        ),
+    ];
+    let evz = run("evzentura", &files);
+    assert!(
+        !evz.diagnostics
+            .iter()
+            .any(|d| d.message.contains("already plays")),
+        "`segment = \"all\"` wins over the place: {:?}",
+        evz.diagnostics
     );
 }

@@ -1,5 +1,4 @@
 [action]
-segment = "patro-4"
 title = "Ea Nasir prodává měď"
 owners = ["ea-nasir"]
 uses = ["med"]

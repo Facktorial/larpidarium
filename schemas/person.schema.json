@@ -143,6 +143,11 @@
             "npc"
           ]
         },
+        "room": {
+          "description": "Id of the place (room) where the character stands, such as a floor of an Evžentura.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
         "secrets": {
           "description": "What the character hides.",
           "items": {
@@ -151,7 +156,7 @@
           "type": "array"
         },
         "segment": {
-          "description": "Id of the segment where the character is (an Evžentura floor), or \"all\" for the whole game.",
+          "description": "Id of the segment where the character is, or \"all\" for the whole game.",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
           "type": "string"
         },

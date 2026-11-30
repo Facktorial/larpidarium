@@ -1,5 +1,4 @@
 [action]
-segment = "patro-2"
 title = "Odysseus vydá Inspiraci od Odyssea"
 owners = ["odysseus"]
 needs = ["nolan-chysta-film"]

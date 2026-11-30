@@ -1,5 +1,4 @@
 [action]
-segment = "patro-2"
 title = "Nolan prozradí, že chystá film"
 owners = ["christopher-nolan"]
 needs = ["patro-2-odemceno"]

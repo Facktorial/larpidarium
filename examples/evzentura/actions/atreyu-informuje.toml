@@ -1,5 +1,4 @@
 [action]
-segment = "patro-1"
 title = "Atreyu vypráví o Nicotě"
 owners = ["atreyu"]
 gives = ["zprava-o-nicote"]

@@ -1,5 +1,4 @@
 [action]
-segment = "patro-2"
 title = "Blake stvoří Tygra a Beránka"
 owners = ["william-blake"]
 gives = ["tygr-a-beranek"]

@@ -1,5 +1,4 @@
 [action]
-segment = "patro-2"
 title = "Hráči hodí Beránka do Krbu"
 owners = ["krb"]
 uses = ["beranek"]

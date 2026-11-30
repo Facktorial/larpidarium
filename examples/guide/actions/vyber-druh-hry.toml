@@ -12,7 +12,7 @@ needs = ["hra-je-slozka"]
 gives = ["druh-hry"]
 
 [[decision.option]]
-label = "evzentura: patra, organizátoři hrají postavy"
+label = "evzentura: patra jako zamčená místa, organizátoři hrají postavy"
 needs = ["hra-je-slozka"]
 gives = ["druh-hry"]
 

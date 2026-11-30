@@ -2,7 +2,7 @@
 name = "Ned Stark"
 role = "npc"
 played_by = "org-tadeas"
-segment = "patro-1"
+room = "patro-1"
 color = "#8e44ad"
 
 [person.sheet]

@@ -5,7 +5,7 @@ game folder, calls the pure crates, and writes `dist/`.
 
 | Command                  | Does                                                    | Phase |
 | ------------------------ | ------------------------------------------------------- | ----- |
-| `larpidarium new [DIR]`  | Create a game folder, asking for title, language, kind, parts, organizers (`--yes`) | ✅ |
+| `larpidarium new [DIR]`  | Create a game folder, asking for title, language, kind, parts, organizers (`--yes`); an Evžentura's parts are floors written as locked places in `rooms.toml` | ✅ |
 | `larpidarium check DIR`  | Validate a game folder and print errors                 | ✅    |
 | `larpidarium schema DIR` | Editor autocomplete: JSON Schemas + `.taplo.toml` in the game | ✅    |
 | `larpidarium build DIR`  | Write the static site to `dist/` (`--open`, `--out`)    | ✅    |
@@ -75,7 +75,8 @@ larpidarium serve examples/lost-abbey --open     # http://localhost:7878
 ```
 
 The same graph page as `build`, plus an **Editing** panel: new actions, decisions, items, info,
-segments and people (**+ Person**; ✎ next to a person edits or deletes it), and **Edit** / **Delete**
+segments, people (**+ Person**; ✎ next to a person edits or deletes it) and places (**+ Place**,
+✎ in the Places tab; a place can be part of another and locked), and **Edit** / **Delete**
 in the details of every node. Each save writes the TOML file
 (comments and formatting of untouched lines are kept), checks the game again and reloads the page
 with the number of errors and warnings. Changes made in a text editor appear in the browser

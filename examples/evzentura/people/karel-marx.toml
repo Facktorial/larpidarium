@@ -2,7 +2,7 @@
 name = "Karel Marx"
 role = "npc"
 played_by = "org-dalibor"
-segment = "patro-5"
+room = "patro-5"
 color = "#d35400"
 
 [person.sheet]

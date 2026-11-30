@@ -2,7 +2,7 @@
 name = "Ea Nasir"
 role = "npc"
 played_by = "org-evzen"
-segment = "patro-4"
+room = "patro-4"
 color = "#c0392b"
 
 [person.sheet]

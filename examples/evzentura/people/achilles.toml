@@ -2,7 +2,7 @@
 name = "Achilles"
 role = "npc"
 played_by = "org-dalibor"
-segment = "patro-4"
+room = "patro-4"
 color = "#d35400"
 
 [person.sheet]

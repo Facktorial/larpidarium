@@ -1,5 +1,4 @@
 [action]
-segment = "patro-4"
 title = "Sherlock odhalí, koho vyšetřuje"
 owners = ["sherlock-holmes"]
 needs = ["diferencialni-pocet"]

@@ -1,5 +1,4 @@
 [action]
-segment = "patro-5"
 title = "Odysseus vydá Virus Trojský kůň (Noční král)"
 owners = ["odysseus"]
 needs = ["nocni-kral"]

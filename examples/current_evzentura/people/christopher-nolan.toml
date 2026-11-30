@@ -2,7 +2,7 @@
 name = "Christopher Nolan"
 role = "npc"
 played_by = "org-klatra"
-segment = "patro-2"
+room = "patro-2"
 color = "#8e44ad"
 
 [person.sheet]

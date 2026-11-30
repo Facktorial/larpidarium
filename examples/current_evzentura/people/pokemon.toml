@@ -2,7 +2,7 @@
 name = "Pokémon?"
 role = "npc"
 played_by = "org-ondra"
-segment = "patro-2"
+room = "patro-2"
 color = "#16a085"
 
 [person.sheet]

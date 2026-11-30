@@ -326,8 +326,15 @@ pub struct OwnerView {
     pub color: String,
     /// Who plays this character: a player id or an organizer's person id.
     pub played_by: Option<String>,
-    /// The person's segment (an Evžentura floor), or `"all"`.
+    /// The person's segment, or `"all"`.
     pub segment: Option<String>,
+    /// The place it is in: where a person stands, or a place's parent place.
+    pub room: Option<String>,
+    /// For a place: the item or info that unlocks it.
+    pub opened_by: Option<String>,
+    /// For a place: notes for organizers.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub text: String,
     /// The person gives hints.
     pub hints: bool,
     /// Segment id of the first segment of the character's life.
@@ -1036,6 +1043,9 @@ fn owners(game: &Game) -> Vec<OwnerView> {
             .map_or(DEFAULT_COLOR.to_owned(), |c| safe_color(c.get_ref())),
         played_by: p.played_by.as_ref().map(|r| r.get_ref().to_string()),
         segment: p.segment.as_ref().map(|r| r.get_ref().to_string()),
+        room: p.room.as_ref().map(|r| r.get_ref().to_string()),
+        opened_by: None,
+        text: String::new(),
         hints: p.hints,
         enters: p.enters.as_ref().map(|r| r.get_ref().to_string()),
         dies: match p.death() {
@@ -1063,16 +1073,50 @@ fn owners(game: &Game) -> Vec<OwnerView> {
             .collect(),
     });
     let rooms = game.rooms.iter().map(|r| OwnerView {
-        id: r.id.get_ref().to_string(),
-        name: r.name.clone(),
-        kind: "room",
+        room: r.parent.as_ref().map(|x| x.get_ref().to_string()),
+        opened_by: r.opened_by.as_ref().map(|x| x.get_ref().to_string()),
+        text: r.text.clone(),
+        ..plain_owner(
+            r.id.get_ref(),
+            &r.name,
+            "room",
+            r.color
+                .as_ref()
+                .map_or(DEFAULT_COLOR.to_owned(), |c| safe_color(c.get_ref())),
+        )
+    });
+    let factions = game.factions.iter().map(|f| OwnerView {
+        status: f.status.map(larp_model::model::Status::as_str),
+        writer: f.writer.clone(),
+        members: game
+            .members(f.id.get_ref())
+            .map(ToString::to_string)
+            .collect(),
+        ..plain_owner(
+            f.id.get_ref(),
+            &f.name,
+            "faction",
+            f.color
+                .as_ref()
+                .map_or(DEFAULT_COLOR.to_owned(), |c| safe_color(c.get_ref())),
+        )
+    });
+    people.chain(rooms).chain(factions).collect()
+}
+
+/// An owner that is not a person (a place or a faction), with nothing but its id, name and color.
+fn plain_owner(id: &Id, name: &str, kind: &'static str, color: String) -> OwnerView {
+    OwnerView {
+        id: id.to_string(),
+        name: name.to_owned(),
+        kind,
         role: None,
-        color: r
-            .color
-            .as_ref()
-            .map_or(DEFAULT_COLOR.to_owned(), |c| safe_color(c.get_ref())),
+        color,
         played_by: None,
         segment: None,
+        room: None,
+        opened_by: None,
+        text: String::new(),
         hints: false,
         enters: None,
         dies: None,
@@ -1085,35 +1129,7 @@ fn owners(game: &Game) -> Vec<OwnerView> {
         factions: Vec::new(),
         members: Vec::new(),
         relations: Vec::new(),
-    });
-    let factions = game.factions.iter().map(|f| OwnerView {
-        id: f.id.get_ref().to_string(),
-        name: f.name.clone(),
-        kind: "faction",
-        role: None,
-        color: f
-            .color
-            .as_ref()
-            .map_or(DEFAULT_COLOR.to_owned(), |c| safe_color(c.get_ref())),
-        played_by: None,
-        segment: None,
-        hints: false,
-        enters: None,
-        dies: None,
-        dies_step: None,
-        life: None,
-        hero_of: None,
-        outside_cycle: false,
-        status: f.status.map(larp_model::model::Status::as_str),
-        writer: f.writer.clone(),
-        factions: Vec::new(),
-        members: game
-            .members(f.id.get_ref())
-            .map(ToString::to_string)
-            .collect(),
-        relations: Vec::new(),
-    });
-    people.chain(rooms).chain(factions).collect()
+    }
 }
 
 fn things(game: &Game) -> Vec<ThingView> {

@@ -1,5 +1,4 @@
 [action]
-segment = "patro-1"
 title = "Damon a Pattison podepíšou kontrakt"
 owners = ["matt-damon", "robert-pattison"]
 uses = ["kontrakt"]

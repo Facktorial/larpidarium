@@ -355,9 +355,6 @@ pub struct Segment {
     pub text: String,
     /// Display group, e.g. "Cyklus 1": segments with the same group are shown together.
     pub group: Option<String>,
-    /// Item or info that opens the segment, such as "patro-4-odemceno": `check` warns about
-    /// actions of the segment that can happen without it.
-    pub opened_by: Option<Ref>,
 }
 
 impl Person {
@@ -725,9 +722,11 @@ pub struct Person {
     /// Who plays this character: a player from `players.toml`, or an organizer (a person with
     /// `role = "organizer"`), as in an Evžentura.
     pub played_by: Option<Ref>,
-    /// The segment where this character is (an Evžentura floor), or [`ALL_SEGMENTS`] for a
-    /// character that stays reachable the whole game.
+    /// The segment where this character is, or [`ALL_SEGMENTS`] for a character that stays
+    /// reachable the whole game.
     pub segment: Option<Ref>,
+    /// The place (room) where the character stands, such as a floor of an Evžentura.
+    pub room: Option<Ref>,
     /// The character gives hints from outside the game (it can also be a prop, such as a phone).
     #[serde(default)]
     pub hints: bool,
@@ -839,6 +838,14 @@ pub struct Room {
     pub name: String,
     /// Color of this room's graph nodes, `#rrggbb`.
     pub color: Option<Spanned<String>>,
+    /// The place this one is part of (a subplace: the sacristy in the chapel, a room on a floor).
+    pub parent: Option<Ref>,
+    /// Item or info that unlocks the place, such as an elevator key: `check` warns about actions
+    /// in it (and in its subplaces) that can happen without it.
+    pub opened_by: Option<Ref>,
+    /// Notes for organizers.
+    #[serde(default)]
+    pub text: String,
 }
 
 /// One `[[category]]` of items.

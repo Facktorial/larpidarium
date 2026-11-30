@@ -1,5 +1,4 @@
 [action]
-segment = "patro-4"
 title = "Sherlock zatkne Newtona"
 owners = ["sherlock-holmes", "isaac-newton"]
 needs = ["sherlockuv-pripad"]

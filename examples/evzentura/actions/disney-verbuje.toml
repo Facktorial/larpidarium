@@ -1,5 +1,4 @@
 [action]
-segment = "patro-2"
 title = "Disney naverbuje Nolana, Damona a Mc-týpka"
 owners = ["walt-disney", "christopher-nolan", "matt-damon", "matthew-mcconaughey"]
 gives = ["disney-neco-vyda"]

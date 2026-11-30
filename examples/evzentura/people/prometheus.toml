@@ -2,7 +2,7 @@
 name = "Prométheus"
 role = "npc"
 played_by = "org-dalibor"
-segment = "patro-2"
+room = "patro-2"
 color = "#d35400"
 
 [person.sheet]

@@ -18,7 +18,7 @@ cargo run -p larpidarium -- serve target/abbey --open
 ```
 
 Examples: `lost-abbey` (a small LARP, warning-free), `evzentura` (kind Evžentura, organizers play
-characters per floor), `Evzentura_29_11` (the Evžentura of 29 November, made only from its notes
+characters on floors, which are locked places), `Evzentura_29_11` (the Evžentura of 29 November, made only from its notes
 `EVŽENTURA_29_11.md`; its warnings are what the notes leave open), `current_evzentura` (the current Evžentura, following the author's Google document), `guide` (the interactive guide, written as a game), `kolobeh` (hero cycles and lives), `flawed-abbey` and `broken-abbey`
 (planted warnings and errors).
 
@@ -40,7 +40,7 @@ Name of the game [Moje hra]: Evžentura 2027
 Folder to create it in [examples/evzentura-2027]:
 Language of the game (cs, en) [cs]:
 Kind of game [larp]: evzentura
-How many parts (Patro 1, Patro 2, …; 0 = none) [5]: 3
+How many floors (places Patro 1, Patro 2, …, each locked; 0 = none) [5]: 3
 Organizers, separated by commas (empty = none): Evžen, Klátra
 ✔ created examples/evzentura-2027
 Set up autocomplete for VS Code (Even Better TOML)? (Y/n):
@@ -233,11 +233,14 @@ a new one. Each article has a picture field with **Nahrát…** (upload a PNG or
 ## Kinds of games
 
 `kind` in `game.toml`: `larp` (default), `evzentura` or `adventura`. It changes the viewer's words
-(floors, stations), the checks and the writers' hints. For an Evžentura, give each character
-`played_by = "<organizer>"` and `segment = "<floor>"` (or `"all"`), and the hint giver
-`hints = true`. See [`format.md`](format.md#casting).
+(stations), the checks and the writers' hints. An Evžentura's floors are places in `rooms.toml`,
+each locked by what players get below (`opened_by = "patro-2-odemceno"`); segments stay units of
+the story. Give each character `played_by = "<organizer>"` and `room = "<floor>"` (or
+`segment = "all"`), and the hint giver `hints = true`. See [`format.md`](format.md#casting).
 
-In an Evžentura or adventure the **Přechody** tab shows, per floor (station), how players move on.
+The **Přechody** tab lists locked places (in any kind of game) with what opens them and which
+actions give that key. In an Evžentura or adventure with several segments it also shows, per
+segment (station), how players move on.
 The way in is what the most actions of the floor need from lower floors (`patro-2-odemceno`,
 a key…; on a tie, a thing an action gives beats a `starting` one); the way on is the action that gives a higher floor's way in, or an ending; then the
 actions on the floor that lead to it. Nothing extra goes into the TOML: give the unlocking item or

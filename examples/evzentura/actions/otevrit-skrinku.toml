@@ -1,7 +1,6 @@
 [action]
-segment = "patro-4"
 title = "Otevřít Pandořinu skříňku"
-owners = []
+owners = ["patro-4"]
 needs = ["medeny-klic"]
 uses = ["pandorina-skrinka"]
 gives = ["konec-pristroj"]

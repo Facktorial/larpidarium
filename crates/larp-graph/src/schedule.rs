@@ -119,7 +119,8 @@ pub struct Schedule {
 pub struct Played {
     /// Character name.
     pub name: String,
-    /// Segment name; empty when the character has no segment or is there the whole game.
+    /// Name of the character's place, or else its segment; empty when it has neither or is there
+    /// the whole game.
     pub segment: String,
     /// The character is there for the whole game (`segment = "all"`).
     pub everywhere: bool,
@@ -136,17 +137,29 @@ fn played_by(game: &Game, owner: &Id) -> String {
         .unwrap_or_default()
 }
 
-/// The characters `organizer` plays: those reachable the whole game first, then by segment
-/// order, then those without a segment.
+/// The characters `organizer` plays: those reachable the whole game first, then by place (or
+/// segment) order, then those without either.
 fn plays(game: &Game, organizer: &Id) -> Vec<Played> {
+    // Whole game first, then by place, then by segment, then the rest.
     let order = |p: &larp_model::model::Person| match &p.segment {
-        Some(s) if s.get_ref().as_str() == ALL_SEGMENTS => 0,
-        Some(s) => game
-            .segments
-            .iter()
-            .position(|x| x.id.get_ref() == s.get_ref())
-            .map_or(usize::MAX - 1, |i| i + 1),
-        None => usize::MAX,
+        Some(s) if s.get_ref().as_str() == ALL_SEGMENTS => (0, 0),
+        _ if p.room.is_some() => (
+            1,
+            p.room.as_ref().map_or(usize::MAX, |r| {
+                game.rooms
+                    .iter()
+                    .position(|x| x.id.get_ref() == r.get_ref())
+                    .unwrap_or(usize::MAX)
+            }),
+        ),
+        Some(s) => (
+            2,
+            game.segments
+                .iter()
+                .position(|x| x.id.get_ref() == s.get_ref())
+                .unwrap_or(usize::MAX),
+        ),
+        None => (3, 0),
     };
     let mut mine: Vec<&larp_model::model::Person> = game
         .people
@@ -168,6 +181,11 @@ fn plays(game: &Game, organizer: &Id) -> Vec<Played> {
                 name: p.name.clone(),
                 segment: if everywhere {
                     String::new()
+                } else if let Some(r) = &p.room {
+                    game.rooms
+                        .iter()
+                        .find(|x| x.id.get_ref() == r.get_ref())
+                        .map_or_else(|| r.get_ref().to_string(), |x| x.name.clone())
                 } else {
                     p.segment
                         .as_ref()

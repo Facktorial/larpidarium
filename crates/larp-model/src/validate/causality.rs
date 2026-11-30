@@ -320,7 +320,48 @@ fn order(
     }
 }
 
-/// Actions of a segment that can happen before the segment opens.
+/// The place an owner stands in: the owner itself when it is a place, or a person's `room`.
+fn place_of<'a>(game: &'a Game, owner: &'a Id) -> Option<&'a Id> {
+    if game.rooms.iter().any(|r| r.id.get_ref() == owner) {
+        return Some(owner);
+    }
+    game.people
+        .get(owner)?
+        .room
+        .as_ref()
+        .map(toml::Spanned::get_ref)
+}
+
+/// Whether `place` is `room` or one of its subplaces.
+fn inside(game: &Game, place: &Id, room: &Id) -> bool {
+    let mut at = place;
+    for _ in 0..=game.rooms.len() {
+        if at == room {
+            return true;
+        }
+        match game
+            .rooms
+            .iter()
+            .find(|r| r.id.get_ref() == at)
+            .and_then(|r| r.parent.as_ref())
+        {
+            Some(up) => at = up.get_ref(),
+            None => return false,
+        }
+    }
+    false
+}
+
+/// Whether an owner of the flow stands in `room` or one of its subplaces.
+fn in_room(game: &Game, f: &Flow<'_>, room: &Id) -> bool {
+    f.owners
+        .iter()
+        .filter_map(|o| place_of(game, o.get_ref()))
+        .any(|p| inside(game, p, room))
+}
+
+/// Actions in a locked place that can happen before it is unlocked, and keys that can only be
+/// got inside the place they unlock.
 fn gates(
     game: &Game,
     flows: &[Flow<'_>],
@@ -329,52 +370,53 @@ fn gates(
     base: &[bool],
     diags: &mut Vec<Diagnostic>,
 ) {
-    for (i, seg) in game.segments.iter().enumerate() {
-        let Some(opener) = &seg.opened_by else {
+    let in_room = |f: &Flow<'_>, room: &Id| in_room(game, f, room);
+    for room in &game.rooms {
+        let Some(opener) = &room.opened_by else {
             continue;
         };
-        let gate_id = opener.get_ref();
-        let (without, _) = reach(flows, start, Some(gate_id));
+        let (key, here) = (opener.get_ref(), room.id.get_ref());
+        let (without, _) = reach(flows, start, Some(key));
         let early: Vec<&str> = flows
             .iter()
             .enumerate()
             .filter(|(j, f)| {
-                f.segment == Some(i)
+                in_room(f, here)
                     && base[*j]
                     && without[*j]
-                    && !givers(by_thing, gate_id).any(|g| g == *j)
+                    && !givers(by_thing, key).any(|g| g == *j)
             })
             .map(|(_, f)| f.title)
             .collect();
         if !early.is_empty() {
             diags.push(
                 Diagnostic::warning(
-                    "segments.toml",
+                    "rooms.toml",
                     Some(opener.span()),
                     format!(
-                        "{} opens with `{gate_id}`, but these of its actions can happen without it: “{}”",
-                        seg.name,
+                        "{} is locked by `{key}`, but these of its actions can happen without it: “{}”",
+                        room.name,
                         early.join("”, “")
                     ),
                 )
-                .with_help(format!("add `{gate_id}` to their `needs` (or to something they need)"))
+                .with_help(format!("add `{key}` to their `needs` (or to something they need)"))
                 .about(Topic::Causality),
             );
         }
-        let from: Vec<&Flow<'_>> = givers(by_thing, gate_id).map(|g| &flows[g]).collect();
-        if !from.is_empty() && from.iter().all(|g| g.segment.is_some_and(|s| s >= i)) {
+        let from: Vec<&Flow<'_>> = givers(by_thing, key).map(|g| &flows[g]).collect();
+        if !from.is_empty() && from.iter().all(|g| in_room(g, here)) {
             let by: Vec<&str> = from.iter().map(|g| g.title).collect();
             diags.push(
                 Diagnostic::warning(
-                    "segments.toml",
+                    "rooms.toml",
                     Some(opener.span()),
                     format!(
-                        "`{gate_id}` opens {}, but it is given only in it or later (by “{}”)",
-                        seg.name,
+                        "`{key}` unlocks {}, but it can only be got inside it (from “{}”)",
+                        room.name,
                         by.join("”, “")
                     ),
                 )
-                .with_help("the action that opens a segment belongs to an earlier one")
+                .with_help("the key to a place comes from somewhere outside it")
                 .about(Topic::Causality),
             );
         }
@@ -429,17 +471,15 @@ fn removals(
     }
 }
 
-/// `starting` things that no one holds and that are first needed after the first segment: a gap
-/// in the middle of the story marked as if it were filled.
+/// `starting` things that no one holds and that are needed only later: after the first segment,
+/// inside a locked place, or as the key to one. A gap in the story marked as if it were filled.
 fn nobody_has(game: &Game, flows: &[Flow<'_>], by_thing: &Givers<'_>, diags: &mut Vec<Diagnostic>) {
-    let mut first: HashMap<&Id, usize> = HashMap::new();
-    for f in flows {
-        let Some(seg) = f.segment else { continue };
-        for r in f.parts.iter().flat_map(|(needs, _, _)| needs) {
-            let e = first.entry(r.get_ref()).or_insert(seg);
-            *e = (*e).min(seg);
-        }
-    }
+    let locked: Vec<&crate::model::Room> = game
+        .rooms
+        .iter()
+        .filter(|r| r.opened_by.is_some())
+        .collect();
+    let lock_of = |f: &Flow<'_>| locked.iter().find(|r| in_room(game, f, r.id.get_ref()));
     for (thing, file) in game
         .items
         .iter()
@@ -447,26 +487,56 @@ fn nobody_has(game: &Game, flows: &[Flow<'_>], by_thing: &Givers<'_>, diags: &mu
         .chain(game.info.iter().map(|t| (t, "info.toml")))
     {
         let id = thing.id.get_ref();
-        let Some(&seg) = first.get(id) else { continue };
-        let given = by_thing.contains_key(id);
-        if thing.starting
-            && !given
-            && thing.owners.is_empty()
-            && thing.location.is_none()
-            && seg > 0
+        if !thing.starting
+            || by_thing.contains_key(id)
+            || !thing.owners.is_empty()
+            || thing.location.is_some()
         {
-            diags.push(
-                Diagnostic::warning(
-                    file,
-                    Some(thing.id.span()),
-                    format!(
-                        "`{id}` is first needed in {}, but it is `starting` and nobody has it: where does it come from?",
-                        game.segments[seg].name
-                    ),
-                )
-                .with_help("let an action in an earlier segment give it, or name who has it in `owners`")
-                .about(Topic::Missing),
-            );
+            continue;
         }
+        let needing: Vec<&Flow<'_>> = flows
+            .iter()
+            .filter(|f| {
+                f.parts
+                    .iter()
+                    .flat_map(|(needs, _, _)| needs)
+                    .any(|r| r.get_ref() == id)
+            })
+            .collect();
+        let first_segment = needing.iter().filter_map(|f| f.segment).min();
+        let unlocks = locked
+            .iter()
+            .find(|r| r.opened_by.as_ref().is_some_and(|o| o.get_ref() == id));
+        let place = if needing.is_empty() {
+            None
+        } else {
+            needing
+                .iter()
+                .map(|f| lock_of(f))
+                .collect::<Option<Vec<_>>>()
+        };
+        let message = if let Some(room) = unlocks {
+            format!(
+                "`{id}` unlocks {}, but it is `starting` and nobody has it: where does it come from?",
+                room.name
+            )
+        } else if let Some(seg) = first_segment.filter(|&s| s > 0) {
+            format!(
+                "`{id}` is first needed in {}, but it is `starting` and nobody has it: where does it come from?",
+                game.segments[seg].name
+            )
+        } else if let Some(room) = place.and_then(|p| p.first().copied()) {
+            format!(
+                "`{id}` is needed in the locked {}, but it is `starting` and nobody has it: where does it come from?",
+                room.name
+            )
+        } else {
+            continue;
+        };
+        diags.push(
+            Diagnostic::warning(file, Some(thing.id.span()), message)
+                .with_help("let an earlier action give it, or name who has it in `owners`")
+                .about(Topic::Missing),
+        );
     }
 }

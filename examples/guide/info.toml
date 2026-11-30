@@ -43,7 +43,7 @@ text = "Věc, která koluje: předmět se dá spotřebovat, informace zůstává
 [[info]]
 id = "segment"
 name = "Segment"
-text = "Dějství, patro nebo stanoviště. Barevný pás v grafu."
+text = "Část příběhu: dějství, cyklus, stanoviště. Barevný pás v grafu. Místa to nejsou."
 
 [[info]]
 id = "akce"
@@ -90,3 +90,8 @@ id = "konec-den-hry"
 name = "Konec: hra připravená na den hry"
 ending = true
 text = "Hra bez chyb, s texty, vytištěná. Hodně štěstí!"
+
+[[info]]
+id = "misto"
+name = "Místo"
+text = "Místnost, patro nebo výtah v rooms.toml. Může být součástí jiného místa a zamčené (opened_by)."

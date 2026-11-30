@@ -2,7 +2,7 @@
 name = "Sherlock Holmes"
 role = "npc"
 played_by = "org-klatra"
-segment = "patro-4"
+room = "patro-4"
 color = "#8e44ad"
 
 [person.sheet]

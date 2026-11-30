@@ -368,92 +368,203 @@ fn needing_what_only_a_later_segment_gives_is_bad_causality() {
     );
 }
 
+/// The lobby; Floor 2, locked by `open-2`; the lift, a subplace of Floor 2; Ann stands in the lift.
+const PLACES: &str = "[[room]]\nid = \"lobby\"\nname = \"Lobby\"\n\n\
+    [[room]]\nid = \"floor-2\"\nname = \"Floor 2\"\nopened_by = \"open-2\"\n\n\
+    [[room]]\nid = \"lift\"\nname = \"Lift\"\nparent = \"floor-2\"\n";
+
+/// An action owned by `owner` (a place or a person), with no segment.
+fn placed(owner: &str, title: &str, needs: &[&str], gives: &[&str]) -> String {
+    action("x", title, needs, gives).replace("segment = \"x\"", &format!("owners = [\"{owner}\"]"))
+}
+
+fn in_places(extra: &[(&str, &str)]) -> Checked {
+    let ann = "[person]\nname = \"Ann\"\nrole = \"npc\"\nroom = \"lift\"\n";
+    let info = format!("{}\n{}", infos(&["open-2", "key"]), ending("win"));
+    let mut files = vec![
+        ("game.toml", GAME),
+        ("rooms.toml", PLACES),
+        ("people/ann.toml", ann),
+        ("info.toml", info.as_str()),
+    ];
+    files.extend_from_slice(extra);
+    run(&files)
+}
+
 #[test]
-fn actions_of_a_segment_that_skip_its_opening_are_reported() {
-    let floors = FLOORS.replace(
-        "name = \"Floor 2\"",
-        "name = \"Floor 2\"\nopened_by = \"open-2\"",
-    );
-    let files = |late_needs: &[&str]| {
-        vec![
-            ("game.toml".to_owned(), GAME.to_owned()),
-            ("segments.toml".to_owned(), floors.clone()),
-            (
-                "info.toml".to_owned(),
-                format!("{}\n{}", infos(&["open-2", "key"]), ending("win")),
-            ),
-            (
-                "actions/door.toml".to_owned(),
-                action("f1", "Door", &[], &["open-2"]),
-            ),
-            (
-                "actions/find-key.toml".to_owned(),
-                action("f2", "Key", &["open-2"], &["key"]),
-            ),
-            (
-                "actions/finish.toml".to_owned(),
-                action("f2", "Win", late_needs, &["win"]),
-            ),
-        ]
-    };
-    let run_owned = |f: Vec<(String, String)>| {
-        let refs: Vec<(&str, &str)> = f.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
-        run(&refs)
-    };
-    // "Win" needs the key, which needs the opening: it waits for the floor. Fine.
-    let checked = run_owned(files(&["key"]));
+fn actions_in_a_locked_place_or_its_subplaces_that_skip_the_key_are_reported() {
+    let door = placed("lobby", "Door", &[], &["open-2"]);
+    let key = placed("floor-2", "Key", &["open-2"], &["key"]);
+    // "Win" needs the key, which needs the opening: it waits for the place. Fine.
+    let win = placed("ann", "Win", &["key"], &["win"]);
+    let checked = in_places(&[
+        ("actions/door.toml", &door),
+        ("actions/find-key.toml", &key),
+        ("actions/finish.toml", &win),
+    ]);
     assert!(checked.diagnostics.is_empty(), "{:?}", checked.diagnostics);
-    // "Win" needs nothing: it can happen before Floor 2 opens.
-    let checked = run_owned(files(&[]));
+    // Ann stands in the lift, inside Floor 2: "Win" needing nothing can happen before it opens.
+    let win = placed("ann", "Win", &[], &["win"]);
+    let checked = in_places(&[
+        ("actions/door.toml", &door),
+        ("actions/find-key.toml", &key),
+        ("actions/finish.toml", &win),
+    ]);
     let d = checked
         .diagnostics
         .iter()
-        .find(|d| d.message.contains("opens with"))
-        .expect("gate warning");
+        .find(|d| d.message.contains("is locked by"))
+        .expect("lock warning");
     assert!(
-        d.message.contains("Floor 2 opens with `open-2`") && d.message.contains("“Win”"),
+        d.message.contains("Floor 2 is locked by `open-2`") && d.message.contains("“Win”"),
         "{}",
         d.message
     );
     assert!(!d.message.contains("“Key”"), "{}", d.message);
-    assert_eq!(d.file, "segments.toml");
+    assert_eq!(
+        (d.file.as_str(), d.topic),
+        ("rooms.toml", larp_model::Topic::Causality)
+    );
 }
 
 #[test]
-fn a_segment_opened_by_something_given_in_it_is_bad_causality() {
-    let floors = FLOORS.replace(
-        "name = \"Floor 2\"",
-        "name = \"Floor 2\"\nopened_by = \"open-2\"",
+fn a_key_found_only_inside_the_place_it_unlocks_is_bad_causality() {
+    let door = placed("lift", "Door", &[], &["open-2"]);
+    let win = placed("floor-2", "Win", &["open-2"], &["win"]);
+    let checked = in_places(&[("actions/door.toml", &door), ("actions/finish.toml", &win)]);
+    let found: Vec<&str> = checked
+        .diagnostics
+        .iter()
+        .map(|d| d.message.as_str())
+        .collect();
+    assert!(
+        found.iter().any(|m| m
+            .contains("`open-2` unlocks Floor 2, but it can only be got inside it (from “Door”)")),
+        "{found:?}"
+    );
+    assert!(
+        !found.iter().any(|m| m.contains("can happen without it")),
+        "the action that opens it is not also an early action: {found:?}"
+    );
+}
+
+#[test]
+fn a_key_nobody_gives_or_has_is_a_missing_step_not_unused() {
+    let win = placed("lobby", "Win", &[], &["win"]);
+    let checked = in_places(&[("actions/finish.toml", &win)]);
+    let missing: Vec<&str> = checked
+        .diagnostics
+        .iter()
+        .filter(|d| d.topic == larp_model::Topic::Missing)
+        .map(|d| d.message.as_str())
+        .collect();
+    assert_eq!(
+        missing,
+        ["`open-2` unlocks Floor 2, but no action gives it"]
+    );
+    // A starting key that nobody has: where does it come from?
+    let info = format!(
+        "[[info]]\nid = \"open-2\"\nname = \"o\"\nstarting = true\n\n{}\n{}",
+        infos(&["key"]),
+        ending("win")
     );
     let checked = run(&[
         ("game.toml", GAME),
-        ("segments.toml", &floors),
-        (
-            "info.toml",
-            &format!("{}\n{}", infos(&["open-2"]), ending("win")),
-        ),
-        ("actions/door.toml", &action("f2", "Door", &[], &["open-2"])),
+        ("rooms.toml", PLACES),
+        ("info.toml", &info),
+        ("actions/finish.toml", &win),
+    ]);
+    assert!(
+        checked.diagnostics.iter().any(|d| d
+            .message
+            .contains("`open-2` unlocks Floor 2, but it is `starting` and nobody has it")),
+        "{:?}",
+        checked.diagnostics
+    );
+}
+
+#[test]
+fn a_locked_subplace_inside_a_locked_place_needs_its_own_key() {
+    // The office is in Floor 2 (key `open-2`) and has its own key: an action there needing only
+    // `open-2` skips the office key.
+    let rooms = format!(
+        "{PLACES}\n[[room]]\nid = \"office\"\nname = \"Office\"\nparent = \"floor-2\"\nopened_by = \"key\"\n"
+    );
+    let info = format!("{}\n{}", infos(&["open-2", "key"]), ending("win"));
+    let door = placed("lobby", "Door", &[], &["open-2"]);
+    let key = placed("floor-2", "Key", &["open-2"], &["key"]);
+    let win = placed("office", "Win", &["open-2"], &["win"]);
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("rooms.toml", &rooms),
+        ("info.toml", &info),
+        ("actions/door.toml", &door),
+        ("actions/find-key.toml", &key),
+        ("actions/finish.toml", &win),
+    ]);
+    let locks: Vec<&str> = checked
+        .diagnostics
+        .iter()
+        .filter(|d| d.message.contains("is locked by"))
+        .map(|d| d.message.as_str())
+        .collect();
+    assert_eq!(locks.len(), 1, "{locks:?}");
+    assert!(
+        locks[0].contains("Office is locked by `key`") && locks[0].contains("“Win”"),
+        "{locks:?}"
+    );
+}
+
+#[test]
+fn a_starting_thing_needed_also_outside_any_segment_still_counts_its_first_segment() {
+    let info = format!(
+        "[[info]]\nid = \"open-3\"\nname = \"o\"\nstarting = true\n\n{}",
+        ending("win")
+    );
+    let loose = "[action]\ntitle = \"Loose\"\nneeds = [\"open-3\"]\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("segments.toml", FLOORS),
+        ("info.toml", &info),
+        ("actions/loose.toml", loose),
         (
             "actions/finish.toml",
-            &action("f2", "Win", &["open-2"], &["win"]),
+            &action("f3", "Win", &["open-3"], &["win"]),
         ),
     ]);
     assert!(
         checked
             .diagnostics
             .iter()
-            .any(|d| d.message.contains("given only in it or later (by “Door”)")),
+            .any(|d| d.message.contains("`open-3` is first needed in Floor 3")),
         "{:?}",
         checked.diagnostics
     );
-    assert!(
-        !checked
-            .diagnostics
-            .iter()
-            .any(|d| d.message.contains("can happen without it")),
-        "the action that opens it is not also an early action: {:?}",
-        checked.diagnostics
-    );
+}
+
+#[test]
+fn places_name_known_parents_keys_and_never_contain_themselves() {
+    let rooms = "[[room]]\nid = \"a\"\nname = \"A\"\nparent = \"b\"\n\n[[room]]\nid = \"b\"\nname = \"B\"\nparent = \"a\"\n\n\
+                 [[room]]\nid = \"c\"\nname = \"C\"\nparent = \"nowhere\"\nopened_by = \"no-key\"\n";
+    let ann = "[person]\nname = \"Ann\"\nrole = \"npc\"\nroom = \"attic\"\n";
+    let checked = run(&[
+        ("game.toml", GAME),
+        ("rooms.toml", rooms),
+        ("people/ann.toml", ann),
+    ]);
+    let errors = messages(&checked, Severity::Error);
+    for part in [
+        "`a` is inside itself",
+        "`b` is inside itself",
+        "nowhere",
+        "no-key",
+        "attic",
+    ] {
+        assert!(
+            errors.iter().any(|m| m.contains(part)),
+            "{part}: {errors:?}"
+        );
+    }
 }
 
 #[test]

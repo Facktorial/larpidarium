@@ -2,7 +2,7 @@
 name = "Walt Disney"
 role = "npc"
 played_by = "org-klatra"
-segment = "patro-1"
+room = "patro-1"
 color = "#8e44ad"
 
 [person.sheet]

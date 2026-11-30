@@ -1,28 +1,31 @@
-[[segment]]
+# Místa: patra Evžentury.
+
+[[room]]
 id = "patro-1"
 name = "Patro 1"
 color = "#5b8def"
 text = "Přechod: nějak navázat na Nolana, Damona, potenciálně McConaugheyho, zakončit u Átreje."
 
-[[segment]]
+[[room]]
 id = "patro-2"
 name = "Patro 2"
 color = "#c9853a"
 text = "Přechod: Prométheus → játra → Blake → Tygr & Beránek → Tygr dostane játra → Beránek → Krb → cesta do Nebe."
 
-[[segment]]
+[[room]]
 id = "patro-3"
 name = "Patro 3 (nebe)"
+opened_by = "cesta-do-nebe"
 color = "#8fb8d8"
 text = "Přechod: musí být nutné obejít Rorschacha a Gabriela, oba se musí dozvědět o Pekle a o Nicotě. Přijdeme, hledáme řešení, pošlou nás pryč, patro se uzamyká."
 
-[[segment]]
+[[room]]
 id = "patro-4"
 name = "Patro 4"
 color = "#7aa36b"
 text = "Přechod zatím není vymyšlený."
 
-[[segment]]
+[[room]]
 id = "patro-5"
 name = "Patro 5"
 color = "#b5485d"

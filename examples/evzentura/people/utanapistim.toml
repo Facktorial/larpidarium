@@ -2,7 +2,7 @@
 name = "Utanapištim / Ziusudra / Atrachasís"
 role = "npc"
 played_by = "org-fak"
-segment = "patro-4"
+room = "patro-4"
 color = "#2980b9"
 
 [person.sheet]

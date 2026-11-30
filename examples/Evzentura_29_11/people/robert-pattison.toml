@@ -2,7 +2,7 @@
 name = "Robert Pattison"
 role = "npc"
 played_by = "org-fak"
-segment = "patro-1"
+room = "patro-1"
 color = "#2980b9"
 
 [person.sheet]

@@ -2,7 +2,7 @@
 name = "Atreyu (a ten jeho kůň)"
 role = "npc"
 played_by = "org-evzen"
-segment = "patro-1"
+room = "patro-1"
 color = "#c0392b"
 
 [person.sheet]

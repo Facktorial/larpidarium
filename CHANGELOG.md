@@ -6,21 +6,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Changed
 
-- Místa: a game without rooms lists its segments (floors) as places. Present characters of a
-  segment: a character placed on segments (`segment` on the person) only in that one, or in all with
-  `"all"`; others by their life; organizers are left out.
+- Present characters of a segment: a character placed on a segment (`segment` on the person) only
+  in that one, or in all with `"all"`; others by their life; organizers are left out.
+- An Evžentura's floors are places (`rooms.toml`, locked one after another), not segments: segments
+  are units of the story. `cargo larpidarium new` creates them so, and the viewer no longer calls
+  segments floors.
 - More helpful warnings for unfinished games, grouped by kind in `check` and in Problémy:
   - new: actions that wait for each other in a cycle (one warning naming the links and what is
     stuck behind them); something needed in a segment that only a later one gives; `starting`
     things nobody has that first appear mid-game;
-  - new keys: `opened_by` on a segment (warns about its actions that can happen before it opens)
-    and `removes` on an item or info (warns about a character acting only after leaving the game);
+  - new key `removes` on an item or info (warns about a character acting only after leaving the game);
   - info nobody needs is no longer reported: it may just be knowledge.
 - GitHub Pages shows lost-abbey at `/larpidarium/` (was the Evžentura example) and the Evžentura
   of 29 November at `/larpidarium/evzentura/29_11/`.
 
 ### Added
 
+- Places and subplaces: a place in `rooms.toml` can be part of another (`parent`) and locked
+  (`opened_by`, such as an elevator key); characters stand in a place (`room`). **+ Místo** adds,
+  edits and deletes places in the browser, Místa shows them as a tree and Přechody the locked ones.
+  `check` warns about actions in a locked place that skip its key, keys got only inside the place
+  they unlock, and keys nobody gives.
 - `rules.toml`: game rules and mechanics for organizers (`[[rule]]` with a name, text and an
   optional segment), shown in a new **Pravidla** tab.
 - **Přechody** tab in an Evžentura or adventure: for each floor (station) the way in, the action

@@ -216,7 +216,11 @@ impl<R: BufRead, W: Write> Questions<'_, R, W> {
             Some(n) => n,
             None => loop {
                 let default = default_segments(&kind).to_string();
-                let question = format!("How many parts ({word} 1, {word} 2, …; 0 = none)");
+                let question = if kind == "evzentura" {
+                    format!("How many floors (places {word} 1, {word} 2, …, each locked; 0 = none)")
+                } else {
+                    format!("How many parts ({word} 1, {word} 2, …; 0 = none)")
+                };
                 match self.text(&question, &default)?.parse::<u8>() {
                     Ok(n) if n <= MAX_SEGMENTS => break n,
                     _ => writeln!(self.out, "  a number from 0 to {MAX_SEGMENTS}")
@@ -373,6 +377,43 @@ const COLORS: [&str; 8] = [
     "#5b8def", "#c9853a", "#8e7cc3", "#7aa36b", "#b5485d", "#4a6d7c", "#d35400", "#16a085",
 ];
 
+/// An Evžentura's floors: places in `rooms.toml`, each above the first locked by an info that
+/// says it is open (`info.toml`).
+fn floors(config: &Config) -> Vec<(PathBuf, String)> {
+    let (prefix, word) = segment_word(&config.kind, &config.language);
+    let opened = if config.language == "cs" {
+        "odemčeno"
+    } else {
+        "open"
+    };
+    let open_id = if config.language == "cs" {
+        "odemceno"
+    } else {
+        "open"
+    };
+    let mut rooms = Vec::new();
+    let mut info = Vec::new();
+    for n in 1..=config.segments {
+        let color = COLORS[usize::from(n - 1) % COLORS.len()];
+        let mut room = format!(
+            "[[room]]\nid = \"{prefix}-{n}\"\nname = \"{word} {n}\"\ncolor = \"{color}\"\n"
+        );
+        if n > 1 {
+            let key = format!("{prefix}-{n}-{open_id}");
+            room = format!("{room}opened_by = \"{key}\"\n");
+            info.push(format!(
+                "[[info]]\nid = \"{key}\"\nname = \"{word} {n} {opened}\"\n"
+            ));
+        }
+        rooms.push(room);
+    }
+    let mut files = vec![(PathBuf::from("rooms.toml"), rooms.join("\n"))];
+    if !info.is_empty() {
+        files.push((PathBuf::from("info.toml"), info.join("\n")));
+    }
+    files
+}
+
 /// The files of a new game, as (path inside the game folder, text).
 pub(crate) fn files(config: &Config) -> Result<Vec<(PathBuf, String)>> {
     let mut files = vec![(
@@ -384,7 +425,9 @@ pub(crate) fn files(config: &Config) -> Result<Vec<(PathBuf, String)>> {
             config.kind
         ),
     )];
-    if config.segments > 0 {
+    if config.segments > 0 && config.kind == "evzentura" {
+        files.extend(floors(config));
+    } else if config.segments > 0 {
         let (prefix, word) = segment_word(&config.kind, &config.language);
         let text = (1..=config.segments)
             .map(|n| {
@@ -574,6 +617,24 @@ mod tests {
     }
 
     #[test]
+    fn a_one_floor_evzentura_needs_no_keys() {
+        let config = Config {
+            title: "T".into(),
+            language: "en".into(),
+            kind: "evzentura".into(),
+            segments: 1,
+            organizers: Vec::new(),
+        };
+        let made = files(&config).unwrap();
+        let names: Vec<_> = made
+            .iter()
+            .map(|(p, _)| p.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names, ["game.toml", "rooms.toml"]);
+        assert!(made[1].1.contains("name = \"Floor 1\""), "{}", made[1].1);
+    }
+
+    #[test]
     fn create_writes_the_tree_and_never_overwrites() {
         let dir = std::env::temp_dir().join(format!("larpidarium-new-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
@@ -585,9 +646,18 @@ mod tests {
             organizers: vec!["Ann".into()],
         };
         create(&dir, &config).unwrap();
-        for f in ["game.toml", "segments.toml", "people/org-ann.toml"] {
+        for f in [
+            "game.toml",
+            "rooms.toml",
+            "info.toml",
+            "people/org-ann.toml",
+        ] {
             assert!(dir.join(f).is_file(), "{f}");
         }
+        assert!(
+            !dir.join("segments.toml").exists(),
+            "floors are places, not segments"
+        );
         // A folder with a person file but no game.toml: refused, the file is kept.
         fs::remove_file(dir.join("game.toml")).unwrap();
         fs::write(dir.join("people/org-ann.toml"), "mine").unwrap();

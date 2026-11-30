@@ -1,6 +1,6 @@
 [action]
-segment = "patro-5"
 title = "Hráči dají postavě B green flag jménem postavy A"
+owners = ["patro-5"]
 uses = ["green-flag"]
 gives = ["b-chce-a"]
 text = "Postava B začne chtít postavu A. O které postavy jde, dokument neříká."

@@ -2,7 +2,7 @@
 name = "Nudliel"
 role = "npc"
 played_by = "org-ondra"
-segment = "patro-3"
+room = "patro-3"
 color = "#16a085"
 
 [person.sheet]

@@ -1,5 +1,4 @@
 [decision]
-segment = "patro-5"
 title = "Karel Gott zazpívá (dvě kostky)"
 owners = ["karel-gott"]
 text = "Součet dvou 6-stěnných kostek rozhoduje, co zpívá a na jakou postavu se transformuje. Součty pro James Bond, Být stále mlád a Mám zlatej důl jsou v dokumentu „???“."

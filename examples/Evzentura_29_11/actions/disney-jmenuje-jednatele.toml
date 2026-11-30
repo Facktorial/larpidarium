@@ -1,5 +1,4 @@
 [action]
-segment = "patro-1"
 title = "Disney jmenuje hráče obchodními jednateli"
 owners = ["walt-disney"]
 gives = ["jednatele-disney", "kontrakt"]

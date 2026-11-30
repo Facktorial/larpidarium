@@ -1,5 +1,4 @@
 [action]
-segment = "patro-2"
 title = "Hráči dají tygrovi játra"
 owners = ["william-blake"]
 needs = ["tygr-a-beranek"]

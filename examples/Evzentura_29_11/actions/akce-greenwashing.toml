@@ -1,7 +1,6 @@
 [action]
-segment = "patro-5"
 title = "Greenwashing red flagu"
-owners = []
+owners = ["patro-5"]
 needs = ["patro-5-odemceno"]
 uses = ["red-flag", "greenwashing"]
 gives = ["green-flag"]

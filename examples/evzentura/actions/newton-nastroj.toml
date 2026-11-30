@@ -1,5 +1,4 @@
 [action]
-segment = "patro-4"
 title = "Newton vyzkoumá nástroj proti Nicotě"
 owners = ["isaac-newton"]
 uses = ["stark-technology"]

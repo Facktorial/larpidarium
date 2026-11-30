@@ -1,5 +1,4 @@
 [action]
-segment = "patro-4"
 title = "Achilles vyčítá Odysseovi Trojskou válku"
 owners = ["achilles"]
 needs = ["patro-4-odemceno"]

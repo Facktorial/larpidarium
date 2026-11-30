@@ -2,7 +2,7 @@
 name = "Pandorra"
 role = "npc"
 played_by = "org-tadeas"
-segment = "patro-2"
+room = "patro-2"
 color = "#8e44ad"
 
 [person.sheet]

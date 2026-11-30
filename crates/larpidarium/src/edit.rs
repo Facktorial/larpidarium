@@ -153,6 +153,26 @@ pub(crate) struct SegmentEdit {
     pub(crate) create: bool,
 }
 
+/// A place in `rooms.toml`. `parent`, `opened_by` and `text` are always written (empty =
+/// removed).
+#[derive(Debug, Deserialize)]
+pub(crate) struct RoomEdit {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    #[serde(default)]
+    pub(crate) color: String,
+    /// The place this one is part of; `""` for a top-level place.
+    #[serde(default)]
+    pub(crate) parent: String,
+    /// The item or info that unlocks it; `""` for an open place.
+    #[serde(default)]
+    pub(crate) opened_by: String,
+    #[serde(default)]
+    pub(crate) text: String,
+    #[serde(default)]
+    pub(crate) create: bool,
+}
+
 /// A person: `people/<id>.toml`. `played_by`, `segment` and `hints` are always written (absent =
 /// removed); `color`, `goals` and `secrets` are kept when absent.
 #[derive(Debug, Deserialize)]
@@ -170,6 +190,9 @@ pub(crate) struct PersonEdit {
     /// The character's segment, `"all"`, or `""` for none.
     #[serde(default)]
     pub(crate) segment: String,
+    /// The character's place, `""` for none; absent keeps what the file has.
+    #[serde(default)]
+    pub(crate) room: Option<String>,
     #[serde(default)]
     pub(crate) hints: bool,
     /// One goal per entry; absent keeps what the file has.
@@ -511,6 +534,14 @@ pub(crate) fn person(current: Option<&str>, edit: &PersonEdit) -> EditResult<Str
     } else {
         set(t, "segment", Value::from(id(segment)?.as_str()));
     }
+    if let Some(room) = &edit.room {
+        let room = room.trim();
+        if room.is_empty() {
+            t.remove("room");
+        } else {
+            set(t, "room", Value::from(id(room)?.as_str()));
+        }
+    }
     set_flag(t, "hints", edit.hints);
     for (key, lines) in [("goals", &edit.goals), ("secrets", &edit.secrets)] {
         if let Some(lines) = lines {
@@ -542,6 +573,51 @@ pub(crate) fn segment(current: Option<&str>, edit: &SegmentEdit) -> EditResult<S
     set(t, "name", Value::from(edit.name.trim()));
     set_text(t, "color", color);
     set_text(t, "text", &edit.text);
+    Ok(doc.to_string())
+}
+
+/// New text of `rooms.toml` with the place added or changed.
+pub(crate) fn room(current: Option<&str>, edit: &RoomEdit) -> EditResult<String> {
+    let room_id = id(&edit.id)?;
+    require(&edit.name, "name")?;
+    let color = edit.color.trim();
+    if !color.is_empty() && !is_hex_color(color) {
+        return refuse(format!("color `{color}` is not #rrggbb"));
+    }
+    let parent = edit.parent.trim();
+    if parent == room_id.as_str() {
+        return refuse("a place cannot be inside itself");
+    }
+    let mut doc = parse(current, "rooms.toml")?;
+    let t = entry(&mut doc, "room", room_id.as_str(), edit.create)?;
+    set(t, "name", Value::from(edit.name.trim()));
+    set_text(t, "color", color);
+    for (key, value) in [("parent", parent), ("opened_by", edit.opened_by.trim())] {
+        if value.is_empty() {
+            t.remove(key);
+        } else {
+            set(t, key, Value::from(id(value)?.as_str()));
+        }
+    }
+    set_text(t, "text", &edit.text);
+    Ok(doc.to_string())
+}
+
+/// New text of `rooms.toml` without the place `room_id`. Refused while a subplace names it.
+pub(crate) fn room_without(current: &str, room_id: &Id) -> EditResult<String> {
+    let mut doc = parse(Some(current), "rooms.toml")?;
+    let Some(list) = doc.get_mut("room").and_then(Item::as_array_of_tables_mut) else {
+        return refuse(format!("`{room_id}` not found"));
+    };
+    let has = |t: &Table, key: &str| t.get(key).and_then(Item::as_str) == Some(room_id.as_str());
+    if let Some(sub) = list.iter().find(|t| has(t, "parent")) {
+        let name = sub.get("name").and_then(Item::as_str).unwrap_or_default();
+        return refuse(format!("“{name}” is inside it; move or delete it first"));
+    }
+    let Some(i) = list.iter().position(|t| has(t, "id")) else {
+        return refuse(format!("`{room_id}` not found"));
+    };
+    list.remove(i);
     Ok(doc.to_string())
 }
 
@@ -1216,6 +1292,65 @@ mod tests {
         assert!(segment(None, &e).is_err());
     }
 
+    fn room_edit(id: &str, parent: &str, opened_by: &str) -> RoomEdit {
+        RoomEdit {
+            id: id.into(),
+            name: format!("Místo {id}"),
+            color: String::new(),
+            parent: parent.into(),
+            opened_by: opened_by.into(),
+            text: String::new(),
+            create: true,
+        }
+    }
+
+    #[test]
+    fn places_and_subplaces_are_written_changed_and_deleted() {
+        let text = room(None, &room_edit("patro-4", "", "vytah")).unwrap();
+        let text = room(Some(&text), &room_edit("kancl", "patro-4", "")).unwrap();
+        assert_eq!(
+            text,
+            "[[room]]\nid = \"patro-4\"\nname = \"Místo patro-4\"\nopened_by = \"vytah\"\n\n\
+             [[room]]\nid = \"kancl\"\nname = \"Místo kancl\"\nparent = \"patro-4\"\n"
+        );
+        // Unlocked and moved to the top level: the keys go away.
+        let mut open = room_edit("patro-4", "", "");
+        open.create = false;
+        let changed = room(Some(&text), &open).unwrap();
+        assert!(!changed.contains("vytah"), "{changed}");
+        // Not inside itself; a taken id is refused.
+        assert!(room(Some(&text), &room_edit("x", "x", "")).is_err());
+        assert!(room(Some(&text), &room_edit("kancl", "", "")).is_err());
+        // A place with a subplace stays until the subplace is gone.
+        let floor = Id::parse("patro-4").unwrap();
+        let err = room_without(&text, &floor).unwrap_err().0;
+        assert!(err.contains("Místo kancl"), "{err}");
+        let text = room_without(&text, &Id::parse("kancl").unwrap()).unwrap();
+        let text = room_without(&text, &floor).unwrap();
+        assert!(!text.contains("[[room]]"), "{text}");
+    }
+
+    #[test]
+    fn a_person_place_is_set_kept_or_removed() {
+        let mut e = person_edit(true);
+        e.room = Some("patro-1".into());
+        let text = person(None, &e).unwrap();
+        assert!(text.contains("room = \"patro-1\""), "{text}");
+        e.create = false;
+        e.room = None;
+        assert!(
+            person(Some(&text), &e)
+                .unwrap()
+                .contains("room = \"patro-1\""),
+            "absent keeps it"
+        );
+        e.room = Some(String::new());
+        assert!(
+            !person(Some(&text), &e).unwrap().contains("room"),
+            "empty removes it"
+        );
+    }
+
     #[test]
     fn deleting_a_node_removes_its_position() {
         let current = "[node.a]\nx = 1\ny = 2\n\n[node.b]\nx = 3\ny = 4\n";
@@ -1347,6 +1482,7 @@ mod tests {
             color: None,
             played_by: String::new(),
             segment: String::new(),
+            room: None,
             hints: false,
             goals: None,
             secrets: None,

@@ -1,5 +1,4 @@
 [action]
-segment = "patro-3"
 title = "Nudliel věští z písmenkové polévky"
 owners = ["nudliel"]
 needs = ["diuv-zakon"]

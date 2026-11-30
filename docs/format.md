@@ -113,16 +113,10 @@ name  = "I. Příjezd"
 color = "#5b8def"                # optional, #rrggbb
 text  = "Večer prvního dne."     # optional, for organizers
 group = "Cyklus 1"               # optional: segments with the same group belong together
-
-[[segment]]
-id        = "night"
-name      = "II. Krypta"
-opened_by = "crypt-open"         # optional: the item or info that opens this segment
 ```
 
-`opened_by` names what opens a segment (an Evžentura floor: `patro-4-odemceno`). `check` then
-warns about actions of the segment that can happen without it, and when it is given only in the
-segment itself or later.
+Segments are units of the story (acts, cycles), not places: floors of a building, a sacristy in a
+chapel or stations are places in `rooms.toml` (see Places).
 
 ```toml
 # actions/read-letter.toml
@@ -137,14 +131,18 @@ already is.
 ## Editing in the browser
 
 `larpidarium serve <game folder>` opens the graph with an editing panel. Each save rewrites only
-the affected file (an action file, `people/<id>.toml`, `items.toml`, `info.toml`, `segments.toml` or
-`layout.toml`), keeping comments in front of keys and after values.
+the affected file (an action file, `people/<id>.toml`, `items.toml`, `info.toml`, `segments.toml`,
+`rooms.toml` or `layout.toml`), keeping comments in front of keys and after values.
 
 **+ Postava** (✎ next to a person in the legend) edits `name`, `role`, `color`, `played_by`,
-`segment` (or `"all"`) and `hints`; a new person can also get `goals` and `secrets`. The rest of a
-person (`[person.sheet]`, relations, factions, phases) is written in the file and kept on every
-save. Deleting a person removes the file; what still refers to it shows up in the check. Rooms and
-categories are edited in the files.
+`segment` (or `"all"`), `room` and `hints`; a new person can also get `goals` and `secrets`. The rest
+of a person (`[person.sheet]`, relations, factions, phases) is written in the file and kept on
+every save. Deleting a person removes the file; what still refers to it shows up in the check.
+
+**+ Místo** (✎ next to a place in the Místa tab) edits a place in `rooms.toml`: name, color,
+the place it is part of (`parent`), what unlocks it (`opened_by`) and notes. Deleting a place is
+refused while an action, item, info, person or subplace uses it; `[[links]]` to it show up in the
+check. Categories are edited in the files.
 
 ## Drafts and writers (`drafts/`, `writers/`)
 
@@ -207,13 +205,14 @@ Players need `backstory`, `whereabouts` and `goals`; `check` warns when one is m
 name      = "Atreyu"
 role      = "npc"
 played_by = "org-evzen"   # an organizer (a person with role = "organizer") or a player
-segment   = "patro-1"     # where the character is; "all" = reachable the whole game
+room      = "patro-1"     # the place where the character stands
+# segment = "all"         # or: reachable the whole game
 # hints   = true          # gives hints from outside the game (may be a prop nobody plays)
 ```
 
-An organizer's sheet lists the characters they play, the whole-game ones first and then floor by
-floor; a character's sheet says who plays it. `check` warns when one organizer plays two characters
-in the same segment, and reports an error when `played_by` names a person who is not an organizer.
+An organizer's sheet lists the characters they play, the whole-game ones first and then place by
+place; a character's sheet says who plays it. In an Evžentura `check` warns about a character with
+no `room` (or `segment = "all"`), and when one organizer plays two characters in the same place, and reports an error when `played_by` names a person who is not an organizer.
 The segment id `all` is reserved.
 
 Relationships between two player characters should go both ways: when one has a
@@ -364,8 +363,35 @@ Excelence, píši Vám v tísni…
   info with a `handout`, to print and cut out. Line breaks are kept; a card grows with its text
   but cannot be longer than a page. `[[links]]` work in handouts too.
 
-`rooms.toml` uses `[[room]]` with `id`, `name`, `color`. `info.toml` uses `[[info]]` with the same
-keys as items; info can be needed and given exactly like items (a letter's content as a `handout`).
+### Places (`rooms.toml`)
+
+Places are where things happen: rooms, floors of a building, a lift. A place can be part of
+another (`parent`), as deep as needed, and can be locked (`opened_by`): nobody gets in without that
+item or info. Actions and items belong to a place through `owners`, characters stand in one with
+`room` in their person file.
+
+```toml
+# rooms.toml
+[[room]]
+id    = "patro-4"
+name  = "Patro 4"
+color = "#7aa36b"                  # optional
+opened_by = "vytah-funguje"        # optional: the item or info that unlocks it
+
+[[room]]
+id     = "kancelar"
+name   = "Kancelář"
+parent = "patro-4"                 # optional: a subplace
+text   = "Za skleněnými dveřmi."   # optional, for organizers
+```
+
+`check` reports an unknown `parent` or `opened_by`, and a place inside itself, as errors. It warns
+about actions in a locked place (or its subplaces) that can happen without its key, about a key that
+can only be got inside the place it unlocks, and about a key no action gives (or a `starting` key
+nobody has). The **Místa** tab shows places as a tree; **Přechody** lists the locked ones with what
+opens them.
+
+`info.toml` uses `[[info]]` with the same keys as items; info can be needed and given exactly like items (a letter's content as a `handout`).
 
 ```toml
 # info.toml
@@ -680,9 +706,10 @@ node editor in `serve` can set both.
 | Item not used by any action; info nobody gives, owns or needs  | warning |
 | Actions that wait for each other in a cycle (and what waits for them) | warning |
 | Something needed in a segment that only a later segment gives  | warning |
-| Action of a segment that can happen before its `opened_by`; `opened_by` given only in it or later | warning |
+| Action in a locked place (or a subplace) that can happen without its `opened_by`; the key got only inside the place; a key nobody gives | warning |
+| Unknown `parent` or `opened_by` of a place, a place inside itself, unknown `room` of a person | error |
 | Action of a character that can only happen after a `removes` takes them out | warning |
-| `starting` thing nobody has (no `owners`, `location`) first needed after the first segment | warning |
+| `starting` thing nobody has (no `owners`, `location`) first needed after the first segment or inside a locked place | warning |
 | Ending that no playthrough can reach                            | error   |
 | Playthrough that gets stuck without any ending                  | warning |
 | Action that never happens / option never chosen in any playthrough | warning |

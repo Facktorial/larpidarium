@@ -461,7 +461,7 @@ pub fn missing_images(game: &Game) -> Vec<Diagnostic> {
 }
 
 /// Organizers who play characters: no organizer plays two characters in the same segment, and
-/// in an Evžentura every non-player character has a floor and someone who plays it.
+/// in an Evžentura every non-player character has a place and someone who plays it.
 fn check_casting(game: &Game, diags: &mut Vec<Diagnostic>) {
     if let Some(s) = game
         .segments
@@ -480,7 +480,12 @@ fn check_casting(game: &Game, diags: &mut Vec<Diagnostic>) {
     let mut seen: BTreeMap<(&Id, &Id), &Person> = BTreeMap::new();
     for (id, person) in &game.people {
         let file = person_file(id);
-        if let (Some(by), Some(seg)) = (&person.played_by, &person.segment)
+        let everywhere = person
+            .segment
+            .as_ref()
+            .is_some_and(|s| s.get_ref().as_str() == ALL_SEGMENTS);
+        let place = (person.room.as_ref().or(person.segment.as_ref())).filter(|_| !everywhere);
+        if let (Some(by), Some(seg)) = (&person.played_by, place)
             && seg.get_ref().as_str() != ALL_SEGMENTS
             && game
                 .people
@@ -488,11 +493,10 @@ fn check_casting(game: &Game, diags: &mut Vec<Diagnostic>) {
                 .is_some_and(|o| o.role == Role::Organizer)
             && let Some(other) = seen.insert((by.get_ref(), seg.get_ref()), person)
         {
-            let segment = game
-                .segments
-                .iter()
-                .find(|s| s.id.get_ref() == seg.get_ref())
-                .map_or_else(|| seg.get_ref().to_string(), |s| s.name.clone());
+            let segment = (game.segments.iter().map(|s| (&s.id, &s.name)))
+                .chain(game.rooms.iter().map(|r| (&r.id, &r.name)))
+                .find(|(id, _)| id.get_ref() == seg.get_ref())
+                .map_or_else(|| seg.get_ref().to_string(), |(_, name)| name.clone());
             diags.push(
                 Diagnostic::warning(
                     &file,
@@ -503,14 +507,14 @@ fn check_casting(game: &Game, diags: &mut Vec<Diagnostic>) {
                         other.name
                     ),
                 )
-                .with_help("an organizer plays one character per segment"),
+                .with_help("an organizer plays one character per place or segment"),
             );
         }
         if game.meta.kind == GameKind::Evzentura && person.role == Role::Npc {
-            if person.segment.is_none() {
+            if person.segment.is_none() && person.room.is_none() {
                 diags.push(
-                    Diagnostic::warning(&file, None, "character has no floor (`segment`)")
-                        .with_help("in an Evžentura every character stands for a place on a floor; use `segment = \"all\"` for one open the whole game"),
+                    Diagnostic::warning(&file, None, "character has no place (`room`)")
+                        .with_help("in an Evžentura every character stands somewhere, such as `room = \"patro-1\"`; use `segment = \"all\"` for one open the whole game"),
                 );
             }
             if person.played_by.is_none() && !person.hints {
@@ -735,7 +739,8 @@ fn check_refs(
     }
 }
 
-/// `removes` of items and info, `segment` of rules, `opened_by` of segments.
+/// `removes` of items and info, `segment` of rules, `parent` and `opened_by` of places, `room`
+/// of people.
 fn check_state_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<Diagnostic>) {
     for thing in game.items.iter().chain(&game.info) {
         let file = if game.items.iter().any(|i| i.id == thing.id) {
@@ -764,16 +769,60 @@ fn check_state_refs(game: &Game, registry: &HashMap<Id, Entry>, diags: &mut Vec<
             );
         }
     }
-    for segment in &game.segments {
-        if let Some(gate) = &segment.opened_by {
-            check_refs(
-                std::slice::from_ref(gate),
-                "segments.toml",
-                THING,
-                "`opened_by`",
-                registry,
-                diags,
-            );
+    for room in &game.rooms {
+        let parent = room.parent.iter().cloned().collect::<Vec<_>>();
+        check_refs(
+            &parent,
+            "rooms.toml",
+            &[Kind::Room],
+            "parent place",
+            registry,
+            diags,
+        );
+        let lock = room.opened_by.iter().cloned().collect::<Vec<_>>();
+        check_refs(&lock, "rooms.toml", THING, "`opened_by`", registry, diags);
+    }
+    for (id, person) in &game.people {
+        let room = person.room.iter().cloned().collect::<Vec<_>>();
+        check_refs(
+            &room,
+            &person_file(id),
+            &[Kind::Room],
+            "place",
+            registry,
+            diags,
+        );
+    }
+    check_room_tree(game, diags);
+}
+
+/// A place may not end up inside itself through its `parent`s.
+fn check_room_tree(game: &Game, diags: &mut Vec<Diagnostic>) {
+    let parent: HashMap<&Id, &Id> = game
+        .rooms
+        .iter()
+        .filter_map(|r| Some((r.id.get_ref(), r.parent.as_ref()?.get_ref())))
+        .collect();
+    for room in &game.rooms {
+        let me = room.id.get_ref();
+        let mut at = me;
+        for _ in 0..=game.rooms.len() {
+            match parent.get(at) {
+                Some(&up) if up == me => {
+                    let span = room.parent.as_ref().map(Spanned::span);
+                    diags.push(
+                        Diagnostic::error(
+                            "rooms.toml",
+                            span,
+                            format!("place `{me}` is inside itself through `parent`"),
+                        )
+                        .with_help("a place's parents must lead to a top-level place"),
+                    );
+                    break;
+                }
+                Some(&up) => at = up,
+                None => break,
+            }
         }
     }
 }
@@ -797,7 +846,37 @@ fn check_flow(game: &Game, steps: &[Step<'_>], diags: &mut Vec<Diagnostic>) {
     for (thing, file) in things(game) {
         let id = thing.id.get_ref();
         let available = starting.contains(id) || given.contains(id);
-        if needed.contains(id) && !available {
+        let unlocks: Vec<&str> = game
+            .rooms
+            .iter()
+            .filter(|r| r.opened_by.as_ref().is_some_and(|o| o.get_ref() == id))
+            .map(|r| r.name.as_str())
+            .collect();
+        if !unlocks.is_empty() && !available {
+            let waiting: Vec<&str> = steps
+                .iter()
+                .filter(|s| s.needs.iter().chain(s.uses).any(|r| r.get_ref() == id))
+                .map(|s| s.file.as_str())
+                .collect();
+            let mut help = format!("add `{id}` to `gives` of the action that opens the way");
+            if !waiting.is_empty() {
+                help = format!("{help}; it is also needed in {}", waiting.join(", "));
+            }
+            diags.push(
+                Diagnostic::warning(
+                    file,
+                    Some(thing.id.span()),
+                    format!(
+                        "`{id}` unlocks {}, but no action gives it",
+                        unlocks.join(", ")
+                    ),
+                )
+                .with_help(help)
+                .about(Topic::Missing),
+            );
+        } else if !unlocks.is_empty() && !needed.contains(id) {
+            // The key to a place is used by the place itself.
+        } else if needed.contains(id) && !available {
             for step in steps {
                 for r in step
                     .needs

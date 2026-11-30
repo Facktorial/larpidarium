@@ -3,7 +3,7 @@
   "additionalProperties": false,
   "properties": {
     "room": {
-      "description": "[[room]]",
+      "description": "[[room]]: places and subplaces",
       "items": {
         "additionalProperties": false,
         "properties": {
@@ -13,12 +13,26 @@
             "type": "string"
           },
           "id": {
-            "description": "Id of the room: lowercase ASCII letters, digits and dashes.",
+            "description": "Id of the place: lowercase ASCII letters, digits and dashes.",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "type": "string"
           },
           "name": {
             "description": "Display name.",
+            "type": "string"
+          },
+          "opened_by": {
+            "description": "Id of the item or info that unlocks the place (an elevator key).",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "parent": {
+            "description": "Id of the place this one is part of (a subplace).",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "text": {
+            "description": "Notes for organizers.",
             "type": "string"
           }
         },

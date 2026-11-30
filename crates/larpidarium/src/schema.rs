@@ -212,7 +212,8 @@ fn person_fields() -> Value {
             })), "[[person.relation]]"),
             "factions": refs("factions (factions.toml) the person belongs to"),
         "played_by": reference("who plays this character: a player (players.toml) or an organizer"),
-        "segment": reference("the segment where the character is (an Evžentura floor), or \"all\" for the whole game"),
+        "segment": reference("the segment where the character is, or \"all\" for the whole game"),
+        "room": reference("the place (room) where the character stands, such as a floor of an Evžentura"),
         "hints": { "type": "boolean", "description": "Gives hints from outside the game (can be a prop)." },
             "enters": reference("the world segment where the character enters the story"),
             "after": reference("the character whose death starts this one's life (reincarnation)"),
@@ -344,7 +345,6 @@ pub(crate) fn schemas() -> Vec<Schema> {
                     "segment": list_of(&object(&["id", "name"], &json!({
                         "id": id("the segment"), "name": text("Display name."), "color": color(),
                         "text": text("Notes for organizers."), "group": text("Group shown together in the viewer."),
-                        "opened_by": reference("the item or info that opens this segment (e.g. patro-4-odemceno)"),
                     })), "[[segment]]: world time, in order."),
                 }),
             ),
@@ -400,8 +400,11 @@ fn content_schemas() -> Vec<Schema> {
                 &[],
                 &json!({
                     "room": list_of(&object(&["id", "name"], &json!({
-                        "id": id("the room"), "name": text("Display name."), "color": color(),
-                    })), "[[room]]"),
+                        "id": id("the place"), "name": text("Display name."), "color": color(),
+                        "parent": reference("the place this one is part of (a subplace)"),
+                        "opened_by": reference("the item or info that unlocks the place (an elevator key)"),
+                        "text": text("Notes for organizers."),
+                    })), "[[room]]: places and subplaces"),
                 }),
             ),
         },

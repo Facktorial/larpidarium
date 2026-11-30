@@ -299,6 +299,8 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/segment") => write_segment(dir, &req.body),
         ("POST", "/api/person") => write_person(dir, &req.body),
         ("POST", "/api/person/delete") => delete_person(dir, &req.body),
+        ("POST", "/api/room") => write_room(dir, &req.body),
+        ("POST", "/api/room/delete") => delete_room(dir, &req.body),
         ("POST", "/api/layout") => write_layout(dir, &req.body),
         ("POST", "/api/map") => write_map(dir, &req.body),
         ("POST", "/api/map-preset") => write_preset(dir, &req.body),
@@ -901,6 +903,62 @@ fn write_person(dir: &Path, raw: &str) -> Response {
     };
     let file = dir.join("people").join(format!("{id}.toml"));
     update(dir, &file, |text| edit::person(text, &e))
+}
+
+/// Adds or changes a place in `rooms.toml`.
+fn write_room(dir: &Path, raw: &str) -> Response {
+    let e: edit::RoomEdit = match body(raw) {
+        Ok(e) => e,
+        Err(response) => return response,
+    };
+    update(dir, &dir.join("rooms.toml"), |text| edit::room(text, &e))
+}
+
+/// What in the game still uses the place `id`: actions, items and info (owners, location) and
+/// people standing in it. Subplaces are checked by [`edit::room_without`].
+fn room_users(dir: &Path, id: &larp_model::Id) -> Vec<String> {
+    let Some(game) = read_game_dir(dir)
+        .ok()
+        .and_then(|f| larp_model::load(&f).game)
+    else {
+        return Vec::new();
+    };
+    let is = |r: &larp_model::model::Ref| r.get_ref() == id;
+    let nodes = game
+        .nodes
+        .values()
+        .filter(|n| n.owners().iter().any(is))
+        .map(|n| n.title().to_owned());
+    let things = (game.items.iter().chain(&game.info))
+        .filter(|t| t.owners.iter().any(is) || t.location.as_ref().is_some_and(is))
+        .map(|t| t.name.clone());
+    let people = game
+        .people
+        .values()
+        .filter(|p| p.room.as_ref().is_some_and(is))
+        .map(|p| p.name.clone());
+    nodes.chain(things).chain(people).collect()
+}
+
+/// Deletes a place from `rooms.toml`, unless something still uses it.
+fn delete_room(dir: &Path, raw: &str) -> Response {
+    let d: Delete = match body(raw) {
+        Ok(d) => d,
+        Err(response) => return response,
+    };
+    let Ok(id) = edit::id(&d.id) else {
+        return Response::refused(format!("invalid id `{}`", d.id));
+    };
+    let users = room_users(dir, &id);
+    if !users.is_empty() {
+        return Response::refused(format!(
+            "the place is still used by “{}”",
+            users.join("”, “")
+        ));
+    }
+    update(dir, &dir.join("rooms.toml"), |text| {
+        edit::room_without(text.unwrap_or_default(), &id)
+    })
 }
 
 /// Deletes `people/<id>.toml`. What still refers to the person shows up in the next check.
@@ -1631,6 +1689,39 @@ mod tests {
     }
 
     const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDRrest";
+
+    #[test]
+    fn places_are_created_nested_and_deleted_only_when_unused() {
+        let dir = game_dir("rooms");
+        let tower = r#"{"create":true,"id":"tower","name":"Věž","opened_by":"crypt-key"}"#;
+        assert_eq!(post(&dir, "/api/room", tower).status, 200);
+        assert_eq!(post(&dir, "/api/room", tower).status, 400, "exists");
+        let bell = r#"{"create":true,"id":"belfry","name":"Zvonice","parent":"tower"}"#;
+        assert_eq!(post(&dir, "/api/room", bell).status, 200);
+        let rooms = fs::read_to_string(dir.join("rooms.toml")).unwrap();
+        assert!(
+            rooms.contains("parent = \"tower\"") && rooms.contains("Věž"),
+            "{rooms}"
+        );
+        let renamed = r#"{"id":"belfry","name":"Zvonička","parent":"tower"}"#;
+        assert_eq!(post(&dir, "/api/room", renamed).status, 200);
+        let inside = post(&dir, "/api/room/delete", r#"{"id":"tower"}"#);
+        assert_eq!(inside.status, 400, "a subplace is inside it");
+        assert!(text(&inside).contains("Zvonička"), "{}", text(&inside));
+        for id in ["belfry", "tower"] {
+            let body = format!(r#"{{"id":"{id}"}}"#);
+            assert_eq!(post(&dir, "/api/room/delete", &body).status, 200, "{id}");
+        }
+        // The crypt is still where an item lies.
+        let used = post(&dir, "/api/room/delete", r#"{"id":"crypt"}"#);
+        assert_eq!(used.status, 400);
+        assert!(text(&used).contains("still used"), "{}", text(&used));
+        assert!(
+            fs::read_to_string(dir.join("rooms.toml"))
+                .unwrap()
+                .contains("crypt")
+        );
+    }
 
     #[test]
     fn people_are_created_edited_and_deleted() {

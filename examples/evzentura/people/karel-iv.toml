@@ -2,7 +2,7 @@
 name = "Karel IV"
 role = "npc"
 played_by = "org-klatra"
-segment = "patro-5"
+room = "patro-5"
 color = "#27ae60"
 
 [person.sheet]

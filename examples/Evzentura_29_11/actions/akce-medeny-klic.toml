@@ -1,5 +1,4 @@
 [action]
-segment = "patro-4"
 title = "Měděný klíč k Pandořině skříňce"
 owners = ["ea-nasir", "utanapistim"]
 needs = ["med"]

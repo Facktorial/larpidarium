@@ -1,0 +1,11 @@
+[action]
+segment = "pis"
+title = "Přidej místo"
+owners = ["panel-upravy", "ty"]
+needs = ["segment"]
+gives = ["misto"]
+text = """
+Tlačítko + Místo: jméno, čeho je součástí (patro 4 → kancelář) a čím se odemyká (výtah, klíč).
+Upravíš ho ikonou ✎ v záložce Místa.
+"""
+brief = "Přidej místo a v něm podmísto."
