@@ -772,7 +772,12 @@ pub fn edges(game: &Game) -> Vec<Edge> {
     };
     let mut edges = Vec::new();
     for s in &sources {
-        for t in targets.iter().filter(|t| t.node != s.node) {
+        // A decision option that gives what its own decision needs is drawn too, as a loop; the
+        // check reports it as a cycle, since a decision is taken once.
+        for t in targets
+            .iter()
+            .filter(|t| t.node != s.node || s.index.is_some())
+        {
             let items: Vec<String> = s
                 .refs
                 .iter()

@@ -120,6 +120,8 @@ fn band<'a>(game: &Game, ids: &[&'a Id], edges: &[Edge]) -> (Vec<(&'a Id, Point)
     let links: Vec<(usize, usize)> = edges
         .iter()
         .filter_map(|e| Some((*index.get(e.from.as_str())?, *index.get(e.to.as_str())?)))
+        // A decision feeding itself says nothing about where it stands.
+        .filter(|(from, to)| from != to)
         .collect();
 
     // Longest-path layering. Bounded by the node count so loops cannot run forever.

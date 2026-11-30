@@ -82,7 +82,8 @@ segments, people (**+ Person**; ✎ next to a person edits or deletes it) and pl
 ✎ in the Places tab; a place can be part of another and locked), links (drag the dot on an action or a decision option onto another node: it gives a new or
 existing info or item the target needs, `POST /api/link`; onto a decision, every option needs it;
 click a line to make it enter from the top or the left, kept with the layout, or delete just that
-line), **↶ Undo** / Ctrl+Z (the last layout change, else the last change of the files,
+line, also with the Delete key; an option linked to its own decision is a loop, which the check
+reports as a cycle), **↶ Undo** / Ctrl+Z (the last layout change, else the last change of the files,
 `POST /api/undo`; it remembers the last 300 file writes while `serve` runs, a link's writes undone
 together, and refuses when a file changed since; ADR 0016), and **Edit** / **Delete**
 in the details of every node. Each save writes the TOML file

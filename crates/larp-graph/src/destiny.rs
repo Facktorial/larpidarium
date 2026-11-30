@@ -373,7 +373,8 @@ fn mini_graph(game: &Game, graph: &GraphData, own: &HashSet<&str>) -> MiniGraph 
     let mut lines = Vec::new();
     let mut seen = HashSet::new();
     for e in edges {
-        if !seen.insert((e.from.as_str(), e.to.as_str())) {
+        // A loop into the same box would cross it; the mini graph leaves it out.
+        if e.from == e.to || !seen.insert((e.from.as_str(), e.to.as_str())) {
             continue;
         }
         if let (Some(&(x1, y1)), Some(&(x2, y2))) =

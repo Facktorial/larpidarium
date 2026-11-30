@@ -26,6 +26,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- A clicked line is selected and the Delete key removes it. Lines from one node into every option of
+  a decision are drawn as one line into the decision. An option that gives what its own decision needs
+  is drawn as a loop over the node (the check reports it as a cycle: a decision is taken once).
 - Undo in the graph: **↶ Zpět** and Ctrl+Z take back the last layout change (a move, a bend, a
   line's side), else the last change of the files (a save, a delete, a link) while `serve` runs;
   never over a file changed since by a draft or an editor (ADR 0016).

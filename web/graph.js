@@ -258,6 +258,9 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   const byId = new Map(nodes.map((n) => [n.id, n]));
   let knees = structuredClone(G.knees || {});
   let sides = structuredClone(G.sides || {});
+  /** Lines as drawn (see oneLinePerDecision), and the one clicked last. */
+  let shownEdges = [];
+  let selectedEdge = null;
   /** The local layout (positions, bends, sides) before each change in this browser, for Ctrl+Z. */
   const moves = [];
 
@@ -469,32 +472,40 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       menu.append(b);
     };
     const top = sides[edge.id] === 'top';
-    item(top ? t.enterLeft : t.enterTop, () => {
+    // A loop into itself has a fixed shape.
+    if (edge.from !== edge.to) item(top ? t.enterLeft : t.enterTop, () => {
       moves.push(layoutSnapshot());
       if (top) delete sides[edge.id]; else sides[edge.id] = 'top';
       storage.save();
       renderConnections();
     });
-    item(t.unlink, () => unlink(edge));
+    item(t.unlink, () => { selectedEdge = null; unlink(edge); });
     document.body.append(menu);
     setTimeout(() => document.addEventListener('mousedown', function close(ev) {
-      if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('mousedown', close); }
+      if (!menu.contains(ev.target)) {
+        menu.remove();
+        document.removeEventListener('mousedown', close);
+        // A click elsewhere (not on another line) ends the selection.
+        if (!ev.target.closest?.('.connection-hitbox') && selectedEdge) { selectedEdge = null; renderConnections(); }
+      }
     }), 0);
   }
 
   /**
    * Deletes the clicked line and nothing else: the target stops needing (or using) its things
    * unless another line still brings them; the source stops giving a thing nothing else takes
-   * (another line, or a place it unlocks). A line into a decision goes for all its options.
+   * (another line, or a place it unlocks). A merged line into a decision goes for all its options.
    */
   async function unlink(edge) {
     const group = `unlink-${Date.now()}`;
-    const intoDecision = byId.get(edge.to)?.kind === 'decision';
+    // A merged line (into every option) goes for the whole decision; a line into one option for it.
+    const intoDecision = Boolean(edge.parts);
     const same = (a, b) => (a ?? null) === (b ?? null);
     try {
       let last = null;
       for (const thing of edge.items) {
-        const otherSource = G.edges.some((x) => x !== edge && x.to === edge.to && x.items.includes(thing)
+        const own = new Set(edge.parts ?? [edge]);
+        const otherSource = G.edges.some((x) => !own.has(x) && x.to === edge.to && x.items.includes(thing)
           && (x.from !== edge.from || !same(x.from_port, edge.from_port))
           && (intoDecision || same(x.to_port, edge.to_port)));
         if (!otherSource) {
@@ -502,7 +513,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
             last = await post(`/api/link?group=${group}`, { node: edge.to, option: intoDecision ? null : edge.to_port ?? null, key, thing, remove: true });
           }
         }
-        const takenElsewhere = G.edges.some((x) => x !== edge && x.from === edge.from && same(x.from_port, edge.from_port)
+        const takenElsewhere = G.edges.some((x) => !own.has(x) && x.from === edge.from && same(x.from_port, edge.from_port)
           && x.items.includes(thing) && x.to !== edge.to)
           || G.owners.some((o) => o.opened_by === thing);
         if (!takenElsewhere) {
@@ -605,15 +616,16 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     return { x: box.x + CYCLE_PAD + offset, y: box.y + CYCLE_HEAD + CYCLE_PAD + 24 };
   }
 
-  function drawLine(svg, edge, start, end) {
+  function drawLine(svg, edge, start, end, via = []) {
     const origin = kneeOrigin(edge);
     const stored = origin ? knees[edge.id] || [] : [];
-    const bends = stored.map((k) => ({ x: k.x + origin.x, y: k.y + origin.y }));
+    const bends = stored.length ? stored.map((k) => ({ x: k.x + origin.x, y: k.y + origin.y })) : via;
     const points = [start, ...bends, end];
     const d = points.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' ');
     const group = svgEl('g');
     if (!edgeMatches(edge)) group.classList.add('faded');
     if (edge.cross) group.classList.add('cross');
+    if (edge.id === selectedEdge) group.classList.add('selected');
 
     group.append(svgEl('path', { d, class: 'connection-path', 'marker-end': 'url(#arrowhead)' }));
     const hit = svgEl('path', { d, class: 'connection-hitbox' });
@@ -621,7 +633,10 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     tip.textContent = edge.items.map(thingName).join(', ') + (edge.cross ? ` (${t.crossing})` : '');
     hit.append(tip);
     hit.addEventListener('click', (e) => {
-      if (EDIT && !e.shiftKey && G.edges.includes(edge)) edgeMenu(edge, e);
+      if (!EDIT || e.shiftKey || !shownEdges.includes(edge)) return;
+      selectedEdge = edge.id;
+      renderConnections();
+      edgeMenu(edge, e);
     });
     hit.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
@@ -638,7 +653,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         const dist = distanceToSegment(click, points[i], points[i + 1]);
         if (dist < bestDist) { bestDist = dist; best = i; }
       }
-      if (!origin) return;
+      if (!origin || via.length) return;
       moves.push(layoutSnapshot());
       knees[edge.id] = [...stored];
       knees[edge.id].splice(best, 0, { x: click.x - origin.x, y: click.y - origin.y });
@@ -647,7 +662,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     });
     group.append(hit);
 
-    bends.forEach((k, index) => {
+    // Fixed corners (a loop into itself) are not bends to drag.
+    (stored.length ? bends : []).forEach((k, index) => {
       const knee = svgEl('g');
       knee.style.cursor = 'grab';
       knee.append(svgEl('circle', { cx: k.x, cy: k.y, r: 4, class: 'knee' }));
@@ -673,6 +689,29 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     svg.append(group);
   }
 
+  /**
+   * Lines as drawn: the lines from one source into every option of a decision (a need of the whole
+   * decision) become one line into the decision.
+   */
+  function oneLinePerDecision(edges) {
+    const groups = new Map();
+    const out = [];
+    for (const e of edges) {
+      const target = byId.get(e.to);
+      if (target?.kind !== 'decision' || e.to_port === null || e.to_port === undefined) { out.push(e); continue; }
+      const key = `${e.from}|${e.from_port ?? ''}|${e.to}|${[...e.items].sort().join(',')}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(e);
+    }
+    for (const parts of groups.values()) {
+      const target = byId.get(parts[0].to);
+      if (parts.length < (target.options?.length ?? 0) || parts.length < 2) { out.push(...parts); continue; }
+      const e = parts[0];
+      out.push({ ...e, id: `${e.from}${e.from_port === null || e.from_port === undefined ? '' : `.${e.from_port}`}>${e.to}`, to_port: null, parts });
+    }
+    return out;
+  }
+
   function renderConnections() {
     const svg = $('connections-canvas');
     svg.replaceChildren();
@@ -689,7 +728,8 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     // short labelled stub continues from the frame to the node.
     const merged = new Map();
     const stubs = new Map();
-    for (const e of G.edges) {
+    shownEdges = oneLinePerDecision(G.edges);
+    for (const e of shownEdges) {
       const from = byId.get(e.from);
       const to = byId.get(e.to);
       if (!from || !to) continue;
@@ -697,8 +737,17 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const tc = cycleOf(to);
       if (fc === tc) {
         if (fc && viewOf(fc) === 'collapsed') continue;
-        const top = sides[e.id] === 'top';
         const height = (n) => document.getElementById(`node-${n.id}`)?.offsetHeight ?? 80;
+        if (e.from === e.to) {
+          // Back into itself: right, up over the node, left, then down into its top.
+          const y = from.y + portY(from.id, e.from_port, 40);
+          const out = from.x + NODE_W + 28;
+          const above = from.y - 34;
+          drawLine(svg, e, { x: from.x + NODE_W, y }, { x: from.x + NODE_W / 2, y: from.y - 5 },
+            [{ x: out, y }, { x: out, y: above }, { x: from.x + NODE_W / 2, y: above }]);
+          continue;
+        }
+        const top = sides[e.id] === 'top';
         const start = top
           ? { x: from.x + NODE_W / 2, y: from.y + height(from) }
           : { x: from.x + NODE_W, y: from.y + portY(from.id, e.from_port, 40) };
@@ -1466,6 +1515,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
 
   workspace.addEventListener('mousedown', (e) => {
     if (e.target === workspace || e.target.tagName === 'svg') {
+      if (selectedEdge) { selectedEdge = null; renderConnections(); }
       panning = true;
       workspace.style.cursor = 'grabbing';
       if (!e.shiftKey && selected.size) { selected.clear(); renderNodes(); }
@@ -1481,6 +1531,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     if (dragging.type === 'link') {
       const at = toGraph(e);
       dragging.preview.setAttribute('d', `M ${dragging.start.x} ${dragging.start.y} L ${at.x} ${at.y}`);
+      if (Math.hypot(at.x - dragging.start.x, at.y - dragging.start.y) > 8) dragging.far = true;
       return;
     }
     if (dragging.type === 'node') {
@@ -1503,11 +1554,13 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
 
   window.addEventListener('mouseup', (e) => {
     if (dragging?.type === 'link') {
-      const { from, option, preview } = dragging;
+      const { from, option, preview, far } = dragging;
       preview.remove();
       dragging = null;
       const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.node')?.id.replace(/^node-/, '');
-      if (target && target !== from && byId.has(target)) linkNodes(from, option, target);
+      // An option may feed its own decision; an action never itself.
+      // Only a real drag links (a click on the dot does nothing).
+      if (far && target && byId.has(target) && (target !== from || option !== null)) linkNodes(from, option, target);
       return;
     }
     if (dragging?.moved && dragging.before) moves.push(dragging.before);
@@ -2068,6 +2121,22 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     $('btn-new-person').addEventListener('click', () => personForm(null));
     $('btn-new-room').addEventListener('click', () => roomForm(null));
     $('btn-undo').addEventListener('click', undoLast);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && selectedEdge) {
+        selectedEdge = null;
+        document.querySelector('.edge-menu')?.remove();
+        renderConnections();
+        return;
+      }
+      if (e.key !== 'Delete') return;
+      if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+      const edge = shownEdges.find((x) => x.id === selectedEdge);
+      if (!edge || !$('workspace-graph').offsetParent) return;
+      e.preventDefault();
+      document.querySelector('.edge-menu')?.remove();
+      selectedEdge = null;
+      unlink(edge);
+    });
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
       // Typing keeps the browser's own undo.

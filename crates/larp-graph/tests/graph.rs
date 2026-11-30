@@ -111,6 +111,40 @@ fn layout_toml_says_which_side_a_line_enters() {
 }
 
 #[test]
+fn a_decision_option_can_feed_its_own_decision() {
+    let decision = "[decision]\ntitle = \"Again?\"\n\n[[decision.option]]\nlabel = \"Again\"\ngives = [\"tired\"]\n\n[[decision.option]]\nlabel = \"Rest\"\nneeds = [\"tired\"]\n";
+    let info = "[[info]]\nid = \"tired\"\nname = \"Tired\"\n";
+    let files: Vec<SourceFile> = [
+        ("game.toml", GAME),
+        ("info.toml", info),
+        ("actions/again.toml", decision),
+    ]
+    .iter()
+    .map(|(path, text)| SourceFile {
+        path: (*path).to_owned(),
+        text: (*text).to_owned(),
+    })
+    .collect();
+    let checked = load(&files);
+    let game = checked
+        .game
+        .as_ref()
+        .or(checked.draft.as_ref())
+        .expect("parses");
+    let graph = build_game(game);
+    assert!(
+        graph
+            .edges
+            .iter()
+            .any(|e| e.from == "again" && e.to == "again"),
+        "{:?}",
+        graph.edges
+    );
+    // The loop does not push it to the right in the automatic layout.
+    assert_eq!(graph.nodes.iter().find(|n| n.id == "again").unwrap().x, 0.0);
+}
+
+#[test]
 fn loops_do_not_hang_the_layout() {
     let info = "[[info]]\nid = \"egg\"\nname = \"Egg\"\nstarting = true\n\n[[info]]\nid = \"hen\"\nname = \"Hen\"\n";
     let graph = build_game(&game(&[
