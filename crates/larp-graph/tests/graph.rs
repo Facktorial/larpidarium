@@ -92,6 +92,25 @@ fn layout_toml_overrides_positions_and_keeps_knees() {
 }
 
 #[test]
+fn layout_toml_says_which_side_a_line_enters() {
+    let mut files = chain();
+    files.push(("layout.toml", "[sides]\n\"find>solve\" = \"top\"\n"));
+    let graph = build_game(&game(&files));
+    assert_eq!(graph.sides["find>solve"], larp_model::model::Side::Top);
+    // Only left and top exist.
+    let mut wrong = chain();
+    wrong.push(("layout.toml", "[sides]\n\"find>solve\" = \"bottom\"\n"));
+    let files: Vec<SourceFile> = wrong
+        .iter()
+        .map(|(path, text)| SourceFile {
+            path: (*path).to_owned(),
+            text: (*text).to_owned(),
+        })
+        .collect();
+    assert!(load(&files).game.is_none(), "\"bottom\" is an error");
+}
+
+#[test]
 fn loops_do_not_hang_the_layout() {
     let info = "[[info]]\nid = \"egg\"\nname = \"Egg\"\nstarting = true\n\n[[info]]\nid = \"hen\"\nname = \"Hen\"\n";
     let graph = build_game(&game(&[

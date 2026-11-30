@@ -25,7 +25,7 @@ my-game/
 ├── map-presets/    optional: saved floor plans, <id>.toml
 ├── newspaper/      optional: in-game newspaper issues, <id>.toml
 ├── images/         optional: pictures for the newspaper (.png, .jpg)
-├── layout.toml     optional, written by "Save layout" in the browser
+├── layout.toml     optional, written by "Save layout" in the browser ([node.<id>] x/y, [knees], [sides]: "a.0>b" = "top")
 └── templates/      optional: your own page templates (player, organizer, profile, packing,
                     handouts, newspaper; .html.j2 and .tex.j2), see crates/larpidarium/README.md
 

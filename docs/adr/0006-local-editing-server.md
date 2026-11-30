@@ -34,6 +34,6 @@ are not valid TOML) are refused.
   removing the first option moves its comment to the next one, and the last option's comment is
   dropped.
 - "Save layout" merges only the nodes moved in the browser into `layout.toml` (other entries and
-  comments stay; `[knees]` is replaced). A pinned node no longer follows the automatic layout, so
+  comments stay; `[knees]` and `[sides]` are replaced). A pinned node no longer follows the automatic layout, so
   after moving a node to another segment, delete its `[node.<id>]` entry or drag it into place.
 - Character sheets are only served from a game without errors.

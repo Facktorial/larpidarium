@@ -188,6 +188,20 @@ pub struct Layout {
     /// Bend points of a line, keyed by edge id such as `crypt-door.0>examine-bones`.
     #[serde(default)]
     pub knees: BTreeMap<String, Vec<Point>>,
+    /// Which side of its target a line enters, keyed by edge id; unset means from the left.
+    #[serde(default)]
+    pub sides: BTreeMap<String, Side>,
+}
+
+/// Where a line enters its target node: from the left (leaving the source on the right) or from
+/// the top (leaving the source at the bottom).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    /// Into the left edge, out of the right edge.
+    Left,
+    /// Into the top edge, out of the bottom edge.
+    Top,
 }
 
 /// A position on the graph canvas, in pixels.

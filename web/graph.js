@@ -59,7 +59,7 @@
       room: 'místnost', close: 'Zavřít', sheet: 'list postavy', orgSheet: 'rozpis pro organizátory',
       segments: 'Segmenty', noSegment: 'Bez segmentu', segment: 'Segment', crossing: 'přechod mezi segmenty',
       editing: 'Úpravy', newAction: '+ Akce', newDecision: '+ Rozhodnutí', newThing: '+ Předmět / info',
-      linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Důsledek (nové info, nebo název či id existujícího předmětu/info) pro', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
+      undo: '↶ Zpět (Ctrl+Z)', undone: 'Vráceno', enterTop: 'Vstup shora (šipka zespodu)', enterLeft: 'Vstup zleva (šipka zprava)', unlink: '🗑 Smazat spojení', linkHelp: 'Táhni na akci nebo rozhodnutí: to bude důsledek (dá info, které cíl potřebuje)', linkAsk: 'Důsledek (nové info, nebo název či id existujícího předmětu/info) pro', happensAt: 'Kde se to děje', happensAtHelp: 'Místo nebo podmísto z rooms.toml; segment říká kdy.', storySeg: 'Segment (část příběhu)', segmentEndsLevels: 'S prvním segmentem (částí příběhu) se graf a Přechody přestanou dělit po patrech a budou po segmentech. Pokračovat?', newRoom: '+ Místo', editRoom: 'Upravit místo', parentPlace: 'Je součástí místa', lockedBy: 'Zamčeno, odemkne ho',
       lockedHelp: 'Item nebo info, bez kterého se sem nedá (klíč, výtah, splněný úkol).', place: 'Místo', placeNotes: 'Poznámky pro orgy',
       locked: 'Zamčeno', lockedPlaces: 'Zamčená místa', unlockedBy: 'Odemkne', tabExits: 'Přechody', exitGiven: '⚠ žádná akce to nedává, je jen výchozí',
       lockHelp: 'Zamčená místa a podmísta: čím se odemknou a které akce ten klíč dají. Bez klíče se dovnitř nedá.',
@@ -123,7 +123,7 @@ tabCycles: 'Cykly', hero: 'Hrdina', when: 'Kdy', death: 'Smrt', helpers: 'Pomocn
       room: 'room', close: 'Close', sheet: 'character sheet', orgSheet: 'organizer schedule',
       segments: 'Segments', noSegment: 'No segment', segment: 'Segment', crossing: 'crosses segments',
       editing: 'Editing', newAction: '+ Action', newDecision: '+ Decision', newThing: '+ Item / info',
-      linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Consequence (a new info, or the name or id of an existing item or info) for', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
+      undo: '↶ Undo (Ctrl+Z)', undone: 'Undone', enterTop: 'Enter from the top (arrow from the bottom)', enterLeft: 'Enter from the left (arrow from the right)', unlink: '🗑 Delete link', linkHelp: 'Drag onto an action or decision: it becomes a consequence (gives an info the target needs)', linkAsk: 'Consequence (a new info, or the name or id of an existing item or info) for', happensAt: 'Where it happens', happensAtHelp: 'A place or subplace from rooms.toml; the segment says when.', storySeg: 'Segment (part of the story)', segmentEndsLevels: 'With the first segment (part of the story) the graph and Přechody stop going by floor and go by segment. Go on?', newRoom: '+ Place', editRoom: 'Edit place', parentPlace: 'Part of place', lockedBy: 'Locked, opened by',
       lockedHelp: 'Item or info without which nobody gets in (a key, an elevator, a finished task).', place: 'Place', placeNotes: 'Notes for organizers',
       locked: 'Locked', lockedPlaces: 'Locked places', unlockedBy: 'Opened by', tabExits: 'Exits', exitGiven: '⚠ no action gives it, only starting',
       lockHelp: 'Locked places and subplaces: what opens them and which actions give that key. Nobody gets in without it.',
@@ -257,6 +257,9 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   const nodes = G.nodes.map((n) => ({ ...n }));
   const byId = new Map(nodes.map((n) => [n.id, n]));
   let knees = structuredClone(G.knees || {});
+  let sides = structuredClone(G.sides || {});
+  /** The local layout (positions, bends, sides) before each change in this browser, for Ctrl+Z. */
+  const moves = [];
 
   let filter = null; // { kind: 'owner' | 'thing' | 'segment', id }
   const selected = new Set();
@@ -269,16 +272,22 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     },
     save() {
       const pos = Object.fromEntries(nodes.map((n) => [n.id, n.cycle ? { rx: n.rx, ry: n.ry } : { x: n.x, y: n.y }]));
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ pos, knees })); } catch { /* private mode */ }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ pos, knees, sides })); } catch { /* private mode */ }
     },
     clear() {
       try { localStorage.removeItem(STORAGE_KEY); } catch { /* private mode */ }
     },
   };
+  /** A copy of the local layout, to go back to with Ctrl+Z. */
+  const layoutSnapshot = () => structuredClone({
+    pos: Object.fromEntries(nodes.map((m) => [m.id, m.cycle ? { rx: m.rx, ry: m.ry } : { x: m.x, y: m.y }])),
+    knees, sides,
+  });
   const saved = storage.load();
   if (saved) {
     for (const n of nodes) if (saved.pos?.[n.id]) Object.assign(n, saved.pos[n.id]);
     if (saved.knees) knees = saved.knees;
+    if (saved.sides) sides = saved.sides;
   }
 
   // ---------- helpers ----------
@@ -440,11 +449,87 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
           selected.clear();
           selected.add(n.id);
         }
-        dragging = { type: 'node', id: n.id, moved: false };
+        dragging = { type: 'node', id: n.id, moved: false, before: layoutSnapshot() };
         e.stopPropagation();
         renderNodes();
       });
       container.append(node);
+    }
+  }
+
+  /** A small menu at a clicked line: which side it enters the target, or delete the link. */
+  function edgeMenu(edge, e) {
+    document.querySelector('.edge-menu')?.remove();
+    const menu = el('div', 'edge-menu');
+    Object.assign(menu.style, { left: `${e.clientX}px`, top: `${e.clientY}px` });
+    menu.append(el('div', 'edge-menu-title', edge.items.map(thingName).join(', ')));
+    const item = (label, run) => {
+      const b = el('button', null, label);
+      b.addEventListener('click', () => { menu.remove(); run(); });
+      menu.append(b);
+    };
+    const top = sides[edge.id] === 'top';
+    item(top ? t.enterLeft : t.enterTop, () => {
+      moves.push(layoutSnapshot());
+      if (top) delete sides[edge.id]; else sides[edge.id] = 'top';
+      storage.save();
+      renderConnections();
+    });
+    item(t.unlink, () => unlink(edge));
+    document.body.append(menu);
+    setTimeout(() => document.addEventListener('mousedown', function close(ev) {
+      if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('mousedown', close); }
+    }), 0);
+  }
+
+  /**
+   * Deletes the clicked line and nothing else: the target stops needing (or using) its things
+   * unless another line still brings them; the source stops giving a thing nothing else takes
+   * (another line, or a place it unlocks). A line into a decision goes for all its options.
+   */
+  async function unlink(edge) {
+    const group = `unlink-${Date.now()}`;
+    const intoDecision = byId.get(edge.to)?.kind === 'decision';
+    const same = (a, b) => (a ?? null) === (b ?? null);
+    try {
+      let last = null;
+      for (const thing of edge.items) {
+        const otherSource = G.edges.some((x) => x !== edge && x.to === edge.to && x.items.includes(thing)
+          && (x.from !== edge.from || !same(x.from_port, edge.from_port))
+          && (intoDecision || same(x.to_port, edge.to_port)));
+        if (!otherSource) {
+          for (const key of ['needs', 'uses']) {
+            last = await post(`/api/link?group=${group}`, { node: edge.to, option: intoDecision ? null : edge.to_port ?? null, key, thing, remove: true });
+          }
+        }
+        const takenElsewhere = G.edges.some((x) => x !== edge && x.from === edge.from && same(x.from_port, edge.from_port)
+          && x.items.includes(thing) && x.to !== edge.to)
+          || G.owners.some((o) => o.opened_by === thing);
+        if (!takenElsewhere) {
+          last = await post(`/api/link?group=${group}`, { node: edge.from, option: edge.from_port ?? null, key: 'gives', thing, remove: true });
+        }
+      }
+      if (last) reloadWith(summary(last));
+    } catch (err) {
+      toast(`${t.saveFailed}: ${err.message}`);
+    }
+  }
+
+  /** Takes back the last node move in this browser, or else the last change of the files. */
+  async function undoLast() {
+    const before = moves.pop();
+    if (before) {
+      for (const n of nodes) if (before.pos[n.id]) Object.assign(n, before.pos[n.id]);
+      knees = before.knees;
+      sides = before.sides;
+      storage.save();
+      renderAll();
+      return;
+    }
+    try {
+      reloadWith(`${t.undone} · ${summary(await post('/api/undo', {}))}`);
+    } catch (err) {
+      toast(err.message);
     }
   }
 
@@ -474,15 +559,17 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     const answer = prompt(`${t.linkAsk} „${byId.get(to).title}“`, suggested)?.trim();
     if (!answer) return;
     const known = G.things.find((x) => x.id === answer || x.name.toLowerCase() === answer.toLowerCase());
+    // One undo takes back the whole link.
+    const group = `link-${Date.now()}`;
     try {
       let thing = known?.id;
       if (!thing) {
-        thing = slug(answer);
+        thing = slug(answer) || 'dusledek';
         while (things.has(thing) || byId.has(thing)) thing = `${thing}-2`;
-        await post('/api/thing', { kind: 'info', id: thing, name: answer, create: true });
+        await post(`/api/thing?group=${group}`, { kind: 'info', id: thing, name: answer, create: true });
       }
-      await post('/api/link', { node: from, option, key: 'gives', thing });
-      reloadWith(summary(await post('/api/link', { node: to, key: 'needs', thing })));
+      await post(`/api/link?group=${group}`, { node: from, option, key: 'gives', thing });
+      reloadWith(summary(await post(`/api/link?group=${group}`, { node: to, key: 'needs', thing })));
     } catch (err) {
       toast(`${t.saveFailed}: ${err.message}`);
     }
@@ -533,8 +620,15 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     const tip = svgEl('title');
     tip.textContent = edge.items.map(thingName).join(', ') + (edge.cross ? ` (${t.crossing})` : '');
     hit.append(tip);
+    hit.addEventListener('click', (e) => {
+      if (EDIT && !e.shiftKey && G.edges.includes(edge)) edgeMenu(edge, e);
+    });
     hit.addEventListener('mousedown', (e) => {
-      if (e.button !== 0 || !e.shiftKey) return;
+      if (e.button !== 0) return;
+      // In the editor a click on a line opens its menu instead of panning.
+      if (EDIT) e.stopPropagation();
+      if (!e.shiftKey) return;
+      e.stopPropagation();
       e.preventDefault();
       e.stopPropagation();
       const click = toGraph(e);
@@ -545,6 +639,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         if (dist < bestDist) { bestDist = dist; best = i; }
       }
       if (!origin) return;
+      moves.push(layoutSnapshot());
       knees[edge.id] = [...stored];
       knees[edge.id].splice(best, 0, { x: click.x - origin.x, y: click.y - origin.y });
       storage.save();
@@ -564,12 +659,13 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
         e.stopPropagation();
         e.preventDefault();
         if (e.shiftKey) {
+          moves.push(layoutSnapshot());
           knees[edge.id].splice(index, 1);
           if (!knees[edge.id].length) delete knees[edge.id];
           storage.save();
           renderConnections();
         } else {
-          dragging = { type: 'knee', edge: edge.id, index, moved: false };
+          dragging = { type: 'knee', edge: edge.id, index, moved: false, before: layoutSnapshot() };
         }
       });
       group.append(knee);
@@ -601,8 +697,14 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       const tc = cycleOf(to);
       if (fc === tc) {
         if (fc && viewOf(fc) === 'collapsed') continue;
-        const start = { x: from.x + NODE_W, y: from.y + portY(from.id, e.from_port, 40) };
-        const end = { x: to.x - 5, y: to.y + portY(to.id, e.to_port, 40) };
+        const top = sides[e.id] === 'top';
+        const height = (n) => document.getElementById(`node-${n.id}`)?.offsetHeight ?? 80;
+        const start = top
+          ? { x: from.x + NODE_W / 2, y: from.y + height(from) }
+          : { x: from.x + NODE_W, y: from.y + portY(from.id, e.from_port, 40) };
+        const end = top
+          ? { x: to.x + NODE_W / 2, y: to.y - 5 }
+          : { x: to.x - 5, y: to.y + portY(to.id, e.to_port, 40) };
         drawLine(svg, e, start, end);
         continue;
       }
@@ -1408,6 +1510,7 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       if (target && target !== from && byId.has(target)) linkNodes(from, option, target);
       return;
     }
+    if (dragging?.moved && dragging.before) moves.push(dragging.before);
     if (dragging?.moved) storage.save();
     else if (dragging?.type === 'node') showDetails(dragging.id);
     dragging = null;
@@ -1480,6 +1583,10 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
       }
       out.push('');
     }
+    const turned = Object.keys(sides).filter((k) => sides[k] === 'top').sort();
+    if (turned.length) {
+      out.push('[sides]', ...turned.map((k) => `"${k}" = "top"`), '');
+    }
     return out.join('\n');
   }
 
@@ -1493,12 +1600,14 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
   });
 
   $('btn-reset-layout').addEventListener('click', () => {
+    moves.push(layoutSnapshot());
     storage.clear();
     for (const n of nodes) {
       const o = byIdOriginal.get(n.id);
       if (n.cycle) Object.assign(n, { rx: o.x, ry: o.y }); else Object.assign(n, { x: o.x, y: o.y });
     }
     knees = structuredClone(G.knees || {});
+    sides = structuredClone(G.sides || {});
     renderAll();
     centerAndFit();
   });
@@ -1958,6 +2067,16 @@ tabCycles: 'Cycles', hero: 'Hero', when: 'When', death: 'Death', helpers: 'Helpe
     });
     $('btn-new-person').addEventListener('click', () => personForm(null));
     $('btn-new-room').addEventListener('click', () => roomForm(null));
+    $('btn-undo').addEventListener('click', undoLast);
+    document.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+      // Typing keeps the browser's own undo.
+      if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+      // Only while the graph is in front: elsewhere the change would be out of sight.
+      if (!$('workspace-graph').offsetParent) return;
+      e.preventDefault();
+      undoLast();
+    });
     $('btn-save-layout').addEventListener('click', async () => {
       try {
         await post('/api/layout', { text: layoutToml(true) });

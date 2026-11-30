@@ -7,5 +7,6 @@ gives = ["rozhodnuti"]
 text = """
 Tlačítko + Rozhodnutí a + Možnost. Rozhodnutí se vybírá jednou; každá možnost může dát něco jiného.
 Důsledek: táhni tečku u možnosti (nebo u akce) na jinou akci; vznikne info, které možnost dá a akce potřebuje.
+Klik na šipku: vstup shora nebo zleva, nebo ji smaž. ↶ Zpět (Ctrl+Z) vrátí poslední změnu.
 """
 brief = "Přidej rozhodnutí se dvěma možnostmi."

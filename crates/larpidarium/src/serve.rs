@@ -43,6 +43,135 @@ fn backend() -> ai::Backend {
 /// writer holds it only while the answer is saved, not while the AI writes.
 static WRITE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+/// One file as it was before a write from the browser, so the write can be undone.
+struct Step {
+    /// The game folder.
+    dir: PathBuf,
+    /// Writes of one gesture share a group (`?group=` on the request) and are undone together.
+    group: String,
+    path: PathBuf,
+    /// `None`: the file did not exist.
+    before: Option<String>,
+    /// What the write left (`None`: removed); undo refuses when the file no longer holds it.
+    after: Option<String>,
+}
+
+/// What [`undo`] can take back, newest last, and the group of the request being handled.
+struct History {
+    steps: Vec<Step>,
+    group: String,
+    next: u64,
+}
+
+/// How many file writes undo remembers.
+const UNDO_STEPS: usize = 300;
+
+static HISTORY: std::sync::Mutex<History> = std::sync::Mutex::new(History {
+    steps: Vec::new(),
+    group: String::new(),
+    next: 0,
+});
+
+fn history() -> std::sync::MutexGuard<'static, History> {
+    HISTORY
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// Starts the undo group of a write request: the `group` query value, or a new one.
+fn begin_group(url: &str) {
+    let given = url
+        .split_once('?')
+        .and_then(|(_, q)| q.split('&').find_map(|kv| kv.strip_prefix("group=")))
+        .filter(|g| !g.is_empty() && g.len() <= 64)
+        .map(str::to_owned);
+    let mut h = history();
+    h.next += 1;
+    h.group = given.unwrap_or_else(|| format!("auto-{}", h.next));
+}
+
+/// Writes `text` to `path` (or removes it, for `None`) and remembers the change for [`undo`]. Only
+/// a successful write that changes the file is remembered.
+fn change_file(dir: &Path, path: &Path, text: Option<&str>) -> std::io::Result<()> {
+    let before = fs::read_to_string(path).ok();
+    match text {
+        Some(text) => fs::write(path, text)?,
+        None => fs::remove_file(path)?,
+    }
+    if before.as_deref() == text {
+        return Ok(());
+    }
+    let mut h = history();
+    let group = h.group.clone();
+    h.steps.push(Step {
+        dir: dir.to_path_buf(),
+        group,
+        path: path.to_path_buf(),
+        before,
+        after: text.map(str::to_owned),
+    });
+    if h.steps.len() > UNDO_STEPS {
+        h.steps.remove(0);
+    }
+    Ok(())
+}
+
+/// Takes back the newest write group of this game: files get their old text, new files go away.
+/// It stops, changing nothing, when a file changed since (a draft applied, a text editor), so undo
+/// never overwrites newer work.
+fn undo(dir: &Path) -> Response {
+    let mut h = history();
+    // The newest run of steps of this game that share a group.
+    let mine: Vec<usize> = (0..h.steps.len())
+        .filter(|&i| h.steps[i].dir == dir)
+        .collect();
+    let Some(&last) = mine.last() else {
+        return Response::refused("nothing to undo");
+    };
+    let group = h.steps[last].group.clone();
+    let run: Vec<usize> = mine
+        .iter()
+        .rev()
+        .take_while(|&&i| h.steps[i].group == group)
+        .copied()
+        .collect();
+    for &i in &run {
+        let step = &h.steps[i];
+        if fs::read_to_string(&step.path).ok() != step.after {
+            let file = step
+                .path
+                .strip_prefix(dir)
+                .unwrap_or(&step.path)
+                .display()
+                .to_string();
+            return Response::refused(format!(
+                "{file} changed since (a draft or a text editor); undo would overwrite it"
+            ));
+        }
+    }
+    // Newest first, so a file written twice ends as it was before the first write.
+    for (done, &i) in run.iter().enumerate() {
+        let step = &h.steps[i];
+        let result = match &step.before {
+            Some(text) => fs::write(&step.path, text),
+            None => fs::remove_file(&step.path),
+        };
+        if let Err(e) = result {
+            // What was restored is gone from the history; the rest stays for another try.
+            let path = step.path.display().to_string();
+            for &k in run.iter().take(done) {
+                h.steps.remove(k);
+            }
+            return Response::text(500, format!("cannot undo {path}: {e}"));
+        }
+    }
+    for &i in &run {
+        h.steps.remove(i);
+    }
+    drop(h);
+    saved(dir)
+}
+
 fn write_lock() -> std::sync::MutexGuard<'static, ()> {
     // A panic while holding the lock leaves nothing half-done that the next writer must avoid.
     WRITE
@@ -276,8 +405,11 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
     }
     let path = req.url.split(['?', '#']).next().unwrap_or("/");
     // Every write but asking a writer (which locks only to save) happens under the write lock.
-    let _guard = (req.method == "POST" && !matches!(path, "/api/ask" | "/api/prompt" | "/api/pdf"))
+    let guard = (req.method == "POST" && !matches!(path, "/api/ask" | "/api/prompt" | "/api/pdf"))
         .then(write_lock);
+    if guard.is_some() {
+        begin_group(&req.url);
+    }
     match (req.method.as_str(), path) {
         ("GET", "/" | "/index.html") => asset("index.html"),
         ("GET", "/print.html") => asset("print.html"),
@@ -305,6 +437,7 @@ pub(crate) fn handle(dir: &Path, req: &Request) -> Response {
         ("POST", "/api/node") => write_node(dir, &req.body),
         ("POST", "/api/node/delete") => delete_node(dir, &req.body),
         ("POST", "/api/link") => write_link(dir, &req.body),
+        ("POST", "/api/undo") => undo(dir),
         ("POST", "/api/thing") => write_thing(dir, &req.body),
         ("POST", "/api/segment") => write_segment(dir, &req.body),
         ("POST", "/api/person") => write_person(dir, &req.body),
@@ -632,7 +765,7 @@ fn delete_issue(dir: &Path, raw: &str) -> Response {
         return Response::refused(format!("invalid id `{}`", d.id));
     };
     let file = dir.join("newspaper").join(format!("{id}.toml"));
-    if let Err(e) = fs::remove_file(&file) {
+    if let Err(e) = change_file(dir, &file, None) {
         return Response::refused(format!("cannot delete {}: {e}", file.display()));
     }
     saved(dir)
@@ -939,7 +1072,7 @@ fn save(dir: &Path, path: &Path, text: &str) -> Response {
     {
         return Response::text(500, format!("cannot create {}: {e}", parent.display()));
     }
-    if let Err(e) = fs::write(path, text) {
+    if let Err(e) = change_file(dir, path, Some(text)) {
         return Response::text(500, format!("cannot write {}: {e}", path.display()));
     }
     saved(dir)
@@ -1015,7 +1148,7 @@ fn delete_node(dir: &Path, raw: &str) -> Response {
         return Response::refused(format!("invalid id `{}`", d.id));
     };
     let file = dir.join("actions").join(format!("{id}.toml"));
-    if let Err(e) = fs::remove_file(&file) {
+    if let Err(e) = change_file(dir, &file, None) {
         return Response::refused(format!("cannot delete {}: {e}", file.display()));
     }
     let layout = dir.join("layout.toml");
@@ -1128,7 +1261,7 @@ fn delete_person(dir: &Path, raw: &str) -> Response {
         return Response::refused(format!("invalid id `{}`", d.id));
     };
     let file = dir.join("people").join(format!("{id}.toml"));
-    match fs::remove_file(&file) {
+    match change_file(dir, &file, None) {
         Ok(()) => saved(dir),
         Err(e) => Response::refused(format!("cannot delete {}: {e}", file.display())),
     }
@@ -2019,6 +2152,77 @@ mod tests {
     }
 
     const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDRrest";
+
+    #[test]
+    fn undo_takes_back_one_gesture_at_a_time() {
+        let dir = game_dir("undo");
+        let action = dir.join("actions/read-letter.toml");
+        let before = fs::read_to_string(&action).unwrap();
+        // A link: a new info and two node files, in one group.
+        let thing = r#"{"kind":"info","id":"dusledek","name":"Důsledek","create":true}"#;
+        assert_eq!(post(&dir, "/api/thing?group=g1", thing).status, 200);
+        let give = r#"{"node":"read-letter","key":"gives","thing":"dusledek"}"#;
+        assert_eq!(post(&dir, "/api/link?group=g1", give).status, 200);
+        // Then a delete on its own.
+        assert_eq!(
+            post(&dir, "/api/node/delete", r#"{"id":"confession"}"#).status,
+            200
+        );
+        assert!(!dir.join("actions/confession.toml").exists());
+        assert_eq!(post(&dir, "/api/undo", "").status, 200);
+        assert!(
+            dir.join("actions/confession.toml").exists(),
+            "the delete is undone"
+        );
+        assert!(
+            fs::read_to_string(&action).unwrap().contains("dusledek"),
+            "only the delete"
+        );
+        assert_eq!(post(&dir, "/api/undo", "").status, 200);
+        assert_eq!(
+            fs::read_to_string(&action).unwrap(),
+            before,
+            "the whole link is undone"
+        );
+        assert!(
+            !fs::read_to_string(dir.join("info.toml"))
+                .unwrap()
+                .contains("dusledek")
+        );
+        let nothing = post(&dir, "/api/undo", "");
+        assert_eq!(nothing.status, 400, "{}", text(&nothing));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn undo_never_overwrites_newer_work_and_keeps_games_apart() {
+        let dir = game_dir("undo-safe");
+        let other = game_dir("undo-other");
+        let file = dir.join("actions/read-letter.toml");
+        let give = r#"{"node":"read-letter","key":"gives","thing":"letter"}"#;
+        assert_eq!(post(&dir, "/api/link", give).status, 200);
+        // The other game's history is its own.
+        assert_eq!(post(&other, "/api/undo", "").status, 400);
+        // A text editor changes the file after the browser did: undo refuses and changes nothing.
+        let edited = format!("{}\n# edited by hand\n", fs::read_to_string(&file).unwrap());
+        fs::write(&file, &edited).unwrap();
+        let refused = post(&dir, "/api/undo", "");
+        assert_eq!(refused.status, 400, "{}", text(&refused));
+        assert!(
+            text(&refused).contains("changed since"),
+            "{}",
+            text(&refused)
+        );
+        assert_eq!(fs::read_to_string(&file).unwrap(), edited);
+        // A write that changes nothing is not remembered.
+        let before = fs::read_to_string(&file).unwrap();
+        let same = r#"{"node":"read-letter","key":"gives","thing":"nothing-here","remove":true}"#;
+        assert_eq!(post(&other, "/api/link", same).status, 200);
+        assert_eq!(post(&other, "/api/undo", "").status, 400, "nothing changed");
+        assert_eq!(fs::read_to_string(&file).unwrap(), before);
+        fs::remove_dir_all(dir).unwrap();
+        fs::remove_dir_all(other).unwrap();
+    }
 
     #[test]
     fn places_are_created_nested_and_deleted_only_when_unused() {

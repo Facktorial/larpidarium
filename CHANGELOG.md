@@ -26,6 +26,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- Undo in the graph: **↶ Zpět** and Ctrl+Z take back the last layout change (a move, a bend, a
+  line's side), else the last change of the files (a save, a delete, a link) while `serve` runs;
+  never over a file changed since by a draft or an editor (ADR 0016).
+- Click a line: make it enter its target from the top (arrow from the bottom) or the left, remembered with
+  the layout and saved to `layout.toml` `[sides]` by **Uložit rozložení do hry**; or delete just
+  that line.
 - Consequences by dragging: under `serve`, drag the dot on an action or a decision option onto
   another action or decision; name the consequence (a new info, or an existing item or info) and
   the option gives it and the target needs it.

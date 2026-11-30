@@ -528,6 +528,8 @@ fn content_schemas() -> Vec<Schema> {
                     "node": { "type": "object", "additionalProperties": point, "description": "Node id → position." },
                     "knees": { "type": "object", "additionalProperties": list_of(&point, "Bends of a line."),
                                "description": "Line id → bends." },
+                    "sides": { "type": "object", "additionalProperties": { "enum": ["left", "top"] },
+                               "description": "Line id → which side of the target it enters (left: out of the right of the source; top: out of the bottom)." },
                 }),
             ),
         },

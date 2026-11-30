@@ -80,7 +80,11 @@ larpidarium serve examples/lost-abbey --open     # http://localhost:7878
 The same graph page as `build`, plus an **Editing** panel: new actions, decisions, items, info,
 segments, people (**+ Person**; ✎ next to a person edits or deletes it) and places (**+ Place**,
 ✎ in the Places tab; a place can be part of another and locked), links (drag the dot on an action or a decision option onto another node: it gives a new or
-existing info or item the target needs, `POST /api/link`), and **Edit** / **Delete**
+existing info or item the target needs, `POST /api/link`; onto a decision, every option needs it;
+click a line to make it enter from the top or the left, kept with the layout, or delete just that
+line), **↶ Undo** / Ctrl+Z (the last layout change, else the last change of the files,
+`POST /api/undo`; it remembers the last 300 file writes while `serve` runs, a link's writes undone
+together, and refuses when a file changed since; ADR 0016), and **Edit** / **Delete**
 in the details of every node. Each save writes the TOML file
 (comments and formatting of untouched lines are kept), checks the game again and reloads the page
 with the number of errors and warnings. Changes made in a text editor appear in the browser

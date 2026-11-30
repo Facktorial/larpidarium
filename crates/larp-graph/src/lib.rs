@@ -68,6 +68,8 @@ pub struct GraphData {
     pub edges: Vec<Edge>,
     /// Bend points per edge id, from `layout.toml`.
     pub knees: BTreeMap<String, Vec<Point>>,
+    /// Which side of the target each line enters, per edge id, from `layout.toml`.
+    pub sides: BTreeMap<String, larp_model::model::Side>,
     /// Warnings from `check`, for the "Game health" panel.
     pub findings: Vec<Finding>,
     /// Reachable endings with an example route; empty when the simulation did not run.
@@ -635,14 +637,12 @@ fn build_shown(
         .nodes
         .iter()
         .map(|(id, node)| {
-            let p = game
-                .layout
-                .node
-                .get(id)
-                .copied()
-                .or_else(|| positions.get(id).copied())
-                .unwrap_or(Point { x: 0.0, y: 0.0 });
-            node_view(id, node, p)
+            let pinned = game.layout.node.get(id).or_else(|| positions.get(id));
+            node_view(
+                id,
+                node,
+                pinned.copied().unwrap_or(Point { x: 0.0, y: 0.0 }),
+            )
         })
         .collect();
 
@@ -703,6 +703,7 @@ fn build_shown(
         things: things(game),
         nodes,
         knees: game.layout.knees.clone(),
+        sides: game.layout.sides.clone(),
         edges,
         findings: diagnostics.iter().map(finding).collect(),
         progress: progress(game),

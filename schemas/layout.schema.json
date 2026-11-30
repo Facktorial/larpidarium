@@ -45,6 +45,16 @@
       },
       "description": "Node id → position.",
       "type": "object"
+    },
+    "sides": {
+      "additionalProperties": {
+        "enum": [
+          "left",
+          "top"
+        ]
+      },
+      "description": "Line id → which side of the target it enters (left: out of the right of the source; top: out of the bottom).",
+      "type": "object"
     }
   },
   "required": [],

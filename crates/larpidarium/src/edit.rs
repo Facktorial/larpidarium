@@ -495,43 +495,64 @@ pub(crate) struct LinkEdit {
     pub(crate) node: String,
     #[serde(default)]
     pub(crate) option: Option<usize>,
-    /// `gives` or `needs`.
+    /// `gives`, `needs` or `uses`.
     pub(crate) key: String,
     pub(crate) thing: String,
+    /// Take the thing out instead (deleting a link).
+    #[serde(default)]
+    pub(crate) remove: bool,
 }
 
-/// New text of an action file with `edit.thing` added to `gives` or `needs` of the node or of
-/// one of its decision options; a thing already there is not added twice. Everything else is
+/// New text of an action file with `edit.thing` added to (or, with `remove`, taken out of)
+/// `gives` or `needs` of the node or of one of its decision options; a thing already there is
+/// not added twice, an emptied list goes away. Everything else is
 /// kept.
 pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String> {
     let Some(current) = current else {
         return refuse(format!("`{}` not found", edit.node));
     };
-    if !matches!(edit.key.as_str(), "gives" | "needs") {
+    if !matches!(edit.key.as_str(), "gives" | "needs" | "uses") {
         return refuse(format!("cannot link through `{}`", edit.key));
     }
     let thing = id(&edit.thing)?;
     let mut doc = parse(Some(current), "action")?;
-    let table = if let Some(t) = doc.get_mut("action").and_then(Item::as_table_mut) {
+    if let Some(t) = doc.get_mut("action").and_then(Item::as_table_mut) {
         if edit.option.is_some() {
             return refuse("an action has no options");
         }
-        t
-    } else {
-        let Some(d) = doc.get_mut("decision").and_then(Item::as_table_mut) else {
-            return refuse("neither [action] nor [decision]");
-        };
-        match edit.option {
-            None => d,
-            Some(i) => d
-                .get_mut("option")
-                .and_then(Item::as_array_of_tables_mut)
-                .and_then(|list| list.get_mut(i))
-                .ok_or_else(|| EditError(format!("option {} not found", i + 1)))?,
-        }
+        change_list(t, &edit.key, &thing, edit.remove);
+        return Ok(doc.to_string());
+    }
+    let Some(options) = doc
+        .get_mut("decision")
+        .and_then(Item::as_table_mut)
+        .and_then(|d| d.get_mut("option"))
+        .and_then(Item::as_array_of_tables_mut)
+    else {
+        return refuse("a decision without options cannot be linked");
     };
+    match edit.option {
+        Some(i) => {
+            let option = options
+                .get_mut(i)
+                .ok_or_else(|| EditError(format!("option {} not found", i + 1)))?;
+            change_list(option, &edit.key, &thing, edit.remove);
+        }
+        // A decision gives through its options; what it needs or uses, every option does.
+        None if edit.key != "gives" => {
+            for option in options.iter_mut() {
+                change_list(option, &edit.key, &thing, edit.remove);
+            }
+        }
+        None => return refuse("pick the option that gives it"),
+    }
+    Ok(doc.to_string())
+}
+
+/// Adds `thing` to (or takes it out of) the list `key`; an emptied list goes away.
+fn change_list(table: &mut Table, key: &str, thing: &Id, remove: bool) {
     let mut list: Vec<Id> = table
-        .get(&edit.key)
+        .get(key)
         .and_then(Item::as_array)
         .map(|a| {
             a.iter()
@@ -540,11 +561,16 @@ pub(crate) fn link(current: Option<&str>, edit: &LinkEdit) -> EditResult<String>
                 .collect()
         })
         .unwrap_or_default();
-    if !list.contains(&thing) {
-        list.push(thing);
+    if remove {
+        list.retain(|t| t != thing);
+    } else if !list.contains(thing) {
+        list.push(thing.clone());
     }
-    set_list(table, &edit.key, &list);
-    Ok(doc.to_string())
+    if list.is_empty() {
+        table.remove(key);
+    } else {
+        set_list(table, key, &list);
+    }
 }
 
 /// New text of `items.toml` or `info.toml`.
@@ -712,14 +738,16 @@ pub(crate) fn layout_without(current: &str, node_id: &Id) -> EditResult<String> 
     if let Some(nodes) = doc.get_mut("node").and_then(Item::as_table_like_mut) {
         nodes.remove(node_id.as_str());
     }
-    if let Some(knees) = doc.get_mut("knees").and_then(Item::as_table_like_mut) {
-        let stale: Vec<String> = knees
-            .iter()
-            .map(|(k, _)| k.to_owned())
-            .filter(|k| edge_touches(k, node_id.as_str()))
-            .collect();
-        for k in stale {
-            knees.remove(&k);
+    for key in ["knees", "sides"] {
+        if let Some(lines) = doc.get_mut(key).and_then(Item::as_table_like_mut) {
+            let stale: Vec<String> = lines
+                .iter()
+                .map(|(k, _)| k.to_owned())
+                .filter(|k| edge_touches(k, node_id.as_str()))
+                .collect();
+            for k in stale {
+                lines.remove(&k);
+            }
         }
     }
     Ok(doc.to_string())
@@ -732,7 +760,7 @@ fn edge_touches(edge: &str, node: &str) -> bool {
 }
 
 /// Merges a layout sent by the viewer into the current `layout.toml`: positions in `new` replace
-/// or add entries (other nodes and all comments stay), and `[knees]` is replaced.
+/// or add entries (other nodes and all comments stay), and `[knees]` and `[sides]` are replaced.
 pub(crate) fn layout(current: Option<&str>, new: &str) -> EditResult<String> {
     let mut doc = parse(current, "layout.toml")?;
     let incoming = parse(Some(new), "the new layout")?;
@@ -748,9 +776,11 @@ pub(crate) fn layout(current: Option<&str>, new: &str) -> EditResult<String> {
             }
         }
     }
-    doc.remove("knees");
-    if let Some(knees) = incoming.get("knees") {
-        doc.insert("knees", knees.clone());
+    for key in ["knees", "sides"] {
+        doc.remove(key);
+        if let Some(lines) = incoming.get(key) {
+            doc.insert(key, lines.clone());
+        }
     }
     Ok(doc.to_string())
 }
@@ -1073,6 +1103,7 @@ mod tests {
             option,
             key: key.into(),
             thing: "dusledek".into(),
+            remove: false,
         };
         let text = link_text(decision, &to(Some(1), "gives"));
         assert!(text.contains("gives = [\"x\", \"dusledek\"]"), "{text}");
@@ -1088,7 +1119,32 @@ mod tests {
             "an action has no options"
         );
         assert!(link(Some(decision), &to(Some(5), "gives")).is_err());
-        assert!(link(Some(action), &to(None, "uses")).is_err());
+        assert!(link(Some(action), &to(None, "keeps")).is_err());
+        let linked = link_text(action, &to(None, "needs"));
+        let removed = link_text(
+            &linked,
+            &LinkEdit {
+                remove: true,
+                ..to(None, "needs")
+            },
+        );
+        assert!(!removed.contains("needs"), "{removed}");
+        // Onto a decision: every option needs it; a decision itself gives nothing.
+        let text = link_text(decision, &to(None, "needs"));
+        assert_eq!(text.matches("needs = [\"dusledek\"]").count(), 2, "{text}");
+        assert!(
+            !text.contains("[decision]\ntitle = \"Kudy\"\nneeds"),
+            "{text}"
+        );
+        assert!(link(Some(decision), &to(None, "gives")).is_err());
+        let one = link_text(
+            &text,
+            &LinkEdit {
+                remove: true,
+                ..to(Some(0), "needs")
+            },
+        );
+        assert_eq!(one.matches("needs = [\"dusledek\"]").count(), 1, "{one}");
     }
 
     fn link_text(current: &str, edit: &LinkEdit) -> String {
@@ -1518,6 +1574,17 @@ mod tests {
             "bends of the deleted node's edges go too"
         );
         assert!(text.contains("\"b>c\""));
+    }
+
+    #[test]
+    fn sides_are_replaced_on_save_and_dropped_with_their_node() {
+        let current = "[node.a]\nx = 1\ny = 2\n\n[sides]\n\"a>b\" = \"top\"\n\"c>d\" = \"top\"\n";
+        let text = layout_without(current, &id("a").unwrap()).unwrap();
+        assert!(!text.contains("a>b") && text.contains("c>d"), "{text}");
+        let saved = layout(Some(current), "[sides]\n\"x>y\" = \"top\"\n").unwrap();
+        assert!(saved.contains("x>y") && !saved.contains("c>d"), "{saved}");
+        let cleared = layout(Some(current), "[node.a]\nx = 3\ny = 4\n").unwrap();
+        assert!(!cleared.contains("[sides]"), "{cleared}");
     }
 
     #[test]

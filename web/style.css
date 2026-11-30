@@ -350,6 +350,8 @@ svg.relations .rel-label { fill: var(--text-color, #ddd); font-size: 12px; }
 .p-ok { color: #2e7d32; }
 .p-stale { color: #b26a00; font-weight: 600; }
 .node-place { font-size: .72em; margin: -2px 0 5px; padding-left: 5px; border-left: 3px solid #888; color: var(--muted); }
-.link-handle { position: absolute; right: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--accent, #5b8def); border: 2px solid #fff; cursor: crosshair; opacity: .55; z-index: 3; }
+.link-handle { position: absolute; right: 3px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--accent, #5b8def); border: 2px solid #fff; cursor: crosshair; opacity: .55; z-index: 3; }
 .node:hover > .link-handle, .node-opt-row:hover > .link-handle { opacity: 1; }
 .link-preview { stroke-dasharray: 6 4; pointer-events: none; }
+.edge-menu { position: fixed; z-index: 50; background: var(--sidebar-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+.edge-menu-title { font-size: .8em; color: var(--muted); padding: 0 4px 2px; }
