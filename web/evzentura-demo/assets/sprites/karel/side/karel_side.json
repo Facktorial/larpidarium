@@ -1,0 +1,92 @@
+{
+  "canvas": [
+    228,
+    393
+  ],
+  "parts": [
+    {
+      "name": "back_shin",
+      "file": "back_shin.png",
+      "x": 2,
+      "y": 317,
+      "pivot": [
+        56,
+        335
+      ],
+      "z": 0,
+      "drawn_angle": -58.0
+    },
+    {
+      "name": "back_thigh",
+      "file": "back_thigh.png",
+      "x": 36,
+      "y": 288,
+      "pivot": [
+        78,
+        297
+      ],
+      "z": 1,
+      "drawn_angle": -30.0
+    },
+    {
+      "name": "front_shin",
+      "file": "front_shin.png",
+      "x": 97,
+      "y": 331,
+      "pivot": [
+        116,
+        345
+      ],
+      "z": 2,
+      "drawn_angle": 10.0
+    },
+    {
+      "name": "front_thigh",
+      "file": "front_thigh.png",
+      "x": 80,
+      "y": 296,
+      "pivot": [
+        103,
+        297
+      ],
+      "z": 3,
+      "drawn_angle": 15.0
+    },
+    {
+      "name": "torso",
+      "file": "torso.png",
+      "x": 23,
+      "y": 107,
+      "pivot": [
+        91,
+        296
+      ],
+      "z": 4,
+      "drawn_angle": 0.0
+    },
+    {
+      "name": "arm",
+      "file": "arm.png",
+      "x": 55,
+      "y": 124,
+      "pivot": [
+        80,
+        134
+      ],
+      "z": 5,
+      "drawn_angle": 4.0
+    },
+    {
+      "name": "head",
+      "file": "head.png",
+      "x": 65,
+      "y": 56,
+      "pivot": [
+        110,
+        117
+      ],
+      "z": 6,
+      "drawn_angle": 0.0
+    }
+  ]
+}
