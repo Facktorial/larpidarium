@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<title>karlokino — Evžentura, patro 1</title>
+<title>karlokino — Evžentura</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #bbb; font: 15px monospace; }
   body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
@@ -12,14 +12,14 @@
 </head>
 <body>
 <canvas id="karlokino" width="1280" height="720" tabindex="0"></canvas>
-<div id="hint">Načítám… Šipky/WASD chůze · E/mezerník mluvit · klikni do hry, aby šel zvuk</div>
+<div id="hint">Načítám… Šipky/WASD chůze · E/mezerník mluvit · I použít věc · H nápověda · klikni do hry, aby šel zvuk</div>
 <script type="module">
   import init from "./game.js";
   const c = document.getElementById("karlokino");
   c.addEventListener("click", () => c.focus());
   init().catch((e) => { if (!String(e).includes("Using exceptions for control flow")) throw e; });
   document.getElementById("hint").textContent =
-    "Šipky/WASD chůze · E/mezerník mluvit · klikni do hry, aby šel zvuk";
+    "Šipky/WASD chůze · E/mezerník mluvit · I použít věc · H nápověda · klikni do hry, aby šel zvuk";
 </script>
 </body>
 </html>
